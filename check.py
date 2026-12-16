@@ -3,7 +3,7 @@ import json,subprocess as sp,concurrent.futures as cf
 d=Path('app/src/main/assets')
 data=json.loads((d/'book.json').read_text())
 assert [s['id'] for s in data]==list(range(114,77,-1))
-quests=Path('app/src/main/java/id/amma/Worlds.kt').read_text().split('"""')[1].strip().splitlines()
+quests=Path('app/src/main/java/id/amma/data/local/WorldCatalogDataSource.kt').read_text().split('"""')[1].strip().splitlines()
 assert len(quests)==37
 paths=[]
 for s,q in zip(data,quests):
