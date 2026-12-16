@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -30,10 +29,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,9 +38,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -59,6 +65,52 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.amma.core.navigation.MainTab
+
+private fun DrawScope.drawChunkyContainer(
+    shape: Shape,
+    containerColor: Color,
+    borderColor: Color,
+    shadowColor: Color,
+    borderPx: Float,
+    shadowPx: Float,
+    pressPx: Float,
+) {
+    val faceSize = Size(size.width, (size.height - shadowPx).coerceAtLeast(0f))
+    val radius = when (val outline = shape.createOutline(faceSize, layoutDirection, this)) {
+        is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
+        is Outline.Generic -> 20.dp.toPx()
+        is Outline.Rectangle -> 0f
+    }.coerceAtMost(minOf(faceSize.width, faceSize.height) / 2f)
+
+    // Solid bottom lip shadow
+    if (shadowPx > 0.5f) {
+        drawRoundRect(
+            color = shadowColor,
+            topLeft = Offset(0f, shadowPx),
+            size = faceSize,
+            cornerRadius = CornerRadius(radius, radius),
+        )
+    }
+    // Tactile top face
+    drawRoundRect(
+        color = containerColor,
+        topLeft = Offset(0f, pressPx),
+        size = faceSize,
+        cornerRadius = CornerRadius(radius, radius),
+    )
+    // Crisp border around face
+    if (borderPx > 0.5f && faceSize.width > borderPx && faceSize.height > borderPx) {
+        val half = borderPx / 2f
+        val innerRadius = (radius - half).coerceAtLeast(0f)
+        drawRoundRect(
+            color = borderColor,
+            topLeft = Offset(half, pressPx + half),
+            size = Size(faceSize.width - borderPx, faceSize.height - borderPx),
+            cornerRadius = CornerRadius(innerRadius, innerRadius),
+            style = Stroke(width = borderPx),
+        )
+    }
+}
 
 @Composable
 fun AmmaChunkyButton(
@@ -94,10 +146,20 @@ fun AmmaChunkyButton(
     val activeBorder = if (enabled) borderColor else AmmaShadowNeutral
     val activeShadow = if (enabled) shadowColor else AmmaShadowNeutral
 
-    Box(
+    Row(
         modifier = modifier
-            .height(IntrinsicSize.Min)
             .heightIn(min = minHeight + shadowHeight)
+            .drawBehind {
+                drawChunkyContainer(
+                    shape = shape,
+                    containerColor = activeBg,
+                    borderColor = activeBorder,
+                    shadowColor = activeShadow,
+                    borderPx = borderWidth.toPx(),
+                    shadowPx = shadowHeight.toPx(),
+                    pressPx = pressOffset.toPx(),
+                )
+            }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -107,57 +169,37 @@ fun AmmaChunkyButton(
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onClick()
                 },
-            ),
+            )
+            .padding(bottom = shadowHeight)
+            .graphicsLayer { translationY = pressOffset.toPx() }
+            .padding(contentPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .padding(top = shadowHeight)
-                .clip(shape)
-                .background(activeShadow),
+        if (leadingIcon != null) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                tint = activeFg,
+                modifier = Modifier.size(19.dp),
+            )
+            Spacer(Modifier.width(7.dp))
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+            color = activeFg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = minHeight)
-                .padding(bottom = shadowHeight)
-                .offset(y = pressOffset)
-                .clip(shape)
-                .background(activeBg)
-                .border(borderWidth, activeBorder, shape)
-                .padding(contentPadding),
-            contentAlignment = Alignment.Center,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                if (leadingIcon != null) {
-                    Icon(
-                        imageVector = leadingIcon,
-                        contentDescription = null,
-                        tint = activeFg,
-                        modifier = Modifier.size(19.dp),
-                    )
-                    Spacer(Modifier.width(7.dp))
-                }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
-                    color = activeFg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (trailingIcon != null) {
-                    Spacer(Modifier.width(6.dp))
-                    Icon(
-                        imageVector = trailingIcon,
-                        contentDescription = null,
-                        tint = activeFg,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
+        if (trailingIcon != null) {
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                imageVector = trailingIcon,
+                contentDescription = null,
+                tint = activeFg,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }
@@ -265,29 +307,24 @@ fun AmmaChunkyCard(
         Modifier
     }
 
-    Box(
+    Column(
         modifier = modifier
-            .height(IntrinsicSize.Min)
-            .then(clickModifier),
-    ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .padding(top = shadowHeight)
-                .clip(shape)
-                .background(shadowColor),
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = shadowHeight)
-                .offset(y = pressOffset)
-                .clip(shape)
-                .background(containerColor)
-                .border(borderWidth, borderColor, shape),
-            content = content,
-        )
-    }
+            .then(clickModifier)
+            .drawBehind {
+                drawChunkyContainer(
+                    shape = shape,
+                    containerColor = containerColor,
+                    borderColor = borderColor,
+                    shadowColor = shadowColor,
+                    borderPx = borderWidth.toPx(),
+                    shadowPx = shadowHeight.toPx(),
+                    pressPx = pressOffset.toPx(),
+                )
+            }
+            .padding(bottom = shadowHeight)
+            .graphicsLayer { translationY = pressOffset.toPx() },
+        content = content,
+    )
 }
 
 @Composable
@@ -358,38 +395,34 @@ fun AmmaStatChip(
     onClick: (() -> Unit)? = null,
 ) {
     val clickableMod = if (onClick != null) Modifier.pressScale(onClick = onClick) else Modifier
-    Box(
+    Row(
         modifier = modifier
             .semantics { this.contentDescription = contentDescription }
             .heightIn(min = AmmaSpacing.minTouchTarget)
-            .then(clickableMod),
+            .then(clickableMod)
+            .drawBehind {
+                drawChunkyContainer(
+                    shape = PillShape,
+                    containerColor = containerColor,
+                    borderColor = borderColor,
+                    shadowColor = shadowColor,
+                    borderPx = AmmaSpacing.border.toPx(),
+                    shadowPx = AmmaSpacing.shadowSm.toPx(),
+                    pressPx = 0f,
+                )
+            }
+            .padding(bottom = AmmaSpacing.shadowSm)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .padding(top = AmmaSpacing.shadowSm)
-                .clip(PillShape)
-                .background(shadowColor),
+        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(17.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+            color = AmmaInk,
+            maxLines = 1,
         )
-        Row(
-            modifier = Modifier
-                .heightIn(min = AmmaSpacing.minTouchTarget - AmmaSpacing.shadowSm)
-                .padding(bottom = AmmaSpacing.shadowSm)
-                .clip(PillShape)
-                .background(containerColor)
-                .border(AmmaSpacing.border, borderColor, PillShape)
-                .padding(horizontal = 12.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(17.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                color = AmmaInk,
-                maxLines = 1,
-            )
-        }
     }
 }
 
@@ -560,48 +593,43 @@ fun AmmaBottomNavigation(
                 val shadow = if (selected) AmmaPrimaryDark else AmmaShadowNeutral
                 val fg = if (selected) AmmaOnPrimaryContainer else AmmaInkSecondary
 
-                Box(
+                Row(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = AmmaSpacing.minTouchTarget + 4.dp)
                         .then(tabModifier(tab))
-                        .pressScale { onSelectTab(tab) },
+                        .pressScale { onSelectTab(tab) }
+                        .drawBehind {
+                            drawChunkyContainer(
+                                shape = AmmaShapes.Small,
+                                containerColor = bg,
+                                borderColor = border,
+                                shadowColor = shadow,
+                                borderPx = AmmaSpacing.border.toPx(),
+                                shadowPx = 3.dp.toPx(),
+                                pressPx = 0f,
+                            )
+                        }
+                        .padding(bottom = 3.dp)
+                        .padding(horizontal = AmmaSpacing.md, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .padding(top = 3.dp)
-                            .clip(AmmaShapes.Small)
-                            .background(shadow),
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = tab.label,
+                        tint = fg,
+                        modifier = Modifier.size(21.dp).scale(iconScale),
                     )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = AmmaSpacing.minTouchTarget + 1.dp)
-                            .padding(bottom = 3.dp)
-                            .clip(AmmaShapes.Small)
-                            .background(bg)
-                            .border(AmmaSpacing.border, border, AmmaShapes.Small)
-                            .padding(horizontal = AmmaSpacing.md, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = tab.label,
-                            tint = fg,
-                            modifier = Modifier.size(21.dp).scale(iconScale),
-                        )
-                        Spacer(Modifier.width(7.dp))
-                        Text(
-                            text = tab.label,
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
-                            ),
-                            color = fg,
-                            maxLines = 1,
-                        )
-                    }
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
+                        ),
+                        color = fg,
+                        maxLines = 1,
+                    )
                 }
             }
         }

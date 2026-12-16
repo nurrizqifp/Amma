@@ -79,6 +79,11 @@ fun MushafScreen(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var sortMushafOrder by remember { mutableStateOf(true) }
+    val mushafListState = rememberLazyListState()
+
+    LaunchedEffect(sortMushafOrder) {
+        mushafListState.scrollToItem(0)
+    }
 
     val orderedSurahs = remember(sortMushafOrder, uiState.surahs) {
         if (sortMushafOrder) uiState.surahs.sortedBy { it.number } else uiState.surahs
@@ -213,6 +218,7 @@ fun MushafScreen(
             }
         } else {
             LazyColumn(
+                state = mushafListState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

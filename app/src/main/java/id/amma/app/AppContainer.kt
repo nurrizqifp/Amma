@@ -10,6 +10,10 @@ import id.amma.data.repository.SurahRepository
 import id.amma.feature.explore.ExploreViewModel
 import id.amma.feature.island.IslandViewModel
 import id.amma.feature.mission.MissionViewModel
+import id.amma.feature.onboarding.CoachMarkTargetId
+import id.amma.feature.onboarding.DataStoreOnboardingPreferences
+import id.amma.feature.onboarding.OnboardingController
+import id.amma.feature.onboarding.homeOnboardingSteps
 import id.amma.feature.profile.ProfileViewModel
 import id.amma.feature.reader.ReaderViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -78,11 +82,27 @@ class AppContainer(appContext: Context) {
         scope = scope,
     )
 
+    val onboardingController: OnboardingController by lazy {
+        OnboardingController(
+            steps = homeOnboardingSteps,
+            preferences = DataStoreOnboardingPreferences(appContext),
+            scope = scope,
+            onEnsureTargetVisible = { target ->
+                if (target == CoachMarkTargetId.ACTIVE_LEVEL_NODE || target == CoachMarkTargetId.MAP_ADVENTURE) {
+                    exploreViewModel.focusWorldForSurah(progressRepository.progress.value.activeSurahIndex)
+                }
+            },
+        )
+    }
+
     val profileViewModel: ProfileViewModel = ProfileViewModel(
         surahRepository = surahRepository,
         progressRepository = progressRepository,
         navigator = navigator,
-        onReplayTutorialRequested = { },
+        onReplayTutorialRequested = {
+            exploreViewModel.focusWorldForSurah(progressRepository.progress.value.activeSurahIndex)
+            onboardingController.replay()
+        },
         scope = scope,
     )
 

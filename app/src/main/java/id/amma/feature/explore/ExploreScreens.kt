@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -86,7 +87,9 @@ import id.amma.core.designsystem.TileShape
 import id.amma.core.designsystem.WorldSkyColors
 import id.amma.core.designsystem.pressScale
 import id.amma.core.designsystem.rememberReduceMotion
+import id.amma.feature.onboarding.CoachMarkTargetId
 import id.amma.feature.onboarding.NuriUnlockBanner
+import id.amma.feature.onboarding.coachMarkTarget
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -148,7 +151,8 @@ fun MapScreen(
             AmmaChunkyCard(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = AmmaSpacing.minTouchTarget),
+                    .heightIn(min = AmmaSpacing.minTouchTarget)
+                    .coachMarkTarget(CoachMarkTargetId.WORLD_ATLAS),
                 shape = PillShape,
                 shadowHeight = AmmaSpacing.shadowSm,
                 onClick = onOpenAtlas,
@@ -184,6 +188,7 @@ fun MapScreen(
             Box(
                 modifier = Modifier
                     .size(width = 48.dp, height = 51.dp)
+                    .coachMarkTarget(CoachMarkTargetId.ISLAND_SHORTCUT)
                     .semantics { contentDescription = "Pulauku dan Nuri" }
                     .pressScale(onClick = onOpenIsland),
                 contentAlignment = Alignment.TopCenter,
@@ -216,6 +221,7 @@ fun MapScreen(
                 value = "${uiState.streakCount} · ${uiState.xp}",
                 iconTint = AmmaWarmAccent,
                 contentDescription = "Progres dan lencana",
+                modifier = Modifier.coachMarkTarget(CoachMarkTargetId.XP_INDICATOR),
                 onClick = onOpenProgress,
             )
         }
@@ -262,6 +268,17 @@ fun MapScreen(
                 fun nodeCenterY(j: Int) =
                     topMargin + usableHeight - diameter / 2 - 26.dp - stepY * j
 
+                if (w == currentWorld) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 12.dp)
+                            .fillMaxWidth(0.90f)
+                            .fillMaxHeight(0.45f)
+                            .coachMarkTarget(CoachMarkTargetId.MAP_ADVENTURE),
+                    )
+                }
+
                 if (w != 0) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         for (j in 0 until positions.lastIndex) {
@@ -305,6 +322,11 @@ fun MapScreen(
                             isDone = isDone,
                             isActive = isActive,
                             isUnlocked = isUnlocked,
+                            medallionModifier = if (isActive && w == currentWorld) {
+                                Modifier.coachMarkTarget(CoachMarkTargetId.ACTIVE_LEVEL_NODE)
+                            } else {
+                                Modifier
+                            },
                             onClick = {
                                 if (isUnlocked) {
                                     onOpenSurah(surahIdx)
@@ -373,7 +395,11 @@ fun MapScreen(
                 )
             }
 
-            SectionCard(modifier = Modifier.fillMaxWidth()) {
+            SectionCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .coachMarkTarget(CoachMarkTargetId.MISSION_DOCK),
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
