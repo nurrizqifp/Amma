@@ -37,7 +37,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -88,6 +87,7 @@ import id.amma.core.designsystem.AmmaInkSecondary
 import id.amma.core.designsystem.AmmaOutline
 import id.amma.core.designsystem.AmmaPrimary
 import id.amma.core.designsystem.AmmaPrimaryContainer
+import id.amma.core.designsystem.AmmaProgressBar
 import id.amma.core.designsystem.AmmaSuccess
 import id.amma.core.designsystem.AmmaSuccessContainer
 import id.amma.core.designsystem.AmmaSurface
@@ -258,11 +258,12 @@ fun ClozeScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                LinearProgressIndicator(
-                    progress = { solvedVerses.size.toFloat() / surah.totalVerses.coerceAtLeast(1).toFloat() },
-                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(PillShape),
-                    color = AmmaSuccess,
-                    trackColor = AmmaInk.copy(alpha = 0.14f),
+                AmmaProgressBar(
+                    progress = solvedVerses.size.toFloat() / surah.totalVerses.coerceAtLeast(1).toFloat(),
+                    fillColor = AmmaSuccess,
+                    trackColor = AmmaSuccessContainer,
+                    borderColor = AmmaOutline,
+                    height = 12.dp,
                 )
 
                 LazyRow(

@@ -15,15 +15,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,18 +35,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.amma.R
+import id.amma.core.designsystem.AmmaBadge
+import id.amma.core.designsystem.AmmaChunkyButton
 import id.amma.core.designsystem.AmmaIcons
 import id.amma.core.designsystem.AmmaInk
 import id.amma.core.designsystem.AmmaInkSecondary
+import id.amma.core.designsystem.AmmaLavender
+import id.amma.core.designsystem.AmmaMintDark
+import id.amma.core.designsystem.AmmaOnPrimaryContainer
 import id.amma.core.designsystem.AmmaOutline
 import id.amma.core.designsystem.AmmaPrimary
 import id.amma.core.designsystem.AmmaPrimaryContainer
+import id.amma.core.designsystem.AmmaPrimaryDark
+import id.amma.core.designsystem.AmmaShadowNeutral
+import id.amma.core.designsystem.AmmaSpacing
 import id.amma.core.designsystem.AmmaSuccess
 import id.amma.core.designsystem.AmmaSuccessContainer
+import id.amma.core.designsystem.AmmaSuccessDark
 import id.amma.core.designsystem.AmmaSurface
-import id.amma.core.designsystem.ButtonShape
 import id.amma.core.designsystem.EaseOutStrong
-import id.amma.core.designsystem.PillShape
 import id.amma.core.designsystem.SectionCard
 import id.amma.core.designsystem.SpringPlayful
 import id.amma.core.designsystem.SurahIconMedallion
@@ -124,14 +126,12 @@ fun NuriStepGuideCard(
                                 modifier = Modifier.weight(1f, fill = false),
                             )
                             if (steps.size > 1) {
-                                Surface(shape = PillShape, color = AmmaPrimaryContainer) {
-                                    Text(
-                                        text = "${safeStep + 1}/${steps.size}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = AmmaPrimary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                    )
-                                }
+                                AmmaBadge(
+                                    text = "${safeStep + 1}/${steps.size}",
+                                    containerColor = AmmaPrimaryContainer,
+                                    contentColor = AmmaOnPrimaryContainer,
+                                    borderColor = AmmaLavender,
+                                )
                             }
                         }
                         Spacer(Modifier.height(2.dp))
@@ -148,44 +148,33 @@ fun NuriStepGuideCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (steps.size > 1 && !isLast) {
-                        OutlinedButton(
+                        AmmaChunkyButton(
+                            label = "Lewati",
                             onClick = onDismissOrFinish,
-                            modifier = Modifier.weight(0.75f).heightIn(min = 48.dp),
-                            shape = ButtonShape,
-                            border = BorderStroke(1.dp, AmmaOutline),
+                            modifier = Modifier.weight(0.75f),
+                            containerColor = AmmaSurface,
+                            contentColor = AmmaInkSecondary,
+                            borderColor = AmmaOutline,
+                            shadowColor = AmmaShadowNeutral,
+                            shadowHeight = AmmaSpacing.shadowSm,
+                            minHeight = 48.dp,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                        ) {
-                            Text(
-                                text = "Lewati",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = AmmaInkSecondary,
-                            )
-                        }
+                        )
                     }
-                    Button(
+                    AmmaChunkyButton(
+                        label = if (isLast) finishLabel else "Lanjut",
                         onClick = {
                             if (isLast) onDismissOrFinish() else stepIndex++
                         },
-                        modifier = Modifier.weight(1.25f).heightIn(min = 48.dp),
-                        shape = ButtonShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AmmaPrimary,
-                            contentColor = Color.White,
-                        ),
+                        modifier = Modifier.weight(1.25f),
+                        containerColor = AmmaPrimary,
+                        contentColor = Color.White,
+                        borderColor = AmmaPrimaryDark,
+                        shadowColor = AmmaPrimaryDark,
+                        minHeight = 48.dp,
+                        trailingIcon = if (!isLast) AmmaIcons.ChevronRight else null,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    ) {
-                        Text(
-                            text = if (isLast) finishLabel else "Lanjut",
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        if (!isLast) {
-                            Icon(
-                                imageVector = AmmaIcons.ChevronRight,
-                                contentDescription = null,
-                                modifier = Modifier.padding(start = 4.dp).size(16.dp),
-                            )
-                        }
-                    }
+                    )
                 }
             }
         }
@@ -253,14 +242,12 @@ fun NuriUnlockBanner(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
-                        Surface(shape = PillShape, color = AmmaSurface) {
-                            Text(
-                                text = "${step + 1}/2",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = AmmaSuccess,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                            )
-                        }
+                        AmmaBadge(
+                            text = "${step + 1}/2",
+                            containerColor = AmmaSurface,
+                            contentColor = AmmaMintDark,
+                            borderColor = AmmaSuccess,
+                        )
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
@@ -283,32 +270,29 @@ fun NuriUnlockBanner(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(
+                AmmaChunkyButton(
+                    label = "Tutup",
                     onClick = onDismiss,
-                    modifier = Modifier.weight(0.75f).heightIn(min = 48.dp),
-                    shape = ButtonShape,
-                    border = BorderStroke(1.dp, AmmaSuccess.copy(alpha = 0.5f)),
-                ) {
-                    Text("Tutup", style = MaterialTheme.typography.labelMedium, color = AmmaSuccess)
-                }
-                Button(
+                    modifier = Modifier.weight(0.75f),
+                    containerColor = AmmaSurface,
+                    contentColor = AmmaMintDark,
+                    borderColor = AmmaSuccess,
+                    shadowColor = AmmaSuccessDark,
+                    shadowHeight = AmmaSpacing.shadowSm,
+                    minHeight = 48.dp,
+                )
+                AmmaChunkyButton(
+                    label = if (step == 0) "Lihat Caranya" else "Buka ${surah.transliteration}",
                     onClick = {
                         if (step == 0) step = 1 else onOpenUnlocked()
                     },
-                    modifier = Modifier.weight(1.25f).heightIn(min = 48.dp),
-                    shape = ButtonShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AmmaSuccess,
-                        contentColor = Color.White,
-                    ),
-                ) {
-                    Text(
-                        text = if (step == 0) "Lihat Caranya" else "Buka ${surah.transliteration}",
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                    modifier = Modifier.weight(1.25f),
+                    containerColor = AmmaSuccess,
+                    contentColor = Color.White,
+                    borderColor = AmmaSuccessDark,
+                    shadowColor = AmmaSuccessDark,
+                    minHeight = 48.dp,
+                )
             }
         }
     }

@@ -27,7 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,6 +63,8 @@ import id.amma.core.designsystem.AmmaInkSecondary
 import id.amma.core.designsystem.AmmaOutline
 import id.amma.core.designsystem.AmmaPrimary
 import id.amma.core.designsystem.AmmaPrimaryContainer
+import id.amma.core.designsystem.AmmaProgressBar
+import id.amma.core.designsystem.AmmaSpacing
 import id.amma.core.designsystem.AmmaSuccess
 import id.amma.core.designsystem.AmmaSuccessContainer
 import id.amma.core.designsystem.AmmaSurface
@@ -620,11 +621,13 @@ private fun ReviewStepContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    LinearProgressIndicator(
-                        progress = { (verseIdx + 1).toFloat() / surah.totalVerses.toFloat() },
-                        modifier = Modifier.weight(1f).height(7.dp).clip(PillShape),
-                        color = AmmaPrimary,
+                    AmmaProgressBar(
+                        progress = (verseIdx + 1).toFloat() / surah.totalVerses.toFloat(),
+                        modifier = Modifier.weight(1f),
+                        fillColor = AmmaPrimary,
                         trackColor = AmmaPrimaryContainer,
+                        borderColor = AmmaOutline,
+                        height = 12.dp,
                     )
                     Text(
                         text = "${verseIdx + 1}/${surah.totalVerses}",

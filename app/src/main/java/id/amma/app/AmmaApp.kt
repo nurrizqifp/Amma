@@ -2,7 +2,6 @@ package id.amma.app
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,32 +9,18 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.unit.dp
 import id.amma.core.designsystem.AmmaBackground
-import id.amma.core.designsystem.AmmaIcons
-import id.amma.core.designsystem.AmmaInkSecondary
-import id.amma.core.designsystem.AmmaPrimary
-import id.amma.core.designsystem.AmmaPrimaryContainer
-import id.amma.core.designsystem.AmmaSurface
+import id.amma.core.designsystem.AmmaBottomNavigation
 import id.amma.core.designsystem.EaseOutStrong
-import id.amma.core.designsystem.SpringSnappy
 import id.amma.core.designsystem.rememberReduceMotion
 import id.amma.core.navigation.AmmaDestination
 import id.amma.core.navigation.MainTab
@@ -92,48 +77,10 @@ fun AmmaApp(container: AppContainer) {
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             if (currentDestination is AmmaDestination.Tab) {
-                NavigationBar(
-                    containerColor = AmmaSurface,
-                    tonalElevation = 0.dp,
-                ) {
-                    MainTab.entries.forEach { tab ->
-                        val selected = (currentDestination as AmmaDestination.Tab).tab == tab
-                        val icon = when (tab) {
-                            MainTab.MAP -> AmmaIcons.MapExplore
-                            MainTab.MUSHAF -> AmmaIcons.BookOpen
-                        }
-                        val iconScale by animateFloatAsState(
-                            targetValue = if (selected && !reduceMotion) 1.08f else 1f,
-                            animationSpec = SpringSnappy,
-                            label = "tabScale${tab.name}",
-                        )
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { navigator.switchTab(tab) },
-                            icon = {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = tab.label,
-                                    modifier = Modifier.size(22.dp).scale(iconScale),
-                                )
-                            },
-                            label = {
-                                Text(
-                                    text = tab.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1,
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = AmmaPrimary,
-                                selectedTextColor = AmmaPrimary,
-                                indicatorColor = AmmaPrimaryContainer,
-                                unselectedIconColor = AmmaInkSecondary,
-                                unselectedTextColor = AmmaInkSecondary,
-                            ),
-                        )
-                    }
-                }
+                AmmaBottomNavigation(
+                    selectedTab = (currentDestination as AmmaDestination.Tab).tab,
+                    onSelectTab = navigator::switchTab,
+                )
             }
         },
     ) { innerPadding ->

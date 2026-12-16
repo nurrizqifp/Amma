@@ -61,11 +61,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.amma.R
 import id.amma.core.designsystem.AmmaBackground
+import id.amma.core.designsystem.AmmaChunkyCard
 import id.amma.core.designsystem.AmmaIcons
 import id.amma.core.designsystem.AmmaInk
 import id.amma.core.designsystem.AmmaInkSecondary
+import id.amma.core.designsystem.AmmaLevelNode
 import id.amma.core.designsystem.AmmaOutline
 import id.amma.core.designsystem.AmmaPrimary
+import id.amma.core.designsystem.AmmaPrimaryDark
+import id.amma.core.designsystem.AmmaShadowNeutral
+import id.amma.core.designsystem.AmmaSpacing
+import id.amma.core.designsystem.AmmaStatChip
 import id.amma.core.designsystem.AmmaSuccess
 import id.amma.core.designsystem.AmmaSurface
 import id.amma.core.designsystem.AmmaWarmAccent
@@ -76,7 +82,6 @@ import id.amma.core.designsystem.PrimaryButton
 import id.amma.core.designsystem.SecondaryButton
 import id.amma.core.designsystem.SectionCard
 import id.amma.core.designsystem.SurahHeroTints
-import id.amma.core.designsystem.SurahIconMedallion
 import id.amma.core.designsystem.TileShape
 import id.amma.core.designsystem.WorldSkyColors
 import id.amma.core.designsystem.pressScale
@@ -136,18 +141,17 @@ fun MapScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .padding(horizontal = AmmaSpacing.screen, vertical = AmmaSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(AmmaSpacing.sm),
         ) {
-            Surface(
+            AmmaChunkyCard(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .pressScale(onClick = onOpenAtlas),
+                    .heightIn(min = AmmaSpacing.minTouchTarget),
                 shape = PillShape,
-                color = AmmaSurface,
-                border = BorderStroke(1.dp, AmmaOutline),
+                shadowHeight = AmmaSpacing.shadowSm,
+                onClick = onOpenAtlas,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -158,7 +162,7 @@ fun MapScreen(
                         imageVector = AmmaIcons.MapExplore,
                         contentDescription = null,
                         tint = AmmaPrimary,
-                        modifier = Modifier.size(17.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                     Text(
                         text = uiState.worlds[currentWorld].name,
@@ -177,43 +181,43 @@ fun MapScreen(
                 }
             }
 
-            Surface(
+            Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(width = 48.dp, height = 51.dp)
                     .semantics { contentDescription = "Pulauku dan Nuri" }
                     .pressScale(onClick = onOpenIsland),
-                shape = CircleShape,
-                color = AmmaSurface,
-                border = BorderStroke(1.dp, AmmaOutline),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                Image(
-                    painter = painterResource(if (uiState.hasCrown) R.drawable.royal else R.drawable.nuri),
-                    contentDescription = "Pulauku",
-                    modifier = Modifier.fillMaxSize().padding(4.dp).clip(CircleShape),
-                    contentScale = ContentScale.Crop,
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .offset(y = 3.dp)
+                        .clip(CircleShape)
+                        .background(AmmaShadowNeutral),
                 )
-            }
-
-            Surface(
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Progres dan lencana" }
-                    .pressScale(onClick = onOpenProgress),
-                shape = PillShape,
-                color = AmmaSurface,
-                border = BorderStroke(1.dp, AmmaOutline),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(AmmaSurface)
+                        .border(AmmaSpacing.border, AmmaOutline, CircleShape),
                 ) {
-                    Icon(AmmaIcons.Flame, contentDescription = null, tint = AmmaWarmAccent, modifier = Modifier.size(15.dp))
-                    Text("${uiState.streakCount}", style = MaterialTheme.typography.labelMedium, color = AmmaInk)
-                    Icon(AmmaIcons.Star, contentDescription = null, tint = AmmaPrimary, modifier = Modifier.size(15.dp))
-                    Text("${uiState.xp}", style = MaterialTheme.typography.labelMedium, color = AmmaInk)
+                    Image(
+                        painter = painterResource(if (uiState.hasCrown) R.drawable.royal else R.drawable.nuri),
+                        contentDescription = "Pulauku",
+                        modifier = Modifier.fillMaxSize().padding(4.dp).clip(CircleShape),
+                        contentScale = ContentScale.Crop,
+                    )
                 }
             }
+
+            AmmaStatChip(
+                icon = AmmaIcons.Flame,
+                value = "${uiState.streakCount} · ${uiState.xp}",
+                iconTint = AmmaWarmAccent,
+                contentDescription = "Progres dan lencana",
+                onClick = onOpenProgress,
+            )
         }
 
         HorizontalPager(
@@ -292,70 +296,42 @@ fun MapScreen(
                             .offset(x = width * px - boxWidth / 2, y = py - diameter / 2)
                             .width(boxWidth)
                             .scale(if (isActive) pulseScale else 1f)
-                            .pressScale {
+                            .padding(vertical = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        AmmaLevelNode(
+                            surahIndex = surahIdx,
+                            diameter = diameter,
+                            isDone = isDone,
+                            isActive = isActive,
+                            isUnlocked = isUnlocked,
+                            onClick = {
                                 if (isUnlocked) {
                                     onOpenSurah(surahIdx)
                                 } else {
                                     lockedPromptIndex = surahIdx
                                 }
-                            }
-                            .padding(vertical = 2.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            val ringColor = when {
-                                isActive -> AmmaPrimary
-                                isDone -> AmmaSuccess
-                                else -> AmmaOutline
-                            }
-                            SurahIconMedallion(
-                                surahIndex = surahIdx,
-                                modifier = Modifier.size(diameter),
-                                shape = CircleShape,
-                                borderWidth = if (isActive) 3.dp else 2.dp,
-                                borderColor = ringColor,
-                                alpha = if (isUnlocked) 1f else 0.52f,
-                            )
-
-                            val badgeColor = when {
-                                isDone -> AmmaSuccess
-                                isActive -> AmmaPrimary
-                                else -> AmmaInkSecondary
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .offset(x = 2.dp, y = 2.dp)
-                                    .size(23.dp)
-                                    .clip(CircleShape)
-                                    .background(badgeColor)
-                                    .border(1.5.dp, AmmaSurface, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = when {
-                                        isDone -> AmmaIcons.Check
-                                        isActive -> AmmaIcons.Play
-                                        else -> AmmaIcons.Lock
-                                    },
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(12.dp),
-                                )
-                            }
-                        }
+                            },
+                        )
 
                         Spacer(Modifier.height(4.dp))
 
-                        Surface(
-                            shape = PillShape,
-                            color = if (isActive) AmmaPrimary else AmmaSurface,
-                            border = if (isActive) null else BorderStroke(1.dp, AmmaOutline),
-                            shadowElevation = if (isActive) 3.dp else 1.dp,
+                        Box(
+                            modifier = Modifier
+                                .clip(PillShape)
+                                .background(if (isActive) AmmaPrimary else AmmaSurface)
+                                .border(
+                                    width = 1.5.dp,
+                                    color = if (isActive) AmmaPrimaryDark else AmmaOutline,
+                                    shape = PillShape,
+                                )
+                                .pressScale {
+                                    if (isUnlocked) onOpenSurah(surahIdx) else lockedPromptIndex = surahIdx
+                                },
                         ) {
                             Text(
                                 text = uiState.surahs[surahIdx].transliteration,
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
                                 color = if (isActive) Color.White else AmmaInk,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

@@ -1,31 +1,38 @@
 ﻿package id.amma.core.designsystem
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,12 +41,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -50,6 +58,555 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.amma.core.navigation.MainTab
+
+@Composable
+fun AmmaChunkyButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    containerColor: Color = AmmaPrimary,
+    contentColor: Color = Color.White,
+    borderColor: Color = AmmaPrimaryDark,
+    shadowColor: Color = AmmaPrimaryDark,
+    shape: Shape = ButtonShape,
+    shadowHeight: Dp = AmmaSpacing.shadowMd,
+    borderWidth: Dp = AmmaSpacing.border,
+    minHeight: Dp = 50.dp,
+    leadingIcon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = rememberReduceMotion()
+    val haptic = LocalHapticFeedback.current
+
+    val pressOffset by animateDpAsState(
+        targetValue = if (pressed && enabled && !reduceMotion) (shadowHeight - 1.dp).coerceAtLeast(0.dp) else 0.dp,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 90, easing = EaseOutStrong),
+        label = "chunkyBtnPress",
+    )
+
+    val activeBg = if (enabled) containerColor else AmmaOutline
+    val activeFg = if (enabled) contentColor else AmmaInkMuted
+    val activeBorder = if (enabled) borderColor else AmmaShadowNeutral
+    val activeShadow = if (enabled) shadowColor else AmmaShadowNeutral
+
+    Box(
+        modifier = modifier
+            .height(IntrinsicSize.Min)
+            .heightIn(min = minHeight + shadowHeight)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
+            ),
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .padding(top = shadowHeight)
+                .clip(shape)
+                .background(activeShadow),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = minHeight)
+                .padding(bottom = shadowHeight)
+                .offset(y = pressOffset)
+                .clip(shape)
+                .background(activeBg)
+                .border(borderWidth, activeBorder, shape)
+                .padding(contentPadding),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                if (leadingIcon != null) {
+                    Icon(
+                        imageVector = leadingIcon,
+                        contentDescription = null,
+                        tint = activeFg,
+                        modifier = Modifier.size(19.dp),
+                    )
+                    Spacer(Modifier.width(7.dp))
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                    color = activeFg,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (trailingIcon != null) {
+                    Spacer(Modifier.width(6.dp))
+                    Icon(
+                        imageVector = trailingIcon,
+                        contentDescription = null,
+                        tint = activeFg,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AmmaIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    size: Dp = AmmaSpacing.minTouchTarget,
+    containerColor: Color = AmmaSurface,
+    iconTint: Color = AmmaInk,
+    borderColor: Color = AmmaOutline,
+    shadowColor: Color = AmmaShadowNeutral,
+    shape: Shape = CircleShape,
+    shadowHeight: Dp = AmmaSpacing.shadowSm,
+    iconSize: Dp = 20.dp,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = rememberReduceMotion()
+    val haptic = LocalHapticFeedback.current
+    val pressOffset by animateDpAsState(
+        targetValue = if (pressed && enabled && !reduceMotion) (shadowHeight - 1.dp).coerceAtLeast(0.dp) else 0.dp,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 90, easing = EaseOutStrong),
+        label = "chunkyIconBtnPress",
+    )
+
+    Box(
+        modifier = modifier
+            .size(width = size, height = size + shadowHeight)
+            .semantics { this.contentDescription = contentDescription }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
+            ),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = shadowHeight)
+                .clip(shape)
+                .background(shadowColor),
+        )
+        Box(
+            modifier = Modifier
+                .size(size)
+                .offset(y = pressOffset)
+                .clip(shape)
+                .background(containerColor)
+                .border(AmmaSpacing.border, borderColor, shape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = iconTint,
+                modifier = Modifier.size(iconSize),
+            )
+        }
+    }
+}
+
+@Composable
+fun AmmaChunkyCard(
+    modifier: Modifier = Modifier,
+    containerColor: Color = AmmaSurface,
+    borderColor: Color = AmmaOutline,
+    shadowColor: Color = AmmaShadowNeutral,
+    shape: Shape = CardShape,
+    borderWidth: Dp = AmmaSpacing.border,
+    shadowHeight: Dp = AmmaSpacing.shadowMd,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = rememberReduceMotion()
+    val haptic = LocalHapticFeedback.current
+    val pressOffset by animateDpAsState(
+        targetValue = if (onClick != null && pressed && !reduceMotion) (shadowHeight - 1.dp).coerceAtLeast(0.dp) else 0.dp,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 95, easing = EaseOutStrong),
+        label = "chunkyCardPress",
+    )
+
+    val clickModifier = if (onClick != null) {
+        Modifier.clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            role = Role.Button,
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            },
+        )
+    } else {
+        Modifier
+    }
+
+    Box(
+        modifier = modifier
+            .height(IntrinsicSize.Min)
+            .then(clickModifier),
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .padding(top = shadowHeight)
+                .clip(shape)
+                .background(shadowColor),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = shadowHeight)
+                .offset(y = pressOffset)
+                .clip(shape)
+                .background(containerColor)
+                .border(borderWidth, borderColor, shape),
+            content = content,
+        )
+    }
+}
+
+@Composable
+fun AmmaTooltipCard(
+    modifier: Modifier = Modifier,
+    borderColor: Color = AmmaSkyBlue,
+    shadowColor: Color = AmmaSkyBlueDark,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    AmmaChunkyCard(
+        modifier = modifier,
+        containerColor = Color.White,
+        borderColor = borderColor,
+        shadowColor = shadowColor,
+        shape = AmmaShapes.Large,
+        borderWidth = AmmaSpacing.border,
+        shadowHeight = AmmaSpacing.shadowLg,
+        onClick = null,
+        content = content,
+    )
+}
+
+@Composable
+fun AmmaBadge(
+    text: String,
+    modifier: Modifier = Modifier,
+    containerColor: Color = AmmaLavenderSoft,
+    contentColor: Color = AmmaInk,
+    borderColor: Color = AmmaLavender,
+    icon: ImageVector? = null,
+) {
+    Row(
+        modifier = modifier
+            .clip(PillShape)
+            .background(containerColor)
+            .border(1.5.dp, borderColor, PillShape)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(13.dp),
+            )
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+            color = contentColor,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+fun AmmaStatChip(
+    icon: ImageVector,
+    value: String,
+    iconTint: Color,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    containerColor: Color = AmmaSurface,
+    borderColor: Color = AmmaOutline,
+    shadowColor: Color = AmmaShadowNeutral,
+    onClick: (() -> Unit)? = null,
+) {
+    val clickableMod = if (onClick != null) Modifier.pressScale(onClick = onClick) else Modifier
+    Box(
+        modifier = modifier
+            .semantics { this.contentDescription = contentDescription }
+            .heightIn(min = AmmaSpacing.minTouchTarget)
+            .then(clickableMod),
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .padding(top = AmmaSpacing.shadowSm)
+                .clip(PillShape)
+                .background(shadowColor),
+        )
+        Row(
+            modifier = Modifier
+                .heightIn(min = AmmaSpacing.minTouchTarget - AmmaSpacing.shadowSm)
+                .padding(bottom = AmmaSpacing.shadowSm)
+                .clip(PillShape)
+                .background(containerColor)
+                .border(AmmaSpacing.border, borderColor, PillShape)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(17.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = AmmaInk,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+fun AmmaProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    fillColor: Color = AmmaSuccess,
+    trackColor: Color = AmmaCloudWhite,
+    borderColor: Color = AmmaOutline,
+    height: Dp = 14.dp,
+) {
+    val reduceMotion = rememberReduceMotion()
+    val clamped = progress.coerceIn(0f, 1f)
+    val animatedProgress by animateFloatAsState(
+        targetValue = clamped,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 280, easing = EaseOutStrong),
+        label = "chunkyProgressFill",
+    )
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(PillShape)
+            .background(trackColor)
+            .border(1.5.dp, borderColor, PillShape)
+            .padding(2.dp),
+    ) {
+        if (animatedProgress > 0.01f) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(animatedProgress.coerceAtLeast(0.05f))
+                    .fillMaxHeight()
+                    .clip(PillShape)
+                    .background(fillColor),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height((height - 4.dp) * 0.36f)
+                        .padding(horizontal = 6.dp)
+                        .clip(PillShape)
+                        .background(Color.White.copy(alpha = 0.30f)),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun AmmaLevelNode(
+    surahIndex: Int,
+    diameter: Dp,
+    isDone: Boolean,
+    isActive: Boolean,
+    isUnlocked: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    medallionModifier: Modifier = Modifier,
+) {
+    val ringColor = when {
+        isActive -> AmmaPrimary
+        isDone -> AmmaSuccess
+        else -> AmmaOutline
+    }
+    val lipColor = when {
+        isActive -> AmmaPrimaryDark
+        isDone -> AmmaSuccessDark
+        else -> AmmaShadowNeutral
+    }
+    val badgeColor = when {
+        isDone -> AmmaSuccess
+        isActive -> AmmaPrimary
+        else -> AmmaSlateBlue
+    }
+    val lipHeight = 5.dp
+
+    Box(
+        modifier = modifier
+            .size(width = diameter, height = diameter + lipHeight)
+            .pressScale(onClick = onClick),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(diameter)
+                .offset(y = lipHeight)
+                .clip(CircleShape)
+                .background(lipColor),
+        )
+        SurahIconMedallion(
+            surahIndex = surahIndex,
+            modifier = medallionModifier.size(diameter),
+            shape = CircleShape,
+            borderWidth = if (isActive) 3.dp else 2.dp,
+            borderColor = ringColor,
+            alpha = if (isUnlocked) 1f else 0.52f,
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 2.dp, y = (-2).dp)
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(badgeColor)
+                .border(2.dp, Color.White, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = when {
+                    isDone -> AmmaIcons.Check
+                    isActive -> AmmaIcons.Play
+                    else -> AmmaIcons.Lock
+                },
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun AmmaBottomNavigation(
+    selectedTab: MainTab,
+    onSelectTab: (MainTab) -> Unit,
+    modifier: Modifier = Modifier,
+    tabModifier: (MainTab) -> Modifier = { Modifier },
+) {
+    val reduceMotion = rememberReduceMotion()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color.White),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(AmmaSpacing.border)
+                .background(AmmaOutline),
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = AmmaSpacing.lg, vertical = AmmaSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(AmmaSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MainTab.entries.forEach { tab ->
+                val selected = selectedTab == tab
+                val icon = when (tab) {
+                    MainTab.MAP -> AmmaIcons.MapExplore
+                    MainTab.MUSHAF -> AmmaIcons.BookOpen
+                }
+                val iconScale by animateFloatAsState(
+                    targetValue = if (selected && !reduceMotion) 1.08f else 1f,
+                    animationSpec = SpringSnappy,
+                    label = "chunkyTabScale${tab.name}",
+                )
+                val bg by animateColorAsState(
+                    targetValue = if (selected) AmmaPrimaryContainer else AmmaCloudWhite,
+                    animationSpec = tween(if (reduceMotion) 0 else 160),
+                    label = "chunkyTabBg${tab.name}",
+                )
+                val border = if (selected) AmmaPrimary else AmmaOutline
+                val shadow = if (selected) AmmaPrimaryDark else AmmaShadowNeutral
+                val fg = if (selected) AmmaOnPrimaryContainer else AmmaInkSecondary
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = AmmaSpacing.minTouchTarget + 4.dp)
+                        .then(tabModifier(tab))
+                        .pressScale { onSelectTab(tab) },
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .padding(top = 3.dp)
+                            .clip(AmmaShapes.Small)
+                            .background(shadow),
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = AmmaSpacing.minTouchTarget + 1.dp)
+                            .padding(bottom = 3.dp)
+                            .clip(AmmaShapes.Small)
+                            .background(bg)
+                            .border(AmmaSpacing.border, border, AmmaShapes.Small)
+                            .padding(horizontal = AmmaSpacing.md, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = tab.label,
+                            tint = fg,
+                            modifier = Modifier.size(21.dp).scale(iconScale),
+                        )
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            text = tab.label,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
+                            ),
+                            color = fg,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun PrimaryButton(
@@ -61,53 +618,19 @@ fun PrimaryButton(
     leadingIcon: ImageVector? = null,
     trailingIcon: ImageVector? = null,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val reduceMotion = rememberReduceMotion()
-    val haptic = LocalHapticFeedback.current
-    val scale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (pressed && enabled && !reduceMotion) 0.96f else 1f,
-        animationSpec = if (pressed) tween(90, easing = EaseOutStrong) else SpringSnappy,
-        label = "primaryBtnScale",
-    )
-
-    Button(
-        onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onClick()
-        },
+    val darker = if (containerColor == AmmaSuccess) AmmaSuccessDark else AmmaPrimaryDark
+    AmmaChunkyButton(
+        label = label,
+        onClick = onClick,
+        modifier = modifier,
         enabled = enabled,
-        interactionSource = interactionSource,
-        modifier = modifier
-            .heightIn(min = 50.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-        shape = ButtonShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = containerColor,
-            contentColor = Color.White,
-            disabledContainerColor = AmmaOutline,
-            disabledContentColor = AmmaInkMuted,
-        ),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 13.dp),
-    ) {
-        if (leadingIcon != null) {
-            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(19.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (trailingIcon != null) {
-            Spacer(Modifier.width(6.dp))
-            Icon(trailingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
-        }
-    }
+        containerColor = containerColor,
+        contentColor = Color.White,
+        borderColor = darker,
+        shadowColor = darker,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+    )
 }
 
 @Composable
@@ -118,51 +641,23 @@ fun SecondaryButton(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
     containerColor: Color = AmmaSurface,
-    contentColor: Color = AmmaPrimary,
-    borderColor: Color = AmmaPrimary.copy(alpha = 0.35f),
+    contentColor: Color = AmmaInk,
+    borderColor: Color = AmmaOutline,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val reduceMotion = rememberReduceMotion()
-    val haptic = LocalHapticFeedback.current
-    val scale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (pressed && enabled && !reduceMotion) 0.96f else 1f,
-        animationSpec = if (pressed) tween(90, easing = EaseOutStrong) else SpringSnappy,
-        label = "secondaryBtnScale",
-    )
-
-    OutlinedButton(
-        onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onClick()
-        },
+    AmmaChunkyButton(
+        label = label,
+        onClick = onClick,
+        modifier = modifier,
         enabled = enabled,
-        interactionSource = interactionSource,
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-        shape = ButtonShape,
-        border = BorderStroke(1.2.dp, borderColor),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = containerColor,
-            contentColor = contentColor,
-        ),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 11.dp),
-    ) {
-        if (leadingIcon != null) {
-            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+        containerColor = containerColor,
+        contentColor = contentColor,
+        borderColor = borderColor,
+        shadowColor = AmmaShadowNeutral,
+        minHeight = 48.dp,
+        shadowHeight = AmmaSpacing.shadowSm,
+        leadingIcon = leadingIcon,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+    )
 }
 
 @Composable
@@ -174,20 +669,24 @@ fun SectionCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val clickableModifier = if (onClick != null) {
-        Modifier.pressScale(onClick = onClick)
-    } else {
-        Modifier
+    val shadow = when (borderColor) {
+        AmmaPrimary -> AmmaPrimaryDark
+        AmmaSuccess -> AmmaSuccessDark
+        AmmaError -> AmmaErrorDark
+        AmmaSkyBlue -> AmmaSkyBlueDark
+        else -> AmmaShadowNeutral
     }
-
-    Surface(
-        modifier = modifier.then(clickableModifier),
+    AmmaChunkyCard(
+        modifier = modifier,
+        containerColor = containerColor,
+        borderColor = borderColor,
+        shadowColor = shadow,
         shape = shape,
-        color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
-    ) {
-        Column(content = content)
-    }
+        borderWidth = AmmaSpacing.border,
+        shadowHeight = AmmaSpacing.shadowMd,
+        onClick = onClick,
+        content = content,
+    )
 }
 
 @Composable
@@ -199,29 +698,14 @@ fun StatPill(
     contentDescription: String,
     onClick: (() -> Unit)? = null,
 ) {
-    Surface(
-        modifier = Modifier
-            .semantics { this.contentDescription = contentDescription }
-            .heightIn(min = 38.dp)
-            .then(if (onClick != null) Modifier.pressScale(onClick = onClick) else Modifier),
-        shape = PillShape,
-        color = containerColor,
-        border = BorderStroke(1.dp, AmmaOutline),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.labelMedium,
-                color = AmmaInk,
-                maxLines = 1,
-            )
-        }
-    }
+    AmmaStatChip(
+        icon = icon,
+        value = value,
+        iconTint = iconTint,
+        contentDescription = contentDescription,
+        containerColor = containerColor,
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -252,34 +736,40 @@ fun AppTopBar(
     onClose: (() -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
-        shape = CardShape,
-        color = AmmaSurface,
-        border = BorderStroke(1.dp, AmmaOutline),
+    AmmaChunkyCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = AmmaSpacing.lg, vertical = AmmaSpacing.xs),
+        containerColor = AmmaSurface,
+        borderColor = AmmaOutline,
+        shadowColor = AmmaShadowNeutral,
+        shape = AmmaShapes.Medium,
+        shadowHeight = AmmaSpacing.shadowSm,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
-                .padding(horizontal = 4.dp, vertical = 2.dp),
+                .padding(horizontal = AmmaSpacing.sm, vertical = AmmaSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        imageVector = AmmaIcons.ArrowBack,
-                        contentDescription = "Kembali",
-                        tint = AmmaInk,
-                        modifier = Modifier.size(21.dp),
-                    )
-                }
+                AmmaIconButton(
+                    icon = AmmaIcons.ArrowBack,
+                    contentDescription = "Kembali",
+                    onClick = onBack,
+                    containerColor = AmmaCloudWhite,
+                    iconTint = AmmaInk,
+                    shadowHeight = 2.dp,
+                    size = 44.dp,
+                )
+                Spacer(Modifier.width(AmmaSpacing.xs))
             } else {
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(AmmaSpacing.sm))
             }
 
             Column(
-                modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                modifier = Modifier.weight(1f).padding(horizontal = AmmaSpacing.xs),
                 horizontalAlignment = if (onBack != null && trailing == null && onClose == null) {
                     Alignment.CenterHorizontally
                 } else {
@@ -307,19 +797,20 @@ fun AppTopBar(
             if (trailing != null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(AmmaSpacing.xs),
                     content = trailing,
                 )
             }
             if (onClose != null) {
-                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        imageVector = AmmaIcons.Close,
-                        contentDescription = "Tutup misi",
-                        tint = AmmaInkSecondary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                AmmaIconButton(
+                    icon = AmmaIcons.Close,
+                    contentDescription = "Tutup misi",
+                    onClick = onClose,
+                    containerColor = AmmaCloudWhite,
+                    iconTint = AmmaInkSecondary,
+                    shadowHeight = 2.dp,
+                    size = 44.dp,
+                )
             } else if (onBack != null && trailing == null) {
                 Spacer(Modifier.width(48.dp))
             }
@@ -335,9 +826,11 @@ fun StepProgressHeader(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = AmmaSpacing.screen, vertical = AmmaSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AmmaSpacing.sm),
     ) {
         Row(
             modifier = Modifier.weight(1f),
@@ -347,7 +840,7 @@ fun StepProgressHeader(
                 val targetColor = when {
                     step < currentStep -> AmmaSuccess
                     step == currentStep -> AmmaPrimary
-                    else -> AmmaInk.copy(alpha = 0.16f)
+                    else -> AmmaOutline
                 }
                 val color by animateColorAsState(
                     targetValue = targetColor,
@@ -357,17 +850,17 @@ fun StepProgressHeader(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(6.dp)
+                        .height(10.dp)
                         .clip(PillShape)
-                        .background(color)
+                        .background(color),
                 )
             }
         }
-        Text(
+        AmmaBadge(
             text = stepLabel,
-            style = MaterialTheme.typography.labelSmall,
-            color = AmmaPrimary,
-            maxLines = 1,
+            containerColor = AmmaPrimaryContainer,
+            contentColor = AmmaOnPrimaryContainer,
+            borderColor = AmmaLavender,
         )
     }
 }
@@ -380,16 +873,18 @@ fun InlineFeedbackBanner(
     topPadding: Dp = 0.dp,
 ) {
     val bg = if (isSuccess) AmmaSuccessContainer else AmmaWarmContainer
-    val border = if (isSuccess) AmmaSuccess.copy(alpha = 0.35f) else AmmaWarmAccent.copy(alpha = 0.45f)
-    val fg = if (isSuccess) AmmaSuccess else AmmaWarm
-    Surface(
+    val border = if (isSuccess) AmmaSuccess else AmmaSunshineDark
+    val fg = if (isSuccess) AmmaSuccessDark else AmmaInk
+    AmmaChunkyCard(
         modifier = modifier.fillMaxWidth().padding(top = topPadding),
+        containerColor = bg,
+        borderColor = border,
+        shadowColor = border,
         shape = TileShape,
-        color = bg,
-        border = BorderStroke(1.dp, border),
+        shadowHeight = AmmaSpacing.shadowSm,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = AmmaSpacing.md, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -397,11 +892,11 @@ fun InlineFeedbackBanner(
                 imageVector = if (isSuccess) AmmaIcons.Check else AmmaIcons.Info,
                 contentDescription = null,
                 tint = fg,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(19.dp),
             )
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                 color = fg,
             )
         }

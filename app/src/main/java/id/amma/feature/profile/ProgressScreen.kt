@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -15,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,18 +31,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.amma.core.designsystem.AmmaBackground
+import id.amma.core.designsystem.AmmaBadge
 import id.amma.core.designsystem.AmmaIcons
 import id.amma.core.designsystem.AmmaInk
 import id.amma.core.designsystem.AmmaInkSecondary
+import id.amma.core.designsystem.AmmaMintDark
 import id.amma.core.designsystem.AmmaOnPrimaryContainer
+import id.amma.core.designsystem.AmmaOutline
 import id.amma.core.designsystem.AmmaPrimary
 import id.amma.core.designsystem.AmmaPrimaryContainer
+import id.amma.core.designsystem.AmmaProgressBar
+import id.amma.core.designsystem.AmmaSpacing
 import id.amma.core.designsystem.AmmaSuccess
 import id.amma.core.designsystem.AmmaSuccessContainer
 import id.amma.core.designsystem.AmmaSurfaceSubtle
 import id.amma.core.designsystem.AmmaWarmAccent
 import id.amma.core.designsystem.AppTopBar
-import id.amma.core.designsystem.PillShape
 import id.amma.core.designsystem.PrimaryButton
 import id.amma.core.designsystem.SecondaryButton
 import id.amma.core.designsystem.SectionCard
@@ -80,19 +81,19 @@ fun ProgressScreen(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = AmmaSpacing.screen, vertical = AmmaSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(AmmaSpacing.md),
         ) {
             SectionCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(AmmaSpacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(AmmaSpacing.md),
                 ) {
-                    LinearProgressIndicator(
-                        progress = { uiState.completedCount / 37f },
-                        modifier = Modifier.fillMaxWidth().height(9.dp).clip(PillShape),
-                        color = AmmaSuccess,
+                    AmmaProgressBar(
+                        progress = uiState.completedCount / 37f,
+                        fillColor = AmmaSuccess,
                         trackColor = AmmaSuccessContainer,
+                        borderColor = AmmaOutline,
                     )
 
                     Row(
@@ -217,14 +218,12 @@ fun ProgressScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text("Sumber", style = MaterialTheme.typography.titleSmall, color = AmmaInk)
-                            Surface(shape = PillShape, color = AmmaSuccessContainer) {
-                                Text(
-                                    text = "Offline",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = AmmaSuccess,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                )
-                            }
+                            AmmaBadge(
+                                text = "Offline",
+                                containerColor = AmmaSuccessContainer,
+                                contentColor = AmmaMintDark,
+                                borderColor = AmmaSuccess,
+                            )
                         }
                         Icon(
                             imageVector = AmmaIcons.ChevronDown,
