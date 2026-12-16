@@ -1,0 +1,10 @@
+Amma. • Juz 30
+Teks dan terjemahan dari Quran JSON v3.1.2 oleh Risan Bagja Pradana.
+https://github.com/risan/quran-json
+https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran_id.json
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Data diambil untuk surah 78–114 dan disusun dari An-Nas ke An-Naba’. Isi ayat dan terjemahan dipertahankan.
+Sumber teks dan terjemahan Indonesia yang dicantumkan proyek tersebut adalah QuranEnc dan Kementerian Agama RI.
+Audio Misyari Rasyid Alafasy dari https://everyayah.com/data/Alafasy_64kbps/ dikodekan ulang menjadi AAC mono 40 kbps.
+Ilustrasi dari file Amma. milik pengguna. Model 3D pendamping dibuat dengan Blender.
+Font Amiri Quran dan Nunito dilengkapi berkas lisensi masing-masing.
