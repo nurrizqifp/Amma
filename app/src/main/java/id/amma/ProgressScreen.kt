@@ -209,15 +209,13 @@ fun ProgressScreen(appState: AmmaAppState) {
                                             verticalArrangement = Arrangement.spacedBy(4.dp),
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
-                                                Image(
-                                                    painter = painterResource(covers[surahIdx]),
-                                                    contentDescription = appState.surahs[surahIdx].transliteration,
+                                                SurahIconMedallion(
+                                                    surahIndex = surahIdx,
                                                     modifier = Modifier
                                                         .fillMaxWidth()
-                                                        .aspectRatio(1f)
-                                                        .clip(TileShape)
-                                                        .alpha(if (unlocked) 1f else 0.35f),
-                                                    contentScale = ContentScale.Crop,
+                                                        .aspectRatio(1f),
+                                                    shape = TileShape,
+                                                    alpha = if (unlocked) 1f else 0.35f,
                                                 )
                                                 if (!unlocked) {
                                                     Icon(

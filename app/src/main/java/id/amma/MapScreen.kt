@@ -275,18 +275,13 @@ fun MapScreen(appState: AmmaAppState) {
                                 isDone -> AmmaSuccess
                                 else -> AmmaOutline
                             }
-                            Image(
-                                painter = painterResource(covers[surahIdx]),
-                                contentDescription = appState.surahs[surahIdx].transliteration,
-                                modifier = Modifier
-                                    .size(diameter)
-                                    .clip(CircleShape)
-                                    .background(AmmaSurface)
-                                    .border(if (isActive) 3.dp else 2.dp, ringColor, CircleShape)
-                                    .padding(3.dp)
-                                    .clip(CircleShape)
-                                    .alpha(if (isUnlocked) 1f else 0.58f),
-                                contentScale = ContentScale.Crop,
+                            SurahIconMedallion(
+                                surahIndex = surahIdx,
+                                modifier = Modifier.size(diameter),
+                                shape = CircleShape,
+                                borderWidth = if (isActive) 3.dp else 2.dp,
+                                borderColor = ringColor,
+                                alpha = if (isUnlocked) 1f else 0.52f,
                             )
 
                             val badgeColor = when {

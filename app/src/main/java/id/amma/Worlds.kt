@@ -42,7 +42,7 @@ val quests =
     """
 An-Nas|Seret perisai ke anak|🛡 👦 🌳|drag|1
 Al-Falaq|Angkat matahari ke langit|☀️ ☁️ 🌊|up|1
-Al-Ikhlas|Temukan satu bintang|⭐ 🌙 ☁️|find|1
+Al-Ikhlas|Temukan lafaz Allah|الله 🌙 ☁️|find|1
 Al-Lahab|Kumpulkan ranting ke keranjang|🌿 🧺 🍂|pair|4
 An-Nasr|Sentuh tasbih tiga kali|📿 🌷 🌱|tap|3
 Al-Kafirun|Temukan pasangan simbol ibadah|🕌 🌙 📿|match|6
@@ -50,27 +50,27 @@ Al-Kautsar|Alirkan air ke kebun|💧 🌱 🌵|drag|1
 Al-Ma’un|Bagikan kedua bekal|🍞 👧 🍎|pair|3
 Quraisy|Ikuti perjalanan musim dingin ke panas|❄️ 🐪 ☀️|order|2
 Al-Fil|Cari gajah di antara pohon|🐘 🌲 🌳|find|1
-Al-Humazah|Tutup percakapan yang menyakiti|💬 🤐 💰|drag|1
+Al-Humazah|Tutup ucapan yang menyakiti|🤐 💬 💰|drag|1
 Al-‘Asr|Ikuti waktu dari pagi ke malam|🌅 ☀️ 🌙|order|1
-At-Takasur|Buka pasangan nikmat sehari-hari|🍇 💧 🏠|match|8
-Al-Qari’ah|Temukan serangga di antara daun|🦋 🍁 🌿|find|4
+At-Takasur|Pasangkan pengingat syukur|🪙 💧 🏠|match|8
+Al-Qari’ah|Temukan timbangan amal|⚖️ 🍂 🌿|find|6
 Al-‘Adiyat|Ketuk kuda mengikuti derapnya|🐎 🌄 🌪|tap|1
 Az-Zalzalah|Geser tanah ke kiri dan kanan|🌍 🏔 🌋|shake|1
 Al-Bayyinah|Buka lembaran dengan usapan|📜 📖 ✨|slide|2
 Al-Qadr|Telusuri malam hingga fajar|🌙 ⭐ 🌅|order|5
 Al-‘Alaq|Seret pena ke buku|🖋 📖 🍃|drag|4
 At-Tin|Temukan pasangan buah dan gunung|🍈 🌿 ⛰|match|1
-Asy-Syarh|Angkat beban dari punggung|🎒 ☁️ 🌱|up|2
+Asy-Syarh|Angkat beban hingga hati lapang|💛 ☁️ 🌱|up|2
 Ad-Duha|Usap malam menuju pagi|🌙 🌅 🌿|slide|1
 Al-Lail|Ikuti senja sampai malam|☀️ 🌇 🌙|order|1
 Asy-Syams|Cari matahari di balik awan|☀️ ☁️ 🌥|find|1
 Al-Balad|Bawa bekal ke puncak|🍞 ⛰ 🌳|up|14
 Al-Fajr|Bangunkan fajar dengan tiga ketukan|🌄 🌙 🌌|tap|1
 Al-Gasyiyah|Amati unta, langit, lalu gunung|🐪 ☁️ ⛰|order|17
-Al-A‘la|Pasangkan tumbuhan sejenis|🌱 🍂 🌿|match|4
+Al-A‘la|Pasangkan tanda kebesaran-Nya|الأعلى 🌿 ☁️|match|1
 At-Tariq|Naikkan bintang menembus malam|🌟 🌌 🌙|up|3
 Al-Buruj|Pasangkan benda langit|🌠 🌙 ⭐|match|1
-Al-Insyiqaq|Geser awan membuka langit|☁️ 🌌 🌙|slide|1
+Al-Insyiqaq|Geser awan membuka langit|🌌 ☁️ 🌙|slide|1
 Al-Mutaffifin|Letakkan dua buah pada timbangan|🍎 ⚖️ 🍎|pair|3
 Al-Infitar|Temukan bintang yang tersebar|⭐ ☁️ 🌙|find|2
 At-Takwir|Geser matahari ke balik bukit|☀️ 🌄 🌑|slide|1
@@ -131,7 +131,7 @@ val stories =
     listOf(
         "Saat ada bisikan buruk, kepada siapa kita memohon perlindungan?",
         "Langit mulai terang. Kita berlindung kepada Allah, Tuhan yang menguasai subuh.",
-        "Hitung bintangnya. Satu! Surah ini mengingatkan kita bahwa Allah Maha Esa.",
+        "Surah Al-Ikhlas menegaskan bahwa Allah Maha Esa, tempat bergantung segala sesuatu.",
         "Ranting ini mengingatkan kita pada pembawa kayu bakar dalam kisah Abu Lahab.",
         "Saat mendapat pertolongan dan kemenangan, ingatlah untuk bertasbih dan memohon ampun.",
         "Kita teguh dalam beribadah dan menghormati perbedaan.",
@@ -142,7 +142,7 @@ val stories =
         "Sebelum mengirim pesan, baca sekali lagi. Adakah kata yang menyakiti teman?",
         "Dari pagi sampai malam, waktu terus berlalu. Apa kebaikanmu hari ini?",
         "Saat sibuk mengumpulkan barang, masih ingatkah kita untuk bersyukur?",
-        "Bayangkan serangga yang beterbangan. Perumpamaan apa yang disebut dalam surah ini?",
+        "Pada hari kiamat, setiap kebaikan ditimbang. Mari perbanyak amal yang memberatkan timbangan kebaikan.",
         "Dengar derap kuda yang berlari kencang. Perhatikan pembuka surah ini.",
         "Bumi berguncang. Bahkan kebaikan sekecil apa pun akan terlihat balasannya.",
         "Buka lembaran. Surah ini menyebut seorang rasul yang membacakan lembaran suci.",
@@ -156,7 +156,7 @@ val stories =
         "Jalan mendaki terasa berat. Salah satu kebaikan ialah memberi makan saat kelaparan.",
         "Saat fajar menyingsing, dengarkan bagaimana surah ini dimulai.",
         "Dari unta hingga langit dan gunung, perhatikan ciptaan Allah di sekitarmu.",
-        "Tumbuhan hijau tumbuh, lalu mengering. Perhatikan perubahan di kebun.",
+        "Sucikanlah nama Tuhanmu Yang Mahatinggi, Pencipta langit, bumi, dan segala yang tumbuh.",
         "Di malam hari, cahaya bintang menembus gelap.",
         "Pandang langit yang memiliki gugusan bintang.",
         "Langit terbelah. Dengarkan gambaran di awal surah ini.",

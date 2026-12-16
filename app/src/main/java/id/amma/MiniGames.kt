@@ -60,13 +60,28 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val tokenArtLevels = setOf(0, 1, 7, 18, 20, 28, 30, 33)
+@Composable
+private fun QuestGlyph(text: String, fontSize: TextUnit) {
+    val isArabic = text.any { it in '\u0600'..'\u06FF' }
+    if (isArabic) {
+        Text(
+            text = text,
+            fontFamily = AmiriFont,
+            fontSize = fontSize,
+            color = AmmaPrimary,
+            textAlign = TextAlign.Center,
+        )
+    } else {
+        Text(text = text, fontSize = fontSize)
+    }
+}
 
 @Composable
 fun ExploreStepContent(
@@ -283,7 +298,16 @@ private fun DragGame(
                     ),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text(text = quest.icons[1], fontSize = 34.sp)
+                        if (mode == "pair" && surahIndex == 31) {
+                            Image(
+                                painter = painterResource(tokens[surahIndex]),
+                                contentDescription = quest.icons[1],
+                                modifier = Modifier.size(54.dp),
+                                contentScale = ContentScale.Fit,
+                            )
+                        } else {
+                            QuestGlyph(text = quest.icons[1], fontSize = 34.sp)
+                        }
                         if (mode == "pair") {
                             Surface(
                                 modifier = Modifier.align(Alignment.BottomEnd),
@@ -470,14 +494,15 @@ private fun DragGame(
                             shadowElevation = if (isDragging) 10.dp else 4.dp,
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                if (itemIdx == 0 && surahIndex in tokenArtLevels) {
+                                if (itemIdx == 0 && !(mode == "pair" && surahIndex == 31)) {
                                     Image(
                                         painter = painterResource(tokens[surahIndex]),
                                         contentDescription = quest.icons[itemIdx],
                                         modifier = Modifier.size(54.dp),
+                                        contentScale = ContentScale.Fit,
                                     )
                                 } else {
-                                    Text(text = quest.icons[itemIdx], fontSize = 34.sp)
+                                    QuestGlyph(text = quest.icons[itemIdx], fontSize = 34.sp)
                                 }
                             }
                         }
@@ -540,6 +565,7 @@ private fun PickGame(
                 painter = painterResource(tokens[surahIndex]),
                 contentDescription = null,
                 modifier = Modifier.size(66.dp),
+                contentScale = ContentScale.Fit,
             )
         }
 
@@ -607,15 +633,12 @@ private fun PickGame(
                     },
                 ) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        if (surahIndex in tokenArtLevels) {
-                            Image(
-                                painter = painterResource(tokens[surahIndex]),
-                                contentDescription = quest.hint,
-                                modifier = Modifier.size(84.dp),
-                            )
-                        } else {
-                            Text(text = quest.icons[0], fontSize = 56.sp)
-                        }
+                        Image(
+                            painter = painterResource(tokens[surahIndex]),
+                            contentDescription = quest.hint,
+                            modifier = Modifier.size(88.dp),
+                            contentScale = ContentScale.Fit,
+                        )
                     }
                 }
 
@@ -650,14 +673,15 @@ private fun PickGame(
                                 },
                             ) {
                                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    if (isTarget && surahIndex in tokenArtLevels) {
+                                    if (isTarget) {
                                         Image(
                                             painter = painterResource(tokens[surahIndex]),
                                             contentDescription = quest.icons[0],
-                                            modifier = Modifier.size(52.dp),
+                                            modifier = Modifier.size(54.dp),
+                                            contentScale = ContentScale.Fit,
                                         )
                                     } else {
-                                        Text(text = quest.icons[iconIdx], fontSize = 34.sp)
+                                        QuestGlyph(text = quest.icons[iconIdx], fontSize = 34.sp)
                                     }
                                 }
                             }
@@ -689,15 +713,7 @@ private fun PickGame(
                             },
                         ) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                if (iconIdx == 0 && surahIndex in tokenArtLevels) {
-                                    Image(
-                                        painter = painterResource(tokens[surahIndex]),
-                                        contentDescription = quest.icons[0],
-                                        modifier = Modifier.size(54.dp),
-                                    )
-                                } else {
-                                    Text(text = quest.icons[iconIdx], fontSize = 36.sp)
-                                }
+                                QuestGlyph(text = quest.icons[iconIdx], fontSize = 36.sp)
                             }
                         }
                     }
@@ -803,7 +819,16 @@ private fun MemoryGame(
                             contentAlignment = Alignment.Center,
                         ) {
                             if (showFront) {
-                                Text(text = cards[k], fontSize = 34.sp)
+                                if (cards[k] == quest.icons[0]) {
+                                    Image(
+                                        painter = painterResource(tokens[surahIndex]),
+                                        contentDescription = cards[k],
+                                        modifier = Modifier.size(54.dp),
+                                        contentScale = ContentScale.Fit,
+                                    )
+                                } else {
+                                    QuestGlyph(text = cards[k], fontSize = 34.sp)
+                                }
                             } else {
                                 Icon(
                                     imageVector = AmmaIcons.Sparkle,

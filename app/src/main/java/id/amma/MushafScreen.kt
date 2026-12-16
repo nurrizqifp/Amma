@@ -203,19 +203,13 @@ fun MushafScreen(appState: AmmaAppState) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(TileShape)
-                                    .background(if (isDone) AmmaSuccessContainer else AmmaPrimaryContainer),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = "${surah.number}",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = if (isDone) AmmaSuccess else AmmaPrimary,
-                                )
-                            }
+                            SurahIconMedallion(
+                                surahIndex = surah.index,
+                                modifier = Modifier.size(44.dp),
+                                shape = TileShape,
+                                borderWidth = 1.dp,
+                                borderColor = if (isDone) AmmaSuccess.copy(alpha = 0.45f) else AmmaOutline,
+                            )
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(
@@ -247,7 +241,7 @@ fun MushafScreen(appState: AmmaAppState) {
                                     }
                                 }
                                 Text(
-                                    text = "${surah.translation} · ${surah.totalVerses} ayat",
+                                    text = "QS ${surah.number} · ${surah.translation} · ${surah.totalVerses} ayat",
                                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                                     color = AmmaInkSecondary,
                                     maxLines = 1,
