@@ -6,7 +6,7 @@
 
 **Android 10+** · **Kotlin** · **Jetpack Compose** · **Offline-first** · **Bahasa Indonesia**
 
-[📦 Unduh APK v1.1.0](https://github.com/nurrizqifp/Amma/releases/latest) · [📖 Cara menjalankan](#menjalankan-proyek) · [🧪 Pengujian](docs/TESTING.md)
+[📦 Unduh APK v1.1.0](https://github.com/nurrizqifp/Amma/releases/latest) · [📖 Cara menjalankan](#menjalankan-proyek) · [🧪 Pengujian](docs/TESTING.md) · [📚 Rujukan](docs/REFERENCES.md)
 
 </div>
 
@@ -84,7 +84,7 @@ python verify_apk.py Amma-1.1.0.apk
 
 ## 🎨 Desain dan atribusi
 
-Rancangan layar mengacu pada [Figma Amma](https://www.figma.com/design/Fgr1ZvSoC9fRdRjKWgwojy?node-id=2-1622). Aset grafis dikemas sebagai WebP lokal. Informasi sumber dan lisensi font terlampir dalam `app/src/main/assets/Sumber.txt`, `OFL.txt`, dan berkas lisensi terkait.
+Rancangan layar mengacu pada [Figma Amma](https://www.figma.com/design/Fgr1ZvSoC9fRdRjKWgwojy?node-id=2-1622), dengan rujukan jurnal UX anak, gamifikasi, dan ilmu kognitif yang dirangkum di [REFERENCES.md](docs/REFERENCES.md). Aset grafis dikemas sebagai WebP lokal. Informasi sumber dan lisensi font terlampir dalam `app/src/main/assets/Sumber.txt`, `OFL.txt`, dan berkas lisensi terkait.
 
 **Sebelum distribusi publik luas**, verifikasi kembali izin distribusi audio, ilustrasi, serta lakukan telaah materi bersama pengajar.
 
