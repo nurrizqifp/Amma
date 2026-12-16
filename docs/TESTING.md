@@ -8,6 +8,7 @@ Pemeriksaan terbaru pada pembaruan animasi, gestur & penyederhanaan UI:
   - *Drag-and-drop* langsung perisai ke anak pada Eksplorasi An-Nas tanpa diklik lebih dulu berhasil masuk ke Makna.
   - Usap ke kiri pada Makna berhasil masuk ke Dengar; Susun Ayat, balik kartu 3D Murajaah, dan usap ke atas kotak Hadiah berhasil hingga memperbarui peta & progres (`1/37`, `30 XP`).
   - *Drag-and-drop* dekorasi `Bunga` ke Pulauku dan `Mahkota` ke Nuri berhasil terpasang.
+  - **Lengkapi Ayat Rumpang**: verifikasi generasi 4 opsi kata unik untuk seluruh 564 ayat di `book.json`, *drag-and-drop* langsung & penyelesaian penuh 6 ayat An-Nas di emulator, serta tampilan ayat 1-kata pada Surah Al-‘Asr melalui Mushaf.
   - Navigasi 2 tab bawah (`Jelajah`, `Mushaf`), Reader (`An-Naba`), dan Progres terverifikasi pada tangkapan layar.
 
 **Belum diverifikasi secara menyeluruh:** seluruh variasi mini-game pada 36 surah setelah An-Nas satu per satu, TalkBack end-to-end, serta perangkat fisik beragam ukuran layar.

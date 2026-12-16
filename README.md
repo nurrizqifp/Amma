@@ -27,7 +27,7 @@ Seluruh tangkapan layar berikut diambil langsung dari emulator Android `Pixel_8a
 - **37 surah Juz Amma** (An-Naba' sampai An-Nas) beserta teks Arab (`Amiri Quran`) dan terjemahan Indonesia.
 - **564 file audio ayat lokal** yang dapat diputar per ayat maupun berantai per surah dengan pengulangan `1×`, `3×`, atau `5×` — tanpa akses jaringan.
 - **Navigasi ringkas (2 tab bawah):** **Jelajah** (peta 9 negeri + pintasan *Pulauku/Nuri* dan *Progres* di header atas) dan **Mushaf** (pencarian, urutan `78–114` / `114–78`, pintasan *bookmark*).
-- **Animasi & gestur interaktif:** *drag-and-drop* langsung dengan *snap* magnetik dan *spring*, balik kartu 3D pada *Memory* & *Murajaah*, usap cerita, *shake* saat salah, serta penghormatan setelan *Reduce Motion*.
+- **Animasi & gestur interaktif:** *drag-and-drop* langsung dengan *snap* magnetik dan *spring*, **Lengkapi Ayat Rumpang** untuk semua 564 ayat (*drag-and-drop* atau *tap*), balik kartu 3D pada *Memory* & *Murajaah*, usap cerita, *shake* saat salah, serta penghormatan setelan *Reduce Motion*.
 - **Progres lokal:** XP, streak, *bookmark* ayat, lencana, dan dekorasi Pulauku disimpan di perangkat tanpa akun dan tanpa cloud.
 
 > Gameplay memakai beberapa mekanisme yang digunakan kembali dengan tema berbeda. Progres XP mengukur penyelesaian aktivitas, bukan mutu bacaan atau hafalan. Narasi misi bukan tafsir Al-Qur'an.
@@ -64,7 +64,7 @@ Aplikasi menyimpan progres di perangkat menggunakan `SharedPreferences`. Menghap
 | State, back stack & progres | `app/src/main/java/id/amma/AppState.kt` |
 | Pemutar audio lokal | `app/src/main/java/id/amma/AudioController.kt` |
 | Tema, ikon & komponen UI | `Theme.kt`, `Icons.kt`, `Components.kt` |
-| Layar utama & alur misi | `MapScreen.kt`, `MushafScreen.kt`, `SurahDetailScreen.kt`, `MissionScreens.kt`, `MiniGames.kt`, `IslandScreen.kt`, `ProgressScreen.kt` |
+| Layar utama & alur misi | `MapScreen.kt`, `MushafScreen.kt`, `SurahDetailScreen.kt`, `ClozeScreen.kt`, `MissionScreens.kt`, `MiniGames.kt`, `IslandScreen.kt`, `ProgressScreen.kt` |
 | Konfigurasi level & dunia | `app/src/main/java/id/amma/Worlds.kt` |
 | Materi surah | `app/src/main/assets/book.json` |
 | Murotal lokal | `app/src/main/assets/audio/` (564 M4A) |

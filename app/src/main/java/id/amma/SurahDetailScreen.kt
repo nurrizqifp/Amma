@@ -134,33 +134,49 @@ fun SurahDetailScreen(appState: AmmaAppState, surahIndex: Int) {
                 }
             }
 
-            // Compact 3-tile quick row (icon + 1 word)
-            Row(
+            // Compact 2x2 quick tiles (icon + 1 word)
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                QuickIconTile(
-                    icon = AmmaIcons.BookOpen,
-                    label = "Baca",
-                    onClick = { appState.navigate(Route.Reader(surahIndex)) },
-                    modifier = Modifier.weight(1f),
-                )
-                QuickIconTile(
-                    icon = AmmaIcons.Refresh,
-                    label = "Murajaah",
-                    onClick = {
-                        appState.navigate(
-                            Route.Mission(surahIndex, MissionStep.REVIEW, standaloneReview = true)
-                        )
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-                QuickIconTile(
-                    icon = AmmaIcons.Quiz,
-                    label = "Kuis",
-                    onClick = { appState.navigate(Route.Quiz(surahIndex)) },
-                    modifier = Modifier.weight(1f),
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    QuickIconTile(
+                        icon = AmmaIcons.BookOpen,
+                        label = "Baca",
+                        onClick = { appState.navigate(Route.Reader(surahIndex)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    QuickIconTile(
+                        icon = AmmaIcons.BlankFill,
+                        label = "Rumpang",
+                        onClick = { appState.navigate(Route.Cloze(surahIndex)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    QuickIconTile(
+                        icon = AmmaIcons.Refresh,
+                        label = "Murajaah",
+                        onClick = {
+                            appState.navigate(
+                                Route.Mission(surahIndex, MissionStep.REVIEW, standaloneReview = true)
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                    QuickIconTile(
+                        icon = AmmaIcons.Quiz,
+                        label = "Kuis",
+                        onClick = { appState.navigate(Route.Quiz(surahIndex)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
 

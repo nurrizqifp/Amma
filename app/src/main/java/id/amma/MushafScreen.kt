@@ -282,6 +282,33 @@ fun ReaderScreen(appState: AmmaAppState, surahIndex: Int) {
             title = surah.transliteration,
             subtitle = "${surah.totalVerses} ayat",
             onBack = { appState.popBack() },
+            trailing = {
+                Surface(
+                    modifier = Modifier
+                        .padding(end = 6.dp)
+                        .pressScale { appState.navigate(Route.Cloze(surahIndex)) },
+                    shape = PillShape,
+                    color = AmmaPrimaryContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Icon(
+                            imageVector = AmmaIcons.BlankFill,
+                            contentDescription = "Latihan ayat rumpang",
+                            tint = AmmaPrimary,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            text = "Rumpang",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AmmaPrimary,
+                        )
+                    }
+                }
+            },
         )
         ReaderContent(
             appState = appState,

@@ -53,6 +53,7 @@ sealed interface Route {
     data class Reward(val surahIndex: Int, val fresh: Boolean) : Route
     data class Reader(val surahIndex: Int) : Route
     data class Quiz(val surahIndex: Int) : Route
+    data class Cloze(val surahIndex: Int, val startVerse: Int = 0) : Route
 }
 
 class AmmaAppState(

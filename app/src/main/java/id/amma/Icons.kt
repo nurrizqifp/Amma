@@ -391,4 +391,22 @@ object AmmaIcons {
             close()
         }
     }
+
+    val BlankFill: ImageVector by lazy {
+        strokeIcon("BlankFill") {
+            moveTo(4f, 7f)
+            lineTo(20f, 7f)
+            moveTo(4f, 12f)
+            lineTo(8.5f, 12f)
+            moveTo(15.5f, 12f)
+            lineTo(20f, 12f)
+            moveTo(10.5f, 10.2f)
+            lineTo(13.5f, 10.2f)
+            lineTo(13.5f, 13.8f)
+            lineTo(10.5f, 13.8f)
+            close()
+            moveTo(4f, 17f)
+            lineTo(16f, 17f)
+        }
+    }
 }

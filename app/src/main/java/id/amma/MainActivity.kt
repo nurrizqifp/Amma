@@ -230,6 +230,7 @@ private fun AmmaAppHost(appState: AmmaAppState) {
                 is Route.Reward -> RewardScreen(appState, route.surahIndex, route.fresh)
                 is Route.Reader -> ReaderScreen(appState, route.surahIndex)
                 is Route.Quiz -> QuizScreen(appState, route.surahIndex)
+                is Route.Cloze -> ClozeScreen(appState, route.surahIndex, route.startVerse)
             }
         }
     }
