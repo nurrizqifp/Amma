@@ -6,37 +6,29 @@
 
 **Android 10+** · **Kotlin** · **Jetpack Compose** · **Offline-first** · **Bahasa Indonesia**
 
-[📦 Unduh APK dari Releases](../../releases) · [📖 Cara menjalankan](#menjalankan-proyek) · [🧪 Pengujian](docs/TESTING.md)
+[📦 Unduh APK v1.1.0](https://github.com/nurrizqifp/Amma/releases/latest) · [📖 Cara menjalankan](#menjalankan-proyek) · [🧪 Pengujian](docs/TESTING.md)
 
 </div>
 
 ---
 
-## ✨ Galeri tampilan
+## ✨ Galeri tampilan (v1.1.0)
 
-Berikut **empat tampilan aplikasi yang benar-benar ditangkap pada emulator Android**. Bukan mockup atau ilustrasi yang belum diimplementasikan. Untuk bagian aplikasi lain yang belum memiliki screenshot terverifikasi, kami tidak menampilkan gambar rekaan.
+Seluruh tangkapan layar berikut diambil langsung dari emulator Android `Pixel_8a` pada build `v1.1.0`.
 
-| Peta Negeri Awan | Misi An-Nas |
-|:--:|:--:|
-| <img src="docs/screenshots/01-peta-negeri-awan.png" width="245" alt="Peta Negeri Awan, pulau surah dan navigasi" /> | <img src="docs/screenshots/02-misi-an-nas.png" width="245" alt="Layar misi An-Nas dan tombol baca" /> |
-| **Gameplay seret perisai** | **Baca dan dengarkan** |
-| <img src="docs/screenshots/03-gameplay-seret-perisai.png" width="245" alt="Permainan seret perisai pada misi An-Nas" /> | <img src="docs/screenshots/04-baca-dan-dengarkan.png" width="245" alt="Ayat Arab, terjemahan, dan pemutar offline" /> |
-
-<details>
-<summary>Lihat pratinjau gabungan</summary>
-
-![Empat layar pengujian Amma](docs/screenshots/00-semua-tampilan-pengujian.png)
-
-</details>
+| Peta Negeri Awan | Detail Surah | Eksplorasi Misi | Susun Ayat |
+|:--:|:--:|:--:|:--:|
+| <img src="docs/screenshots/01-peta-negeri-awan.png" width="190" alt="Peta Negeri Awan v1.1.0" /> | <img src="docs/screenshots/02-detail-surah.png" width="190" alt="Detail Surah An-Nas dan alur misi 5 langkah" /> | <img src="docs/screenshots/03-eksplorasi-misi.png" width="190" alt="Langkah 1 Eksplorasi misi An-Nas" /> | <img src="docs/screenshots/04-susun-ayat.png" width="190" alt="Langkah 4 Susun Ayat dengan pratinjau audio" /> |
+| **Mushaf Juz Amma** | **Baca & Dengarkan** | **Pulauku** | **Progres & Lencana** |
+| <img src="docs/screenshots/05-mushaf.png" width="190" alt="Daftar Mushaf Juz Amma dengan pencarian dan pengurutan" /> | <img src="docs/screenshots/06-baca-dengar.png" width="190" alt="Pemutar murotal offline, bookmark, dan terjemahan" /> | <img src="docs/screenshots/07-pulauku.png" width="190" alt="Halaman Pulauku dan dekorasi" /> | <img src="docs/screenshots/08-progres.png" width="190" alt="Halaman Progres, streak, XP, dan koleksi lencana" /> |
 
 ## 🌈 Apa yang ada di Amma?
 
-- **37 surah Juz Amma** beserta teks Arab dan terjemahan Indonesia.
-- **564 file audio ayat** lokal, bisa diputar tanpa jaringan.
-- **Sembilan negeri** dan peta pulau bertema petualangan.
-- **Misi interaktif:** seret, geser, memasangkan kartu, dan susun ayat.
-- **Belajar dan murajaah:** baca, dengar, ulang, refleksi hafalan. Tidak ada penilaian suara otomatis.
-- **Progres lokal:** XP, streak, koleksi, dan elemen Pulauku. Tanpa akun dan tanpa cloud.
+- **37 surah Juz Amma** (An-Naba' sampai An-Nas) beserta teks Arab (`Amiri Quran`) dan terjemahan Indonesia.
+- **564 file audio ayat lokal** yang dapat diputar per ayat maupun berantai per surah dengan pengulangan `1×`, `3×`, atau `5×` — tanpa akses jaringan.
+- **4 tab navigasi yang jelas:** **Jelajah** (peta 9 negeri + Atlas), **Mushaf** (pencarian, urutan `78–114` / `114–78`, pintasan *Lanjutkan Bacaan*), **Pulau** (Pulauku & Teman Nuri), dan **Progres** (streak, XP, latihan harian, koleksi lencana).
+- **Alur misi 5 langkah terstruktur:** `1. Eksplorasi` → `2. Makna` → `3. Dengar` → `4. Susun Ayat` → `5. Murajaah`, dilengkapi *progress bar*, pratinjau audio, dan kuis makna.
+- **Progres lokal:** XP, streak, *bookmark* ayat, lencana, dan dekorasi Pulauku disimpan di perangkat tanpa akun dan tanpa cloud.
 
 > Gameplay memakai beberapa mekanisme yang digunakan kembali dengan tema berbeda. Progres XP mengukur penyelesaian aktivitas, bukan mutu bacaan atau hafalan. Narasi misi bukan tafsir Al-Qur'an.
 
@@ -50,46 +42,49 @@ cd Amma
 ./gradlew assembleDebug
 ```
 
-Di Windows gunakan `gradlew.bat assembleDebug`. APK debug berada di `app/build/outputs/apk/debug/`. Komputer pengembang memerlukan internet saat Gradle pertama kali mengambil dependensi; **aplikasi yang terpasang bisa berjalan tanpa akses jaringan**.
+Di Windows gunakan `gradlew.bat assembleDebug`. APK debug berada di `app/build/outputs/apk/debug/`. Komputer pengembang memerlukan internet saat Gradle pertama kali mengambil dependensi; **aplikasi yang terpasang berjalan 100% offline tanpa izin internet**.
 
-Untuk rilis bertanda tangan, lihat [panduan release](docs/RELEASE.md). Kunci penandatanganan tidak disertakan dalam repo.
+Untuk merilis APK bertanda tangan, lihat [panduan release](docs/RELEASE.md) atau unduh APK rilis terbaru di [GitHub Releases](https://github.com/nurrizqifp/Amma/releases/latest).
 
-## 🧭 Cara memakai
+## 🧭 Alur pemakaian
 
-1. Dari **Negeri Awan**, ketuk pulau surah (mulai dari An-Nas).
-2. Sentuh ilustrasi untuk masuk misi; seret objek ke target sesuai instruksi.
-3. Buka **Baca & dengarkan** untuk memutar murotal dan membaca terjemahan.
-4. Lanjutkan misi, ulangi hafalan, dan kumpulkan XP serta dekorasi Pulauku.
+1. Dari tab **Jelajah**, ketuk surah aktif di Negeri Awan (mulai dari **An-Nas**) atau tekan **Mulai** untuk membuka detail surah.
+2. Tekan **Mulai Misi** dan ikuti 5 langkah belajar berurutan hingga kotak hadiah lencana terbuka.
+3. Buka tab **Mushaf** kapan saja untuk mencari, menandai (*bookmark*), membaca, atau mendengarkan murotal surah mana pun secara bebas.
+4. Pantau streak, XP, dan lencana di tab **Progres**, lalu hias pulau belajar bersama Nuri di tab **Pulau**.
 
-Aplikasi menyimpan progres di perangkat menggunakan `SharedPreferences`. Menghapus data aplikasi atau memasang ulang akan menghapus progres; belum ada sinkronisasi atau cadangan cloud.
+Aplikasi menyimpan progres di perangkat menggunakan `SharedPreferences`. Menghapus data aplikasi akan menghapus progres; belum ada sinkronisasi atau cadangan cloud.
 
 ## 🧰 Teknologi dan struktur
 
 | Bagian | Teknologi / lokasi |
 |---|---|
-| UI & navigasi | Kotlin + Jetpack Compose, `app/src/main/java/id/amma/MainActivity.kt` |
-| Konfigurasi level | `app/src/main/java/id/amma/Worlds.kt` |
+| Entry point & host navigasi | Kotlin + Jetpack Compose, `app/src/main/java/id/amma/MainActivity.kt` |
+| State, back stack & progres | `app/src/main/java/id/amma/AppState.kt` |
+| Pemutar audio lokal | `app/src/main/java/id/amma/AudioController.kt` |
+| Tema, ikon & komponen UI | `Theme.kt`, `Icons.kt`, `Components.kt` |
+| Layar utama & alur misi | `MapScreen.kt`, `MushafScreen.kt`, `SurahDetailScreen.kt`, `MissionScreens.kt`, `MiniGames.kt`, `IslandScreen.kt`, `ProgressScreen.kt` |
+| Konfigurasi level & dunia | `app/src/main/java/id/amma/Worlds.kt` |
 | Materi surah | `app/src/main/assets/book.json` |
 | Murotal lokal | `app/src/main/assets/audio/` (564 M4A) |
 | Aset peta & karakter | `app/src/main/res/drawable-nodpi/` (WebP) |
-| Data progres | Android `SharedPreferences` |
 | Optimasi release | R8 `minifyEnabled true`, `shrinkResources true` |
 
 ## 🧪 Verifikasi
 
 ```bash
 python check.py
-python verify_apk.py /path/to/Amma-1.0.apk
+python verify_apk.py Amma-1.1.0.apk
 ```
 
-`check.py` membutuhkan FFmpeg untuk mendekode audio. Dokumentasi pengujian beserta batasannya ada di [TESTING.md](docs/TESTING.md).
+`check.py` membutuhkan FFmpeg untuk mendekode seluruh 564 audio. Ringkasan cakupan uji dan batasannya tersedia di [TESTING.md](docs/TESTING.md).
 
 ## 🎨 Desain dan atribusi
 
 Rancangan layar mengacu pada [Figma Amma](https://www.figma.com/design/Fgr1ZvSoC9fRdRjKWgwojy?node-id=2-1622). Aset grafis dikemas sebagai WebP lokal. Informasi sumber dan lisensi font terlampir dalam `app/src/main/assets/Sumber.txt`, `OFL.txt`, dan berkas lisensi terkait.
 
-**Sebelum distribusi publik**, verifikasi kembali izin distribusi audio, ilustrasi, serta lakukan telaah materi bersama pengajar.
+**Sebelum distribusi publik luas**, verifikasi kembali izin distribusi audio, ilustrasi, serta lakukan telaah materi bersama pengajar.
 
 ## 📋 Status
 
-**v1.0.0 — build pengujian.** Instalasi dan alur utama berhasil diuji pada emulator Android 10; tidak semua level atau perangkat diuji satu per satu. Lihat [changelog](CHANGELOG.md).
+**v1.1.0 — rilis uji bertanda tangan.** Build debug/release dan alur utama berhasil diuji pada emulator Android (`Pixel_8a`); detail cakupan ada di [TESTING.md](docs/TESTING.md) dan [changelog](CHANGELOG.md).
