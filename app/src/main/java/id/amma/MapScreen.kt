@@ -1,11 +1,15 @@
 package id.amma
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,7 +32,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -38,29 +41,30 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(appState: AmmaAppState) {
     val pagerState = rememberPagerState(initialPage = appState.viewedWorld) { 9 }
-    val scope = rememberCoroutineScope()
+    val reduceMotion = rememberReduceMotion()
     var lockedPromptIndex by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(appState.viewedWorld) {
@@ -73,9 +77,22 @@ fun MapScreen(appState: AmmaAppState) {
         appState.viewedWorld = pagerState.settledPage
     }
 
+    val pulseScale = if (!reduceMotion) {
+        val transition = rememberInfiniteTransition(label = "activePulse")
+        transition.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.06f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1200, easing = EaseOutStrong),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "nodePulse",
+        ).value
+    } else {
+        1f
+    }
+
     val currentWorld = pagerState.currentPage
-    val worldRange = levels(currentWorld)
-    val worldDoneCount = worldRange.count { it < appState.completedCount }
     val activeSurah = appState.surahs[appState.activeSurahIndex]
 
     Column(
@@ -83,25 +100,24 @@ fun MapScreen(appState: AmmaAppState) {
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(WorldSkyColors[currentWorld], AmmaBackground)))
     ) {
-        // Top Header: World selector + Streak + XP
+        // Minimal Top Bar: World Selector + Nuri Island Avatar + Streak/XP Pill
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(PillShape)
-                    .clickable { appState.navigate(Route.WorldAtlas) },
+                    .pressScale { appState.navigate(Route.WorldAtlas) },
                 shape = PillShape,
                 color = AmmaSurface,
                 border = BorderStroke(1.dp, AmmaOutline),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -109,10 +125,10 @@ fun MapScreen(appState: AmmaAppState) {
                         imageVector = AmmaIcons.MapExplore,
                         contentDescription = null,
                         tint = AmmaPrimary,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(17.dp),
                     )
                     Text(
-                        text = "${currentWorld + 1}. ${worlds[currentWorld]}",
+                        text = worlds[currentWorld],
                         style = MaterialTheme.typography.titleSmall,
                         color = AmmaInk,
                         maxLines = 1,
@@ -128,20 +144,42 @@ fun MapScreen(appState: AmmaAppState) {
                 }
             }
 
-            StatPill(
-                icon = AmmaIcons.Flame,
-                value = "${appState.streakCount}",
-                iconTint = AmmaWarmAccent,
-                contentDescription = "Streak ${appState.streakCount} hari",
-                onClick = { appState.switchTab(MainTab.PROGRESS) },
-            )
-            StatPill(
-                icon = AmmaIcons.Star,
-                value = "${appState.completedCount * 30} XP",
-                iconTint = AmmaPrimary,
-                contentDescription = "${appState.completedCount * 30} XP",
-                onClick = { appState.switchTab(MainTab.PROGRESS) },
-            )
+            Surface(
+                modifier = Modifier
+                    .size(40.dp)
+                    .semantics { contentDescription = "Pulauku dan Nuri" }
+                    .pressScale { appState.navigate(Route.Island) },
+                shape = CircleShape,
+                color = AmmaSurface,
+                border = BorderStroke(1.dp, AmmaOutline),
+            ) {
+                Image(
+                    painter = painterResource(if (appState.hasCrown) R.drawable.royal else R.drawable.nuri),
+                    contentDescription = "Pulauku",
+                    modifier = Modifier.fillMaxSize().padding(3.dp).clip(CircleShape),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+
+            Surface(
+                modifier = Modifier
+                    .semantics { contentDescription = "Progres dan lencana" }
+                    .pressScale { appState.navigate(Route.Progress) },
+                shape = PillShape,
+                color = AmmaSurface,
+                border = BorderStroke(1.dp, AmmaOutline),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(AmmaIcons.Flame, contentDescription = null, tint = AmmaWarmAccent, modifier = Modifier.size(15.dp))
+                    Text("${appState.streakCount}", style = MaterialTheme.typography.labelMedium, color = AmmaInk)
+                    Icon(AmmaIcons.Star, contentDescription = null, tint = AmmaPrimary, modifier = Modifier.size(15.dp))
+                    Text("${appState.completedCount * 30}", style = MaterialTheme.typography.labelMedium, color = AmmaInk)
+                }
+            }
         }
 
         // Winding Level Path Pager
@@ -167,9 +205,8 @@ fun MapScreen(appState: AmmaAppState) {
                     contentScale = ContentScale.Crop,
                 )
 
-                // Safe padding inside the pager so nodes never touch top bar or bottom dock
-                val topMargin = 20.dp
-                val bottomMargin = 38.dp
+                val topMargin = 18.dp
+                val bottomMargin = 34.dp
                 val usableHeight = (height - topMargin - bottomMargin).coerceAtLeast(240.dp)
                 val diameter = minOf(62.dp, (usableHeight / (positions.size + 0.6f)) * 0.62f)
                 val stepY = if (positions.size > 1) {
@@ -215,14 +252,14 @@ fun MapScreen(appState: AmmaAppState) {
                     val isDone = surahIdx < appState.completedCount
                     val isActive = surahIdx == appState.completedCount
                     val isUnlocked = surahIdx <= appState.completedCount
-                    val boxWidth = minOf(width * 0.44f, 168.dp)
+                    val boxWidth = minOf(width * 0.44f, 164.dp)
 
                     Column(
                         modifier = Modifier
                             .offset(x = width * px - boxWidth / 2, y = py - diameter / 2)
                             .width(boxWidth)
-                            .clip(CardShape)
-                            .clickable {
+                            .scale(if (isActive) pulseScale else 1f)
+                            .pressScale {
                                 if (isUnlocked) {
                                     appState.navigate(Route.SurahDetail(surahIdx))
                                 } else {
@@ -238,7 +275,6 @@ fun MapScreen(appState: AmmaAppState) {
                                 isDone -> AmmaSuccess
                                 else -> AmmaOutline
                             }
-                            val ringWidth = if (isActive) 3.dp else 2.dp
                             Image(
                                 painter = painterResource(covers[surahIdx]),
                                 contentDescription = appState.surahs[surahIdx].transliteration,
@@ -246,7 +282,7 @@ fun MapScreen(appState: AmmaAppState) {
                                     .size(diameter)
                                     .clip(CircleShape)
                                     .background(AmmaSurface)
-                                    .border(ringWidth, ringColor, CircleShape)
+                                    .border(if (isActive) 3.dp else 2.dp, ringColor, CircleShape)
                                     .padding(3.dp)
                                     .clip(CircleShape)
                                     .alpha(if (isUnlocked) 1f else 0.58f),
@@ -262,7 +298,7 @@ fun MapScreen(appState: AmmaAppState) {
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
                                     .offset(x = 2.dp, y = 2.dp)
-                                    .size(24.dp)
+                                    .size(23.dp)
                                     .clip(CircleShape)
                                     .background(badgeColor)
                                     .border(1.5.dp, AmmaSurface, CircleShape),
@@ -276,7 +312,7 @@ fun MapScreen(appState: AmmaAppState) {
                                     },
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(13.dp),
+                                    modifier = Modifier.size(12.dp),
                                 )
                             }
                         }
@@ -303,96 +339,52 @@ fun MapScreen(appState: AmmaAppState) {
             }
         }
 
-        // Sticky Active-Mission Card at bottom of Map
-        SectionCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+        // Compact 1-Row Bottom Dock + 9-dot world indicator
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = "${worlds[currentWorld]} · $worldDoneCount/${worldRange.count()} selesai",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AmmaInkSecondary,
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                for (dot in 0 until 9) {
+                    val selected = dot == currentWorld
+                    Box(
+                        modifier = Modifier
+                            .size(width = if (selected) 16.dp else 6.dp, height = 6.dp)
+                            .clip(PillShape)
+                            .background(if (selected) AmmaPrimary else AmmaOutline),
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = {
-                                if (currentWorld > 0) {
-                                    scope.launch { pagerState.animateScrollToPage(currentWorld - 1) }
-                                }
-                            },
-                            enabled = currentWorld > 0,
-                            modifier = Modifier.size(32.dp),
-                        ) {
-                            Icon(
-                                imageVector = AmmaIcons.ArrowBack,
-                                contentDescription = "Dunia sebelumnya",
-                                tint = if (currentWorld > 0) AmmaInk else AmmaOutline,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                        Text(
-                            text = "${currentWorld + 1}/9",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AmmaInk,
-                        )
-                        IconButton(
-                            onClick = {
-                                if (currentWorld < 8) {
-                                    scope.launch { pagerState.animateScrollToPage(currentWorld + 1) }
-                                }
-                            },
-                            enabled = currentWorld < 8,
-                            modifier = Modifier.size(32.dp),
-                        ) {
-                            Icon(
-                                imageVector = AmmaIcons.ChevronRight,
-                                contentDescription = "Dunia berikutnya",
-                                tint = if (currentWorld < 8) AmmaInk else AmmaOutline,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
                 }
+            }
 
+            SectionCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Image(
                         painter = painterResource(covers[activeSurah.index]),
                         contentDescription = activeSurah.transliteration,
                         modifier = Modifier
-                            .size(46.dp)
+                            .size(44.dp)
                             .clip(TileShape)
                             .background(SurahHeroTints[activeSurah.index]),
                         contentScale = ContentScale.Crop,
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (appState.completedCount >= 37) {
-                                "Semua surah selesai · ${activeSurah.transliteration}"
-                            } else {
-                                "Berikutnya: ${activeSurah.transliteration}"
-                            },
+                            text = activeSurah.transliteration,
                             style = MaterialTheme.typography.titleSmall,
                             color = AmmaInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "${activeSurah.translation} · ${activeSurah.totalVerses} ayat",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                            text = "${activeSurah.totalVerses} ayat · ${appState.completedCount}/37",
+                            style = MaterialTheme.typography.labelSmall,
                             color = AmmaInkSecondary,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     PrimaryButton(
@@ -417,7 +409,7 @@ fun MapScreen(appState: AmmaAppState) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 28.dp),
+                    .padding(bottom = 26.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
@@ -427,50 +419,46 @@ fun MapScreen(appState: AmmaAppState) {
                     Image(
                         painter = painterResource(covers[targetSurah.index]),
                         contentDescription = null,
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(TileShape)
-                            .alpha(0.75f),
+                        modifier = Modifier.size(50.dp).clip(TileShape).alpha(0.75f),
                         contentScale = ContentScale.Crop,
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Misi ${targetSurah.transliteration} terkunci",
-                            style = MaterialTheme.typography.titleLarge,
+                            text = "${targetSurah.transliteration} terkunci",
+                            style = MaterialTheme.typography.titleMedium,
                             color = AmmaInk,
                         )
                         Text(
-                            text = "${targetSurah.translation} · ${targetSurah.totalVerses} ayat",
+                            text = "Selesaikan ${prerequisiteSurah.transliteration} dulu",
                             style = MaterialTheme.typography.bodyMedium,
                             color = AmmaInkSecondary,
                         )
                     }
                 }
 
-                Text(
-                    text = "Selesaikan misi ${prerequisiteSurah.transliteration} terlebih dahulu untuk membuka misi ini. Kamu tetap bebas membaca dan mendengarkan ayatnya kapan saja.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AmmaInk,
-                )
-
-                PrimaryButton(
-                    label = "Buka Misi ${activeSurah.transliteration}",
-                    onClick = {
-                        lockedPromptIndex = null
-                        appState.navigate(Route.SurahDetail(activeSurah.index))
-                    },
+                // Max 2 buttons
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    trailingIcon = AmmaIcons.ChevronRight,
-                )
-                SecondaryButton(
-                    label = "Baca & Dengarkan ${targetSurah.transliteration}",
-                    onClick = {
-                        lockedPromptIndex = null
-                        appState.navigate(Route.Reader(targetSurah.index))
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = AmmaIcons.BookOpen,
-                )
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    SecondaryButton(
+                        label = "Baca",
+                        onClick = {
+                            lockedPromptIndex = null
+                            appState.navigate(Route.Reader(targetSurah.index))
+                        },
+                        modifier = Modifier.weight(0.8f),
+                        leadingIcon = AmmaIcons.BookOpen,
+                    )
+                    PrimaryButton(
+                        label = "Mulai ${activeSurah.transliteration}",
+                        onClick = {
+                            lockedPromptIndex = null
+                            appState.navigate(Route.SurahDetail(activeSurah.index))
+                        },
+                        modifier = Modifier.weight(1.2f),
+                    )
+                }
             }
         }
     }
@@ -485,7 +473,7 @@ fun WorldAtlasScreen(appState: AmmaAppState) {
     ) {
         AppTopBar(
             title = "Atlas 9 Negeri",
-            subtitle = "${appState.completedCount} dari 37 surah selesai",
+            subtitle = "${appState.completedCount}/37",
             onBack = { appState.popBack() },
         )
 
@@ -513,7 +501,7 @@ fun WorldAtlasScreen(appState: AmmaAppState) {
                 ) {
                     Column(
                         modifier = Modifier.padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Box(
                             modifier = Modifier
@@ -539,7 +527,7 @@ fun WorldAtlasScreen(appState: AmmaAppState) {
                                 color = AmmaSurface,
                             ) {
                                 Text(
-                                    text = "Dunia ${w + 1}",
+                                    text = "${w + 1}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = AmmaInk,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -550,7 +538,7 @@ fun WorldAtlasScreen(appState: AmmaAppState) {
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
                                         .padding(6.dp)
-                                        .size(24.dp)
+                                        .size(22.dp)
                                         .clip(CircleShape)
                                         .background(AmmaSuccess),
                                     contentAlignment = Alignment.Center,
@@ -559,19 +547,11 @@ fun WorldAtlasScreen(appState: AmmaAppState) {
                                         imageVector = AmmaIcons.Check,
                                         contentDescription = "Selesai",
                                         tint = Color.White,
-                                        modifier = Modifier.size(14.dp),
+                                        modifier = Modifier.size(13.dp),
                                     )
                                 }
                             }
                         }
-
-                        Text(
-                            text = worlds[w],
-                            style = MaterialTheme.typography.titleSmall,
-                            color = AmmaInk,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -579,13 +559,16 @@ fun WorldAtlasScreen(appState: AmmaAppState) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Level ${range.first + 1}–${range.last + 1}",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-                                color = AmmaInkSecondary,
+                                text = worlds[w],
+                                style = MaterialTheme.typography.titleSmall,
+                                color = AmmaInk,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
                             )
                             Text(
                                 text = "$doneInWorld/$totalInWorld",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = if (doneInWorld == totalInWorld) AmmaSuccess else AmmaPrimary,
                             )
                         }

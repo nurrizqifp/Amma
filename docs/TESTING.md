@@ -1,11 +1,14 @@
 # Lingkup pengujian
 
-Pemeriksaan terbaru pada pembaruan UI/UX & logika:
+Pemeriksaan terbaru pada pembaruan animasi, gestur & penyederhanaan UI:
 
 - Build `assembleDebug` dan `assembleRelease` (termasuk `lintVitalRelease`, R8 minify, dan resource shrinking) berhasil dengan JDK 17 & SDK 35.
-- `python check.py` memverifikasi struktur 37 surah pada `book.json` dan berhasil mendekode 564 file M4A lokal.
 - `python verify_apk.py` lulus pada APK debug dan release tanpa izin `android.permission.INTERNET`, dengan 564 audio tersimpan tanpa kompresi ZIP.
-- Pengujian end-to-end pada emulator `Pixel_8a` (API 37): Peta Negeri Awan, Mushaf & Reader (An-Naba), Pulauku & Teman Nuri, Progres, seluruh 5 langkah Misi An-Nas hingga Hadiah & pembaruan XP/Streak (`30 XP`, `1/37`), tombol keluar misi (`✕`), serta uji `font_scale = 1.3`.
+- Pengujian end-to-end dengan gestur nyata (`adb shell input swipe` dan `tap`) pada emulator `Pixel_8a` (API 37):
+  - *Drag-and-drop* langsung perisai ke anak pada Eksplorasi An-Nas tanpa diklik lebih dulu berhasil masuk ke Makna.
+  - Usap ke kiri pada Makna berhasil masuk ke Dengar; Susun Ayat, balik kartu 3D Murajaah, dan usap ke atas kotak Hadiah berhasil hingga memperbarui peta & progres (`1/37`, `30 XP`).
+  - *Drag-and-drop* dekorasi `Bunga` ke Pulauku dan `Mahkota` ke Nuri berhasil terpasang.
+  - Navigasi 2 tab bawah (`Jelajah`, `Mushaf`), Reader (`An-Naba`), dan Progres terverifikasi pada tangkapan layar.
 
 **Belum diverifikasi secara menyeluruh:** seluruh variasi mini-game pada 36 surah setelah An-Nas satu per satu, TalkBack end-to-end, serta perangkat fisik beragam ukuran layar.
 

@@ -1,12 +1,16 @@
 package id.amma
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -36,11 +39,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,6 +57,10 @@ fun SurahDetailScreen(appState: AmmaAppState, surahIndex: Int) {
     val worldIdx = world(surahIndex)
     val isDone = surahIndex < appState.completedCount
 
+    fun startMission() {
+        appState.navigate(Route.Mission(surahIndex, MissionStep.EXPLORE))
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -59,7 +68,7 @@ fun SurahDetailScreen(appState: AmmaAppState, surahIndex: Int) {
     ) {
         AppTopBar(
             title = surah.transliteration,
-            subtitle = "${worlds[worldIdx]} · Level ${surahIndex + 1}/37",
+            subtitle = worlds[worldIdx],
             onBack = { appState.popBack() },
         )
 
@@ -70,17 +79,31 @@ fun SurahDetailScreen(appState: AmmaAppState, surahIndex: Int) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SectionCard(modifier = Modifier.fillMaxWidth()) {
+            SectionCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(surahIndex) {
+                        var dy = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { dy = 0f },
+                            onDragEnd = { if (dy < -44.dp.toPx()) startMission() },
+                        ) { change, drag ->
+                            change.consume()
+                            dy += drag
+                        }
+                    },
+                onClick = { startMission() },
+            ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Box(
                         modifier = Modifier
-                            .widthIn(max = 220.dp)
+                            .widthIn(max = 210.dp)
                             .fillMaxWidth()
                             .aspectRatio(1f)
                             .clip(CardShape)
@@ -103,102 +126,28 @@ fun SurahDetailScreen(appState: AmmaAppState, surahIndex: Int) {
                     )
 
                     Text(
-                        text = "Surah ${surah.transliteration}",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = AmmaInk,
-                        textAlign = TextAlign.Center,
-                    )
-
-                    Text(
-                        text = "${surah.translation} · ${surah.totalVerses} ayat · Surah ke-${surah.number}",
+                        text = "${surah.translation} · ${surah.totalVerses} ayat",
                         style = MaterialTheme.typography.bodyMedium,
                         color = AmmaInkSecondary,
                         textAlign = TextAlign.Center,
                     )
-
-                    Surface(
-                        shape = PillShape,
-                        color = if (isDone) AmmaSuccessContainer else AmmaPrimaryContainer,
-                    ) {
-                        Text(
-                            text = if (isDone) "Misi Selesai · Bisa Diulang" else "Siap Dipelajari (+30 XP)",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (isDone) AmmaSuccess else AmmaPrimary,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                        )
-                    }
                 }
             }
 
-            PrimaryButton(
-                label = if (isDone) "Ulangi Misi" else "Mulai Misi",
-                onClick = { appState.navigate(Route.Mission(surahIndex, MissionStep.EXPLORE)) },
-                modifier = Modifier.fillMaxWidth(),
-                leadingIcon = AmmaIcons.Play,
-                trailingIcon = AmmaIcons.ChevronRight,
-            )
-
-            // Concise 5-step mission roadmap preview
-            SectionCard(modifier = Modifier.fillMaxWidth(), containerColor = AmmaSurfaceSubtle) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Alur Misi (5 Langkah)",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = AmmaInk,
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        MissionStep.entries.forEach { step ->
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(26.dp)
-                                        .clip(PillShape)
-                                        .background(AmmaPrimaryContainer),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = "${step.stepNumber}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = AmmaPrimary,
-                                    )
-                                }
-                                Text(
-                                    text = step.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = AmmaInkSecondary,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Secondary Quick Actions
+            // Compact 3-tile quick row (icon + 1 word)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                QuickActionTile(
+                QuickIconTile(
                     icon = AmmaIcons.BookOpen,
-                    title = "Baca & Dengar",
-                    subtitle = "Teks Arab + audio",
+                    label = "Baca",
                     onClick = { appState.navigate(Route.Reader(surahIndex)) },
                     modifier = Modifier.weight(1f),
                 )
-                QuickActionTile(
+                QuickIconTile(
                     icon = AmmaIcons.Refresh,
-                    title = "Murajaah",
-                    subtitle = "Latihan ingat ayat",
+                    label = "Murajaah",
                     onClick = {
                         appState.navigate(
                             Route.Mission(surahIndex, MissionStep.REVIEW, standaloneReview = true)
@@ -206,60 +155,57 @@ fun SurahDetailScreen(appState: AmmaAppState, surahIndex: Int) {
                     },
                     modifier = Modifier.weight(1f),
                 )
+                QuickIconTile(
+                    icon = AmmaIcons.Quiz,
+                    label = "Kuis",
+                    onClick = { appState.navigate(Route.Quiz(surahIndex)) },
+                    modifier = Modifier.weight(1f),
+                )
             }
+        }
 
-            QuickActionTile(
-                icon = AmmaIcons.Quiz,
-                title = "Kuis Makna Surah",
-                subtitle = "Tebak arti nama surah ${surah.transliteration}",
-                onClick = { appState.navigate(Route.Quiz(surahIndex)) },
-                modifier = Modifier.fillMaxWidth(),
+        // Single clean bottom CTA
+        Surface(modifier = Modifier.fillMaxWidth(), color = AmmaSurface, shadowElevation = 4.dp) {
+            PrimaryButton(
+                label = if (isDone) "Ulangi Misi" else "Mulai Misi",
+                onClick = { startMission() },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                leadingIcon = AmmaIcons.Play,
+                trailingIcon = AmmaIcons.ChevronRight,
             )
-
-            Spacer(Modifier.height(8.dp))
         }
     }
 }
 
 @Composable
-private fun QuickActionTile(
+private fun QuickIconTile(
     icon: ImageVector,
-    title: String,
-    subtitle: String,
+    label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SectionCard(modifier = modifier, onClick = onClick) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(36.dp)
                     .clip(TileShape)
                     .background(AmmaPrimaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, contentDescription = null, tint = AmmaPrimary, modifier = Modifier.size(19.dp))
+                Icon(icon, contentDescription = label, tint = AmmaPrimary, modifier = Modifier.size(18.dp))
             }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = AmmaInk,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AmmaInkSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = AmmaInk,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -267,7 +213,31 @@ private fun QuickActionTile(
 @Composable
 fun RewardScreen(appState: AmmaAppState, surahIndex: Int, fresh: Boolean) {
     val surah = appState.surahs[surahIndex]
+    val reduceMotion = rememberReduceMotion()
+    val haptic = LocalHapticFeedback.current
     var opened by remember { mutableStateOf(false) }
+
+    val wobbleDeg = if (!opened && !reduceMotion) {
+        val transition = rememberInfiniteTransition(label = "giftWobble")
+        transition.animateFloat(
+            initialValue = -4f,
+            targetValue = 4f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(520, easing = EaseOutStrong),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "giftAngle",
+        ).value
+    } else {
+        0f
+    }
+
+    fun openGift() {
+        if (!opened) {
+            opened = true
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -275,8 +245,7 @@ fun RewardScreen(appState: AmmaAppState, surahIndex: Int, fresh: Boolean) {
             .background(Brush.verticalGradient(listOf(SurahHeroTints[surahIndex], AmmaBackground)))
     ) {
         AppTopBar(
-            title = "Misi ${surah.transliteration}",
-            subtitle = if (fresh) "Pencapaian baru!" else "Latihan selesai",
+            title = surah.transliteration,
             onClose = { appState.goHomeToMap(world(appState.activeSurahIndex)) },
         )
 
@@ -284,14 +253,24 @@ fun RewardScreen(appState: AmmaAppState, surahIndex: Int, fresh: Boolean) {
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
             SectionCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = if (!opened) { { opened = true } } else null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(opened) {
+                        var dy = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { dy = 0f },
+                            onDragEnd = { if (dy < -36.dp.toPx()) openGift() },
+                        ) { change, drag ->
+                            change.consume()
+                            dy += drag
+                        }
+                    },
+                onClick = if (!opened) { { openGift() } } else null,
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(24.dp),
@@ -303,7 +282,7 @@ fun RewardScreen(appState: AmmaAppState, surahIndex: Int, fresh: Boolean) {
                         color = if (fresh) AmmaSuccessContainer else AmmaPrimaryContainer,
                     ) {
                         Text(
-                            text = if (fresh) "+30 XP Diraih" else "Latihan Selesai",
+                            text = if (fresh) "+30 XP" else "Selesai",
                             style = MaterialTheme.typography.labelLarge,
                             color = if (fresh) AmmaSuccess else AmmaPrimary,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
@@ -313,45 +292,40 @@ fun RewardScreen(appState: AmmaAppState, surahIndex: Int, fresh: Boolean) {
                     if (!opened) {
                         Image(
                             painter = painterResource(R.drawable.gift),
-                            contentDescription = "Buka hadiah lencana",
-                            modifier = Modifier.size(136.dp),
+                            contentDescription = "Buka hadiah",
+                            modifier = Modifier
+                                .size(144.dp)
+                                .graphicsLayer { rotationZ = wobbleDeg },
                         )
                         Text(
-                            text = "Ketuk kotak hadiah untuk membuka lencana",
+                            text = "Ketuk atau usap ke atas",
                             style = MaterialTheme.typography.titleMedium,
                             color = AmmaInk,
                             textAlign = TextAlign.Center,
                         )
-                        PrimaryButton(
-                            label = "Buka Hadiah",
-                            onClick = { opened = true },
-                            leadingIcon = AmmaIcons.Sparkle,
-                        )
                     } else {
-                        AnimatedVisibility(visible = true, enter = fadeIn() + scaleIn()) {
+                        AnimatedVisibility(
+                            visible = true,
+                            enter = fadeIn(tween(220, easing = EaseOutStrong)) +
+                                scaleIn(initialScale = 0.9f, animationSpec = SpringPlayful),
+                        ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 Image(
                                     painter = painterResource(covers[surahIndex]),
-                                    contentDescription = "Lencana ${surah.transliteration}",
+                                    contentDescription = surah.transliteration,
                                     modifier = Modifier
-                                        .size(148.dp)
+                                        .size(152.dp)
                                         .clip(CardShape)
                                         .background(SurahHeroTints[surahIndex]),
                                     contentScale = ContentScale.Crop,
                                 )
                                 Text(
                                     text = "Lencana ${surah.transliteration}",
-                                    style = MaterialTheme.typography.headlineMedium,
+                                    style = MaterialTheme.typography.titleLarge,
                                     color = AmmaInk,
-                                    textAlign = TextAlign.Center,
-                                )
-                                Text(
-                                    text = "Misi selesai! Lencana ini sekarang tersimpan di koleksi dan siap dilihat di Pulauku.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = AmmaInkSecondary,
                                     textAlign = TextAlign.Center,
                                 )
                             }
@@ -359,34 +333,41 @@ fun RewardScreen(appState: AmmaAppState, surahIndex: Int, fresh: Boolean) {
                     }
                 }
             }
+        }
 
-            if (opened) {
-                if (surahIndex < 36) {
-                    val nextSurah = appState.surahs[surahIndex + 1]
-                    PrimaryButton(
-                        label = "Lanjut ke ${nextSurah.transliteration}",
-                        onClick = {
-                            appState.viewedWorld = world(surahIndex + 1)
-                            appState.replaceTop(Route.SurahDetail(surahIndex + 1))
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        trailingIcon = AmmaIcons.ChevronRight,
+        // Max 2 buttons at bottom
+        if (opened) {
+            Surface(modifier = Modifier.fillMaxWidth(), color = AmmaSurface, shadowElevation = 4.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    SecondaryButton(
+                        label = "Peta",
+                        onClick = { appState.goHomeToMap(world(appState.activeSurahIndex)) },
+                        modifier = Modifier.weight(0.8f),
+                        leadingIcon = AmmaIcons.MapExplore,
                     )
+                    if (surahIndex < 36) {
+                        val nextSurah = appState.surahs[surahIndex + 1]
+                        PrimaryButton(
+                            label = nextSurah.transliteration,
+                            onClick = {
+                                appState.viewedWorld = world(surahIndex + 1)
+                                appState.replaceTop(Route.SurahDetail(surahIndex + 1))
+                            },
+                            modifier = Modifier.weight(1.2f),
+                            trailingIcon = AmmaIcons.ChevronRight,
+                        )
+                    } else {
+                        PrimaryButton(
+                            label = "Kuis",
+                            onClick = { appState.replaceTop(Route.Quiz(surahIndex)) },
+                            modifier = Modifier.weight(1.2f),
+                            leadingIcon = AmmaIcons.Quiz,
+                        )
+                    }
                 }
-
-                SecondaryButton(
-                    label = "Kembali ke Peta",
-                    onClick = { appState.goHomeToMap(world(appState.activeSurahIndex)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = AmmaIcons.MapExplore,
-                )
-
-                SecondaryButton(
-                    label = "Coba Kuis Makna",
-                    onClick = { appState.replaceTop(Route.Quiz(surahIndex)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = AmmaIcons.Quiz,
-                )
             }
         }
     }
@@ -396,6 +377,7 @@ fun RewardScreen(appState: AmmaAppState, surahIndex: Int, fresh: Boolean) {
 fun QuizScreen(appState: AmmaAppState, initialSurahIndex: Int) {
     var quizIndex by remember { mutableIntStateOf(initialSurahIndex) }
     val surah = appState.surahs[quizIndex]
+    val haptic = LocalHapticFeedback.current
 
     val choices = remember(quizIndex) {
         val distractors = (0 until 37)
@@ -407,6 +389,7 @@ fun QuizScreen(appState: AmmaAppState, initialSurahIndex: Int) {
 
     var selectedChoice by remember(quizIndex) { mutableStateOf<Int?>(null) }
     var isSolved by remember(quizIndex) { mutableStateOf(false) }
+    var wrongShake by remember(quizIndex) { mutableIntStateOf(0) }
 
     Column(
         modifier = Modifier
@@ -425,19 +408,14 @@ fun QuizScreen(appState: AmmaAppState, initialSurahIndex: Int) {
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    modifier = Modifier.fillMaxWidth().padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = "Apa arti nama surah ini?",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = AmmaInkSecondary,
-                    )
                     Text(
                         text = surah.arabicName,
                         fontFamily = AmiriFont,
@@ -446,90 +424,96 @@ fun QuizScreen(appState: AmmaAppState, initialSurahIndex: Int) {
                     )
                     Text(
                         text = surah.transliteration,
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         color = AmmaInk,
                     )
                 }
             }
 
-            choices.forEach { optionIndex ->
-                val option = appState.surahs[optionIndex]
-                val isSelected = selectedChoice == optionIndex
-                val isCorrectOption = optionIndex == quizIndex
-                val bg = when {
-                    isSelected && isCorrectOption -> AmmaSuccessContainer
-                    isSelected && !isCorrectOption -> AmmaErrorContainer
-                    isSolved && isCorrectOption -> AmmaSuccessContainer
-                    else -> AmmaSurface
-                }
-                val border = when {
-                    isSelected && isCorrectOption -> AmmaSuccess
-                    isSelected && !isCorrectOption -> AmmaError
-                    isSolved && isCorrectOption -> AmmaSuccess
-                    else -> AmmaOutline
-                }
+            Column(
+                modifier = Modifier.fillMaxWidth().shakeOnError(wrongShake),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                choices.forEach { optionIndex ->
+                    val option = appState.surahs[optionIndex]
+                    val isSelected = selectedChoice == optionIndex
+                    val isCorrectOption = optionIndex == quizIndex
+                    val bg = when {
+                        isSelected && isCorrectOption -> AmmaSuccessContainer
+                        isSelected && !isCorrectOption -> AmmaErrorContainer
+                        isSolved && isCorrectOption -> AmmaSuccessContainer
+                        else -> AmmaSurface
+                    }
+                    val border = when {
+                        isSelected && isCorrectOption -> AmmaSuccess
+                        isSelected && !isCorrectOption -> AmmaError
+                        isSolved && isCorrectOption -> AmmaSuccess
+                        else -> AmmaOutline
+                    }
 
-                SectionCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = bg,
-                    borderColor = border,
-                    onClick = {
-                        if (!isSolved) {
-                            selectedChoice = optionIndex
-                            if (isCorrectOption) isSolved = true
-                        }
-                    },
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                    SectionCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = bg,
+                        borderColor = border,
+                        onClick = {
+                            if (!isSolved) {
+                                selectedChoice = optionIndex
+                                if (isCorrectOption) {
+                                    isSolved = true
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                } else {
+                                    wrongShake++
+                                }
+                            }
+                        },
                     ) {
-                        Text(
-                            text = option.translation,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = AmmaInk,
-                            modifier = Modifier.weight(1f),
-                        )
-                        if (isSelected || (isSolved && isCorrectOption)) {
-                            Icon(
-                                imageVector = if (isCorrectOption) AmmaIcons.Check else AmmaIcons.Close,
-                                contentDescription = null,
-                                tint = if (isCorrectOption) AmmaSuccess else AmmaError,
-                                modifier = Modifier.size(20.dp),
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = option.translation,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = AmmaInk,
+                                modifier = Modifier.weight(1f),
                             )
+                            if (isSelected || (isSolved && isCorrectOption)) {
+                                Icon(
+                                    imageVector = if (isCorrectOption) AmmaIcons.Check else AmmaIcons.Close,
+                                    contentDescription = null,
+                                    tint = if (isCorrectOption) AmmaSuccess else AmmaError,
+                                    modifier = Modifier.size(19.dp),
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
 
-            if (selectedChoice != null) {
-                InlineFeedbackBanner(
-                    message = if (isSolved) {
-                        "Tepat! ${surah.transliteration} berarti \"${surah.translation}\"."
-                    } else {
-                        "Belum tepat, coba pilih arti lainnya."
-                    },
-                    isSuccess = isSolved,
-                )
-            }
-
-            if (isSolved) {
-                val maxPool = (appState.completedCount + 1).coerceIn(2, 37)
-                PrimaryButton(
-                    label = "Kuis Surah Berikutnya",
-                    onClick = {
-                        val candidates = (0 until maxPool).filter { it != quizIndex }
-                        quizIndex = candidates.randomOrNull() ?: ((quizIndex + 1) % 37)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    trailingIcon = AmmaIcons.ChevronRight,
-                )
-                SecondaryButton(
-                    label = "Kembali",
-                    onClick = { appState.popBack() },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+        if (isSolved) {
+            val maxPool = (appState.completedCount + 1).coerceIn(2, 37)
+            Surface(modifier = Modifier.fillMaxWidth(), color = AmmaSurface, shadowElevation = 4.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    SecondaryButton(
+                        label = "Kembali",
+                        onClick = { appState.popBack() },
+                        modifier = Modifier.weight(0.8f),
+                    )
+                    PrimaryButton(
+                        label = "Berikutnya",
+                        onClick = {
+                            val candidates = (0 until maxPool).filter { it != quizIndex }
+                            quizIndex = candidates.randomOrNull() ?: ((quizIndex + 1) % 37)
+                        },
+                        modifier = Modifier.weight(1.2f),
+                        trailingIcon = AmmaIcons.ChevronRight,
+                    )
+                }
             }
         }
     }

@@ -7,6 +7,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -96,22 +104,17 @@ private fun LoadingSplash() {
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Image(
                 painter = painterResource(R.drawable.nuri),
                 contentDescription = "Amma",
-                modifier = Modifier.size(136.dp),
+                modifier = Modifier.size(132.dp),
             )
             Text(
                 text = "amma.",
                 style = MaterialTheme.typography.headlineMedium,
                 color = AmmaPrimary,
-            )
-            Text(
-                text = "Memuat 37 surah Juz Amma...",
-                style = MaterialTheme.typography.bodyMedium,
-                color = AmmaInkSecondary,
             )
         }
     }
@@ -121,6 +124,7 @@ private fun LoadingSplash() {
 private fun AmmaAppHost(appState: AmmaAppState) {
     val snackbarHostState = remember { SnackbarHostState() }
     val currentRoute = appState.currentRoute
+    val reduceMotion = rememberReduceMotion()
 
     BackHandler(enabled = appState.canHandleBack()) {
         val current = appState.currentRoute
@@ -153,9 +157,12 @@ private fun AmmaAppHost(appState: AmmaAppState) {
                         val icon = when (tab) {
                             MainTab.MAP -> AmmaIcons.MapExplore
                             MainTab.MUSHAF -> AmmaIcons.BookOpen
-                            MainTab.ISLAND -> AmmaIcons.IslandPark
-                            MainTab.PROGRESS -> AmmaIcons.ProgressTrophy
                         }
+                        val iconScale by animateFloatAsState(
+                            targetValue = if (selected && !reduceMotion) 1.08f else 1f,
+                            animationSpec = SpringSnappy,
+                            label = "tabScale${tab.name}",
+                        )
                         NavigationBarItem(
                             selected = selected,
                             onClick = { appState.switchTab(tab) },
@@ -163,7 +170,7 @@ private fun AmmaAppHost(appState: AmmaAppState) {
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = tab.label,
-                                    modifier = Modifier.size(22.dp),
+                                    modifier = Modifier.size(22.dp).scale(iconScale),
                                 )
                             },
                             label = {
@@ -186,17 +193,38 @@ private fun AmmaAppHost(appState: AmmaAppState) {
             }
         },
     ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            when (val route = currentRoute) {
+        AnimatedContent(
+            targetState = currentRoute,
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentKey = { route ->
+                when (route) {
+                    is Route.Mission -> "Mission-${route.surahIndex}-${route.standaloneReview}"
+                    else -> route::class.simpleName + "-" + route.hashCode()
+                }
+            },
+            transitionSpec = {
+                val isTabSwitch = initialState is Route.Tab && targetState is Route.Tab
+                if (reduceMotion || isTabSwitch) {
+                    fadeIn(tween(150, easing = EaseOutStrong))
+                        .togetherWith(fadeOut(tween(120, easing = EaseOutStrong)))
+                } else {
+                    (fadeIn(tween(200, easing = EaseOutStrong)) +
+                        scaleIn(initialScale = 0.96f, animationSpec = tween(200, easing = EaseOutStrong)))
+                        .togetherWith(fadeOut(tween(140, easing = EaseOutStrong)))
+                }
+            },
+            label = "routeTransition",
+        ) { route ->
+            when (route) {
                 is Route.Tab -> {
                     when (route.tab) {
                         MainTab.MAP -> MapScreen(appState)
                         MainTab.MUSHAF -> MushafScreen(appState)
-                        MainTab.ISLAND -> IslandScreen(appState)
-                        MainTab.PROGRESS -> ProgressScreen(appState)
                     }
                 }
                 is Route.WorldAtlas -> WorldAtlasScreen(appState)
+                is Route.Island -> IslandScreen(appState)
+                is Route.Progress -> ProgressScreen(appState)
                 is Route.SurahDetail -> SurahDetailScreen(appState, route.surahIndex)
                 is Route.Mission -> MissionScreen(appState, route)
                 is Route.Reward -> RewardScreen(appState, route.surahIndex, route.fresh)

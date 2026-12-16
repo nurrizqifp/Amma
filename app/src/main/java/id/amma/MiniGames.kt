@@ -1,12 +1,20 @@
 package id.amma
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +22,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +41,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,19 +51,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val tokenArtLevels = setOf(0, 1, 7, 18, 20, 28, 30, 33)
 
@@ -63,45 +72,23 @@ private val tokenArtLevels = setOf(0, 1, 7, 18, 20, 28, 30, 33)
 fun ExploreStepContent(
     surahIndex: Int,
     onCompleted: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val quest = quests[surahIndex]
-    val instructionHelper = when (quest.mode) {
-        "drag" -> "Seret ikon ke lingkaran sasaran (atau ketuk ikon lalu ketuk sasaran)"
-        "up" -> "Seret ke atas menuju lingkaran sasaran (atau ketuk untuk memindahkan)"
-        "slide" -> "Geser ikon ke kanan menuju lingkaran sasaran"
-        "pair" -> "Pindahkan kedua benda ke lingkaran sasaran"
-        "shake" -> "Geser ikon ke kiri dan ke kanan, atau ketuk kedua arah"
-        "find" -> "Ketuk benda yang dicari di dalam kotak"
-        "order" -> "Ketuk ketiga kartu secara berurutan dari 1 sampai 3"
-        "tap" -> "Ketuk gambar di bawah sebanyak 3 kali"
-        "match" -> "Buka dan pasangkan 3 pasang kartu yang sama"
-        else -> "Selesaikan tantangan eksplorasi"
-    }
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         SectionCard(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = quest.hint,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = AmmaInk,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = instructionHelper,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = AmmaInkSecondary,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            Text(
+                text = quest.hint,
+                style = MaterialTheme.typography.titleLarge,
+                color = AmmaInk,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            )
         }
 
         when (quest.mode) {
@@ -121,12 +108,14 @@ private fun DragGame(
     val mode = quest.mode
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val reduceMotion = rememberReduceMotion()
 
     var placed by remember(surahIndex) { mutableStateOf(setOf<Int>()) }
     var selectedTapItem by remember(surahIndex) { mutableStateOf<Int?>(null) }
-    var feedback by remember(surahIndex) { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var activeDraggingItem by remember(surahIndex) { mutableStateOf<Int?>(null) }
+    var isHoveringTarget by remember(surahIndex) { mutableStateOf(false) }
 
-    // For "shake" mode, persist left & right reach across separate drag attempts
     var reachedLeft by remember(surahIndex) { mutableStateOf(false) }
     var reachedRight by remember(surahIndex) { mutableStateOf(false) }
     var shakeDone by remember(surahIndex) { mutableStateOf(false) }
@@ -137,8 +126,7 @@ private fun DragGame(
     LaunchedEffect(isComplete) {
         if (isComplete) {
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            feedback = "Hebat! Eksplorasi selesai." to true
-            delay(480)
+            delay(420)
             onFinish()
         }
     }
@@ -149,264 +137,353 @@ private fun DragGame(
         }
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        SectionCard(modifier = Modifier.fillMaxWidth()) {
-            BoxWithConstraints(
+    LaunchedEffect(isHoveringTarget) {
+        if (isHoveringTarget) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
+
+    val guideProgress = if (!reduceMotion && activeDraggingItem == null && !isComplete && mode != "shake") {
+        val transition = rememberInfiniteTransition(label = "dragGuide")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1400, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "guideDot",
+        ).value
+    } else {
+        0f
+    }
+
+    SectionCard(modifier = Modifier.fillMaxWidth()) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(310.dp)
+                .padding(10.dp),
+        ) {
+            val arenaW = constraints.maxWidth.toFloat()
+            val arenaH = constraints.maxHeight.toFloat()
+            val boxSizePx = with(density) { 76.dp.toPx() }
+            val snapRadiusPx = with(density) { 88.dp.toPx() }
+            val shakeThresholdPx = with(density) { 38.dp.toPx() }
+
+            Image(
+                painter = painterResource(lands[world(surahIndex)]),
+                contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(290.dp)
-                    .padding(10.dp),
-            ) {
-                val arenaW = constraints.maxWidth.toFloat()
-                val arenaH = constraints.maxHeight.toFloat()
-                val boxSizePx = with(density) { 74.dp.toPx() }
-                val snapRadiusPx = with(density) { 74.dp.toPx() }
-                val shakeThresholdPx = with(density) { 36.dp.toPx() }
+                    .height(225.dp)
+                    .align(Alignment.Center)
+                    .clip(TileShape),
+                contentScale = ContentScale.Crop,
+            )
 
-                Image(
-                    painter = painterResource(lands[world(surahIndex)]),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(205.dp)
-                        .align(Alignment.Center)
-                        .clip(TileShape),
-                    contentScale = ContentScale.Crop,
+            val endNorm = when (mode) {
+                "up" -> Offset(0.5f, 0.19f)
+                "slide" -> Offset(0.80f, 0.50f)
+                else -> Offset(0.5f, 0.34f)
+            }
+            val targetCenter = Offset(arenaW * endNorm.x, arenaH * endNorm.y)
+
+            if (mode != "shake") {
+                val targetScale by animateFloatAsState(
+                    targetValue = when {
+                        isComplete -> 1.1f
+                        isHoveringTarget -> 1.14f
+                        else -> 1f
+                    },
+                    animationSpec = SpringPlayful,
+                    label = "targetScale",
+                )
+                val targetBorderColor by animateColorAsState(
+                    targetValue = if (isComplete || isHoveringTarget) AmmaSuccess else AmmaPrimary,
+                    animationSpec = tween(160),
+                    label = "targetBorder",
                 )
 
-                val endNorm = when (mode) {
-                    "up" -> Offset(0.5f, 0.20f)
-                    "slide" -> Offset(0.80f, 0.50f)
-                    else -> Offset(0.5f, 0.36f)
-                }
-
-                if (mode != "shake") {
-                    val targetCenter = Offset(arenaW * endNorm.x, arenaH * endNorm.y)
-                    val targetFilled = isComplete
-
+                // Animated guide path from first unplaced item to target
+                val draggableIndices = if (mode == "pair") listOf(0, 2) else listOf(0)
+                val guideSourceIdx = draggableIndices.firstOrNull { it !in placed }
+                if (guideSourceIdx != null && activeDraggingItem == null && !isComplete && !reduceMotion) {
+                    val guideStartNorm = when (mode) {
+                        "slide" -> Offset(0.20f, 0.50f)
+                        "pair" -> Offset(if (guideSourceIdx == 0) 0.22f else 0.78f, 0.80f)
+                        else -> Offset(0.50f, 0.80f)
+                    }
+                    val startPx = Offset(arenaW * guideStartNorm.x, arenaH * guideStartNorm.y)
+                    val dotPos = Offset(
+                        startPx.x + (targetCenter.x - startPx.x) * guideProgress,
+                        startPx.y + (targetCenter.y - startPx.y) * guideProgress,
+                    )
                     Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawLine(
+                            color = AmmaPrimary.copy(alpha = 0.28f),
+                            start = startPx,
+                            end = targetCenter,
+                            strokeWidth = 2.5.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)),
+                        )
                         drawCircle(
-                            color = if (targetFilled) AmmaSuccess else AmmaPrimary,
-                            radius = 40.dp.toPx(),
-                            center = targetCenter,
-                            style = Stroke(
-                                width = 3.dp.toPx(),
-                                pathEffect = if (targetFilled) null else PathEffect.dashPathEffect(floatArrayOf(12f, 10f)),
-                            ),
+                            color = AmmaPrimary.copy(alpha = (1f - guideProgress) * 0.7f),
+                            radius = 6.dp.toPx(),
+                            center = dotPos,
                         )
                     }
+                }
 
-                    Surface(
-                        modifier = Modifier
-                            .offset(
-                                x = maxWidth * endNorm.x - 37.dp,
-                                y = maxHeight * endNorm.y - 37.dp,
-                            )
-                            .size(74.dp)
-                            .clip(CircleShape)
-                            .clickable {
-                                val sel = selectedTapItem
-                                if (sel != null && sel !in placed) {
-                                    placed = placed + sel
-                                    selectedTapItem = null
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    feedback = if (mode == "pair" && placed.size < 2) {
-                                        "1 dari 2 terpasang! Pindahkan satu lagi." to true
-                                    } else {
-                                        "Berhasil dipindahkan!" to true
-                                    }
-                                } else if (!isComplete) {
-                                    feedback = "Seret benda ke lingkaran ini (atau ketuk benda dulu)" to false
-                                }
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawCircle(
+                        color = targetBorderColor,
+                        radius = 42.dp.toPx() * targetScale,
+                        center = targetCenter,
+                        style = Stroke(
+                            width = if (isHoveringTarget || isComplete) 3.5.dp.toPx() else 2.5.dp.toPx(),
+                            pathEffect = if (isComplete || isHoveringTarget) {
+                                null
+                            } else {
+                                PathEffect.dashPathEffect(floatArrayOf(12f, 10f))
                             },
-                        shape = CircleShape,
-                        color = if (targetFilled) AmmaSuccessContainer else AmmaSurface.copy(alpha = 0.94f),
-                        border = BorderStroke(
-                            2.dp,
-                            if (targetFilled) AmmaSuccess else if (selectedTapItem != null) AmmaPrimary else AmmaOutline,
                         ),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(text = quest.icons[1], fontSize = 34.sp)
-                            if (mode == "pair") {
-                                Surface(
-                                    modifier = Modifier.align(Alignment.BottomEnd),
-                                    shape = PillShape,
-                                    color = if (targetFilled) AmmaSuccess else AmmaPrimary,
-                                ) {
-                                    Text(
-                                        text = "${placed.size}/2",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    )
-                                }
+                    )
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .offset(
+                            x = maxWidth * endNorm.x - 38.dp,
+                            y = maxHeight * endNorm.y - 38.dp,
+                        )
+                        .size(76.dp)
+                        .scale(targetScale)
+                        .clip(CircleShape)
+                        .clickable {
+                            val sel = selectedTapItem
+                            if (sel != null && sel !in placed) {
+                                placed = placed + sel
+                                selectedTapItem = null
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             }
-                        }
-                    }
-                } else {
-                    // Shake left/right targets
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.TopCenter)
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Surface(
-                            modifier = Modifier
-                                .clip(PillShape)
-                                .clickable { reachedLeft = true },
-                            shape = PillShape,
-                            color = if (reachedLeft) AmmaSuccessContainer else AmmaSurface,
-                            border = BorderStroke(1.5.dp, if (reachedLeft) AmmaSuccess else AmmaOutline),
-                        ) {
-                            Text(
-                                text = if (reachedLeft) "✓ Kiri" else "← Geser Kiri",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (reachedLeft) AmmaSuccess else AmmaInk,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            )
-                        }
-                        Surface(
-                            modifier = Modifier
-                                .clip(PillShape)
-                                .clickable { reachedRight = true },
-                            shape = PillShape,
-                            color = if (reachedRight) AmmaSuccessContainer else AmmaSurface,
-                            border = BorderStroke(1.5.dp, if (reachedRight) AmmaSuccess else AmmaOutline),
-                        ) {
-                            Text(
-                                text = if (reachedRight) "Kanan ✓" else "Geser Kanan →",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (reachedRight) AmmaSuccess else AmmaInk,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            )
+                        },
+                    shape = CircleShape,
+                    color = when {
+                        isComplete || isHoveringTarget -> AmmaSuccessContainer
+                        else -> AmmaSurface.copy(alpha = 0.95f)
+                    },
+                    border = BorderStroke(
+                        width = if (isHoveringTarget || isComplete) 2.5.dp else 1.5.dp,
+                        color = when {
+                            isComplete || isHoveringTarget -> AmmaSuccess
+                            selectedTapItem != null -> AmmaPrimary
+                            else -> AmmaOutline
+                        },
+                    ),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(text = quest.icons[1], fontSize = 34.sp)
+                        if (mode == "pair") {
+                            Surface(
+                                modifier = Modifier.align(Alignment.BottomEnd),
+                                shape = PillShape,
+                                color = if (isComplete) AmmaSuccess else AmmaPrimary,
+                            ) {
+                                Text(
+                                    text = "${placed.size}/2",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
+                            }
                         }
                     }
                 }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    val leftScale by animateFloatAsState(
+                        targetValue = if (reachedLeft) 1.06f else 1f,
+                        animationSpec = SpringPlayful,
+                        label = "leftPill",
+                    )
+                    val rightScale by animateFloatAsState(
+                        targetValue = if (reachedRight) 1.06f else 1f,
+                        animationSpec = SpringPlayful,
+                        label = "rightPill",
+                    )
+                    Surface(
+                        modifier = Modifier
+                            .scale(leftScale)
+                            .pressScale { reachedLeft = true },
+                        shape = PillShape,
+                        color = if (reachedLeft) AmmaSuccessContainer else AmmaSurface,
+                        border = BorderStroke(1.5.dp, if (reachedLeft) AmmaSuccess else AmmaOutline),
+                    ) {
+                        Text(
+                            text = if (reachedLeft) "✓ Kiri" else "← Kiri",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (reachedLeft) AmmaSuccess else AmmaInk,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                        )
+                    }
+                    Surface(
+                        modifier = Modifier
+                            .scale(rightScale)
+                            .pressScale { reachedRight = true },
+                        shape = PillShape,
+                        color = if (reachedRight) AmmaSuccessContainer else AmmaSurface,
+                        border = BorderStroke(1.5.dp, if (reachedRight) AmmaSuccess else AmmaOutline),
+                    ) {
+                        Text(
+                            text = if (reachedRight) "Kanan ✓" else "Kanan →",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (reachedRight) AmmaSuccess else AmmaInk,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                        )
+                    }
+                }
+            }
 
-                val draggableIndices = if (mode == "pair") listOf(0, 2) else listOf(0)
-                draggableIndices.forEach { itemIdx ->
-                    if (itemIdx !in placed && !shakeDone) {
-                        key(itemIdx) {
-                            val startNorm = when (mode) {
-                                "slide" -> Offset(0.20f, 0.50f)
-                                "shake" -> Offset(0.50f, 0.55f)
-                                "pair" -> Offset(if (itemIdx == 0) 0.22f else 0.78f, 0.80f)
-                                else -> Offset(0.50f, 0.80f)
-                            }
-                            var dragOffset by remember { mutableStateOf(Offset.Zero) }
-                            var isDragging by remember { mutableStateOf(false) }
-                            val scale by animateFloatAsState(
-                                targetValue = if (isDragging || selectedTapItem == itemIdx) 1.08f else 1f,
-                                animationSpec = spring(),
-                                label = "dragScale",
-                            )
+            val draggableIndices = if (mode == "pair") listOf(0, 2) else listOf(0)
+            draggableIndices.forEach { itemIdx ->
+                if (itemIdx !in placed && !shakeDone) {
+                    key(itemIdx) {
+                        val startNorm = when (mode) {
+                            "slide" -> Offset(0.20f, 0.50f)
+                            "shake" -> Offset(0.50f, 0.56f)
+                            "pair" -> Offset(if (itemIdx == 0) 0.22f else 0.78f, 0.80f)
+                            else -> Offset(0.50f, 0.80f)
+                        }
+                        val baseCenter = Offset(startNorm.x * arenaW, startNorm.y * arenaH)
+                        val dragOffset = remember(surahIndex, itemIdx) {
+                            Animatable(Offset.Zero, Offset.VectorConverter)
+                        }
+                        val isDragging = activeDraggingItem == itemIdx
 
-                            val baseCenterX = startNorm.x * arenaW
-                            val baseCenterY = startNorm.y * arenaH
-                            val currentCenterX = (baseCenterX + dragOffset.x).coerceIn(boxSizePx / 2, arenaW - boxSizePx / 2)
-                            val currentCenterY = (baseCenterY + dragOffset.y).coerceIn(boxSizePx / 2, arenaH - boxSizePx / 2)
+                        val itemScale by animateFloatAsState(
+                            targetValue = if (isDragging || selectedTapItem == itemIdx) 1.1f else 1f,
+                            animationSpec = SpringPlayful,
+                            label = "dragItemScale",
+                        )
 
-                            Surface(
-                                modifier = Modifier
-                                    .offset {
-                                        IntOffset(
-                                            (currentCenterX - boxSizePx / 2).roundToInt(),
-                                            (currentCenterY - boxSizePx / 2).roundToInt(),
-                                        )
-                                    }
-                                    .size(74.dp)
-                                    .scale(scale)
-                                    .pointerInput(arenaW, arenaH) {
-                                        detectDragGestures(
-                                            onDragStart = {
-                                                isDragging = true
-                                                selectedTapItem = null
-                                            },
-                                            onDragCancel = {
-                                                isDragging = false
-                                                dragOffset = Offset.Zero
-                                            },
-                                            onDragEnd = {
-                                                isDragging = false
-                                                if (mode != "shake") {
-                                                    val targetX = endNorm.x * arenaW
-                                                    val targetY = endNorm.y * arenaH
-                                                    val dist = Offset(currentCenterX - targetX, currentCenterY - targetY).getDistance()
-                                                    if (dist < snapRadiusPx) {
-                                                        placed = placed + itemIdx
-                                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                        if (mode == "pair" && placed.size < 2) {
-                                                            feedback = "1 terpasang! Sekarang pindahkan yang satunya." to true
-                                                        }
-                                                    } else {
-                                                        feedback = "Dekatkan ke lingkaran sasaran" to false
+                        val liveCenter = baseCenter + dragOffset.value
+                        val tiltDeg = if (mode == "shake" && isDragging) {
+                            (dragOffset.value.x / 18f).coerceIn(-12f, 12f)
+                        } else {
+                            0f
+                        }
+
+                        Surface(
+                            modifier = Modifier
+                                .offset {
+                                    IntOffset(
+                                        (liveCenter.x - boxSizePx / 2).roundToInt(),
+                                        (liveCenter.y - boxSizePx / 2).roundToInt(),
+                                    )
+                                }
+                                .size(76.dp)
+                                .graphicsLayer {
+                                    scaleX = itemScale
+                                    scaleY = itemScale
+                                    rotationZ = tiltDeg
+                                }
+                                .pointerInput(arenaW, arenaH, mode) {
+                                    detectDragGestures(
+                                        onDragStart = {
+                                            activeDraggingItem = itemIdx
+                                            selectedTapItem = null
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        },
+                                        onDragCancel = {
+                                            activeDraggingItem = null
+                                            isHoveringTarget = false
+                                            scope.launch {
+                                                dragOffset.animateTo(Offset.Zero, SpringOffset)
+                                            }
+                                        },
+                                        onDragEnd = {
+                                            val finalCenter = baseCenter + dragOffset.value
+                                            activeDraggingItem = null
+                                            isHoveringTarget = false
+                                            if (mode != "shake") {
+                                                val dist = (finalCenter - targetCenter).getDistance()
+                                                if (dist < snapRadiusPx) {
+                                                    scope.launch {
+                                                        dragOffset.animateTo(
+                                                            targetCenter - baseCenter,
+                                                            SpringOffset,
+                                                        )
                                                     }
-                                                } else if (!(reachedLeft && reachedRight)) {
-                                                    feedback = when {
-                                                        !reachedLeft -> "Sekarang geser ke kiri juga" to false
-                                                        !reachedRight -> "Sekarang geser ke kanan juga" to false
-                                                        else -> null
+                                                    placed = placed + itemIdx
+                                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                } else {
+                                                    scope.launch {
+                                                        dragOffset.animateTo(Offset.Zero, SpringOffset)
                                                     }
                                                 }
-                                                dragOffset = Offset.Zero
-                                            },
-                                        ) { change, delta ->
-                                            change.consume()
-                                            dragOffset += delta
-                                            if (mode == "shake") {
-                                                if (dragOffset.x < -shakeThresholdPx) reachedLeft = true
-                                                if (dragOffset.x > shakeThresholdPx) reachedRight = true
+                                            } else {
+                                                scope.launch {
+                                                    dragOffset.animateTo(Offset.Zero, SpringOffset)
+                                                }
                                             }
-                                        }
-                                    }
-                                    .clickable {
-                                        if (mode == "shake") {
-                                            if (!reachedLeft) reachedLeft = true else reachedRight = true
-                                        } else {
-                                            selectedTapItem = if (selectedTapItem == itemIdx) null else itemIdx
-                                            feedback = if (selectedTapItem != null) {
-                                                "Sekarang ketuk lingkaran sasaran" to false
-                                            } else null
-                                        }
-                                    },
-                                shape = CircleShape,
-                                color = AmmaPrimaryContainer,
-                                border = BorderStroke(
-                                    2.5.dp,
-                                    if (selectedTapItem == itemIdx || isDragging) AmmaPrimary else Color.White,
-                                ),
-                                shadowElevation = if (isDragging) 8.dp else 4.dp,
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    if (itemIdx == 0 && surahIndex in tokenArtLevels) {
-                                        Image(
-                                            painter = painterResource(tokens[surahIndex]),
-                                            contentDescription = quest.icons[itemIdx],
-                                            modifier = Modifier.size(54.dp),
+                                        },
+                                    ) { change, delta ->
+                                        change.consume()
+                                        val minX = boxSizePx / 2 - baseCenter.x
+                                        val maxX = arenaW - boxSizePx / 2 - baseCenter.x
+                                        val minY = boxSizePx / 2 - baseCenter.y
+                                        val maxY = arenaH - boxSizePx / 2 - baseCenter.y
+                                        val next = Offset(
+                                            (dragOffset.value.x + delta.x).coerceIn(minX, maxX),
+                                            (dragOffset.value.y + delta.y).coerceIn(minY, maxY),
                                         )
-                                    } else {
-                                        Text(text = quest.icons[itemIdx], fontSize = 34.sp)
+                                        scope.launch { dragOffset.snapTo(next) }
+                                        if (mode == "shake") {
+                                            if (next.x < -shakeThresholdPx) reachedLeft = true
+                                            if (next.x > shakeThresholdPx) reachedRight = true
+                                        } else {
+                                            val currentPos = baseCenter + next
+                                            isHoveringTarget = (currentPos - targetCenter).getDistance() < snapRadiusPx
+                                        }
                                     }
+                                }
+                                .clickable {
+                                    if (mode == "shake") {
+                                        if (!reachedLeft) reachedLeft = true else reachedRight = true
+                                    } else {
+                                        selectedTapItem = if (selectedTapItem == itemIdx) null else itemIdx
+                                    }
+                                },
+                            shape = CircleShape,
+                            color = AmmaPrimaryContainer,
+                            border = BorderStroke(
+                                width = 2.5.dp,
+                                color = if (isDragging || selectedTapItem == itemIdx) AmmaPrimary else Color.White,
+                            ),
+                            shadowElevation = if (isDragging) 10.dp else 4.dp,
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                if (itemIdx == 0 && surahIndex in tokenArtLevels) {
+                                    Image(
+                                        painter = painterResource(tokens[surahIndex]),
+                                        contentDescription = quest.icons[itemIdx],
+                                        modifier = Modifier.size(54.dp),
+                                    )
+                                } else {
+                                    Text(text = quest.icons[itemIdx], fontSize = 34.sp)
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-
-        val currentFeedback = feedback
-        if (currentFeedback != null) {
-            InlineFeedbackBanner(
-                message = currentFeedback.first,
-                isSuccess = currentFeedback.second,
-            )
         }
     }
 }
@@ -422,7 +499,7 @@ private fun PickGame(
 
     var step by remember(surahIndex) { mutableIntStateOf(0) }
     var solved by remember(surahIndex) { mutableStateOf(false) }
-    var feedback by remember(surahIndex) { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var errorShakeCount by remember(surahIndex) { mutableIntStateOf(0) }
 
     val gridItems = remember(surahIndex) {
         when (mode) {
@@ -435,21 +512,20 @@ private fun PickGame(
     LaunchedEffect(solved) {
         if (solved) {
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            feedback = "Tepat sekali! Melanjutkan ke makna surah..." to true
-            delay(480)
+            delay(400)
             onFinish()
         }
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().shakeOnError(errorShakeCount),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(126.dp)
+                .height(120.dp)
                 .clip(CardShape)
                 .background(WorldSkyColors[world(surahIndex)]),
             contentAlignment = Alignment.Center,
@@ -463,7 +539,7 @@ private fun PickGame(
             Image(
                 painter = painterResource(tokens[surahIndex]),
                 contentDescription = null,
-                modifier = Modifier.size(68.dp),
+                modifier = Modifier.size(66.dp),
             )
         }
 
@@ -474,8 +550,13 @@ private fun PickGame(
             ) {
                 for (slot in 0 until 3) {
                     val filled = slot < step
+                    val slotScale by animateFloatAsState(
+                        targetValue = if (filled) 1.04f else 1f,
+                        animationSpec = SpringPlayful,
+                        label = "orderSlot$slot",
+                    )
                     SectionCard(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).scale(slotScale),
                         containerColor = if (filled) AmmaSuccessContainer else AmmaSurfaceSubtle,
                         borderColor = if (filled) AmmaSuccess else AmmaOutline,
                     ) {
@@ -489,7 +570,7 @@ private fun PickGame(
                                 color = if (filled) AmmaSuccess else AmmaInkSecondary,
                             )
                             Text(
-                                text = if (filled) quest.icons[slot] else "?",
+                                text = if (filled) quest.icons[slot] else "·",
                                 fontSize = 24.sp,
                             )
                         }
@@ -500,15 +581,21 @@ private fun PickGame(
 
         when (mode) {
             "tap" -> {
+                var pulse by remember { mutableStateOf(false) }
+                LaunchedEffect(step) {
+                    if (step > 0) {
+                        pulse = true
+                        delay(110)
+                        pulse = false
+                    }
+                }
                 val scale by animateFloatAsState(
-                    targetValue = if (step > 0 && !solved) 1.04f else 1f,
-                    animationSpec = spring(),
-                    label = "tapScale",
+                    targetValue = if (pulse) 1.1f else 1f,
+                    animationSpec = SpringPlayful,
+                    label = "tapBounce",
                 )
                 SectionCard(
-                    modifier = Modifier
-                        .size(164.dp)
-                        .scale(scale),
+                    modifier = Modifier.size(160.dp).scale(scale),
                     containerColor = if (solved) AmmaSuccessContainer else AmmaSurface,
                     borderColor = if (solved) AmmaSuccess else AmmaPrimary,
                     onClick = {
@@ -531,11 +618,18 @@ private fun PickGame(
                         }
                     }
                 }
-                Text(
-                    text = "Ketukan: $step / 3",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (solved) AmmaSuccess else AmmaPrimary,
-                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (dot in 1..3) {
+                        val active = step >= dot
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(if (active) AmmaSuccess else AmmaOutline),
+                        )
+                    }
+                }
             }
             "find" -> {
                 repeat(3) { row ->
@@ -551,11 +645,7 @@ private fun PickGame(
                                 borderColor = if (solved && isTarget) AmmaSuccess else AmmaOutline,
                                 onClick = {
                                     if (!solved) {
-                                        if (isTarget) {
-                                            solved = true
-                                        } else {
-                                            feedback = "Belum ketemu, cari benda yang dimaksud petunjuk" to false
-                                        }
+                                        if (isTarget) solved = true else errorShakeCount++
                                     }
                                 },
                             ) {
@@ -576,7 +666,6 @@ private fun PickGame(
                 }
             }
             else -> {
-                // "order" mode: 3 cards
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -591,11 +680,10 @@ private fun PickGame(
                                 if (!solved && !alreadyPlaced) {
                                     if (iconIdx == step) {
                                         step++
-                                        feedback = null
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         if (step == 3) solved = true
                                     } else {
-                                        feedback = "Urutan belum tepat, pilih langkah ke-${step + 1}" to false
+                                        errorShakeCount++
                                     }
                                 }
                             },
@@ -616,14 +704,6 @@ private fun PickGame(
                 }
             }
         }
-
-        val currentFeedback = feedback
-        if (currentFeedback != null) {
-            InlineFeedbackBanner(
-                message = currentFeedback.first,
-                isSuccess = currentFeedback.second,
-            )
-        }
     }
 }
 
@@ -634,6 +714,7 @@ private fun MemoryGame(
 ) {
     val quest = quests[surahIndex]
     val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
     val icons = remember(surahIndex) {
         (quest.icons + listOf("🌻", "🍃", "🌈")).distinct().take(3)
     }
@@ -643,7 +724,7 @@ private fun MemoryGame(
 
     LaunchedEffect(opened) {
         if (opened.size == 2) {
-            delay(500)
+            delay(480)
             if (cards[opened[0]] == cards[opened[1]]) {
                 matched = matched + opened
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -664,10 +745,10 @@ private fun MemoryGame(
     ) {
         Surface(shape = PillShape, color = AmmaPrimaryContainer) {
             Text(
-                text = "Pasangan ditemukan: ${matched.size / 2} / 3",
+                text = "${matched.size / 2} / 3",
                 style = MaterialTheme.typography.labelMedium,
                 color = AmmaPrimary,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
             )
         }
 
@@ -680,19 +761,31 @@ private fun MemoryGame(
                     val k = r * 3 + col
                     val isMatched = k in matched
                     val isFlipped = isMatched || k in opened
+                    val rotationY by animateFloatAsState(
+                        targetValue = if (isFlipped) 180f else 0f,
+                        animationSpec = tween(260, easing = EaseOutStrong),
+                        label = "cardFlip$k",
+                    )
+                    val showFront = rotationY > 90f
                     val bg = when {
                         isMatched -> AmmaSuccessContainer
-                        isFlipped -> AmmaSurface
+                        showFront -> AmmaSurface
                         else -> AmmaPrimary
                     }
                     val border = when {
                         isMatched -> AmmaSuccess
-                        isFlipped -> AmmaPrimary
+                        showFront -> AmmaPrimary
                         else -> AmmaPrimaryDark
                     }
 
                     SectionCard(
-                        modifier = Modifier.weight(1f).aspectRatio(0.85f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(0.85f)
+                            .graphicsLayer {
+                                this.rotationY = rotationY
+                                cameraDistance = 12f * density.density
+                            },
                         containerColor = bg,
                         borderColor = border,
                         onClick = {
@@ -701,8 +794,15 @@ private fun MemoryGame(
                             }
                         },
                     ) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            if (isFlipped) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    if (showFront) this.rotationY = 180f
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (showFront) {
                                 Text(text = cards[k], fontSize = 34.sp)
                             } else {
                                 Icon(
@@ -716,13 +816,6 @@ private fun MemoryGame(
                     }
                 }
             }
-        }
-
-        if (matched.size == 6) {
-            InlineFeedbackBanner(
-                message = "Semua pasangan ditemukan!",
-                isSuccess = true,
-            )
         }
     }
 }

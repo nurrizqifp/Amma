@@ -1,28 +1,31 @@
 package id.amma
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,263 +36,336 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun IslandScreen(appState: AmmaAppState) {
     var showNuriRoom by remember { mutableStateOf(false) }
     var petCount by remember { mutableIntStateOf(0) }
+    var showSparkleBurst by remember { mutableStateOf(false) }
+    var isDropTargetActive by remember { mutableStateOf(false) }
+    var targetRect by remember { mutableStateOf(Rect.Zero) }
     val bounce = remember { Animatable(0f) }
     val haptic = LocalHapticFeedback.current
 
     LaunchedEffect(petCount) {
         if (petCount > 0) {
-            bounce.animateTo(-14f, tween(130))
-            bounce.animateTo(0f, spring())
+            showSparkleBurst = true
+            bounce.animateTo(-14f, tween(120, easing = EaseOutStrong))
+            bounce.animateTo(0f, SpringPlayful)
+            delay(500)
+            showSparkleBurst = false
         }
     }
 
-    val nuriLines = listOf(
-        "Hai, petualang! Ayo jelajahi Negeri Awan bersama.",
-        "Terima kasih! Nuri senang belajar bersamamu.",
-        "Satu ayat setiap hari sudah langkah yang hebat.",
-        "Jangan lupa dengarkan murotal sebelum murajaah ya!",
+    val stageScale by animateFloatAsState(
+        targetValue = if (isDropTargetActive) 1.03f else 1f,
+        animationSpec = SpringPlayful,
+        label = "islandTargetScale",
+    )
+    val stageBorderColor by animateColorAsState(
+        targetValue = if (isDropTargetActive) AmmaSuccess else AmmaOutline,
+        animationSpec = tween(160),
+        label = "islandTargetBorder",
     )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(WorldSkyColors[appState.viewedWorld], AmmaBackground)))
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // Segmented Switcher: Pulauku | Teman Nuri
-        SectionCard(modifier = Modifier.fillMaxWidth(), shape = PillShape) {
-            Row(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
-                val segments = listOf(false to "Pulauku", true to "Teman Nuri")
-                segments.forEach { (isNuriTab, title) ->
-                    val selected = showNuriRoom == isNuriTab
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(PillShape)
-                            .clickable { showNuriRoom = isNuriTab },
-                        shape = PillShape,
-                        color = if (selected) AmmaPrimary else Color.Transparent,
-                    ) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = if (selected) Color.White else AmmaInkSecondary,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(vertical = 10.dp),
-                        )
-                    }
-                }
-            }
-        }
+        AppTopBar(
+            title = if (showNuriRoom) "Nuri" else "Pulauku",
+            subtitle = "${appState.completedCount}/37",
+            onBack = { appState.popBack() },
+        )
 
-        SectionCard(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = if (showNuriRoom) "Teman Belajar Nuri" else "Pulauku",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = AmmaInk,
-                    )
-                    Surface(shape = PillShape, color = AmmaPrimaryContainer) {
-                        Text(
-                            text = "${appState.completedCount}/37 surah",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AmmaPrimary,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        )
-                    }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .widthIn(max = 320.dp)
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(CardShape)
-                        .background(WorldSkyColors[appState.viewedWorld]),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (showNuriRoom) {
-                        val nuriArt = when {
-                            appState.hasCrown -> R.drawable.royal
-                            petCount > 0 -> R.drawable.happy
-                            else -> R.drawable.rabbit
-                        }
-                        Image(
-                            painter = painterResource(nuriArt),
-                            contentDescription = "Nuri",
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .offset(y = bounce.value.dp)
-                                .pointerInput(Unit) {
-                                    detectDragGestures(onDragEnd = {
-                                        petCount++
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    }) { ch, _ -> ch.consume() }
-                                }
-                                .clickable {
-                                    petCount++
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                },
-                            contentScale = ContentScale.Fit,
-                        )
-                    } else {
-                        val islandArt = listOf(
-                            R.drawable.base,
-                            R.drawable.flowers,
-                            R.drawable.fountain,
-                            R.drawable.both,
-                        )[appState.decorMask.coerceIn(0, 3)]
-
-                        Image(
-                            painter = painterResource(islandArt),
-                            contentDescription = "Pulauku",
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .offset(y = bounce.value.dp),
-                            contentScale = ContentScale.Crop,
-                        )
-
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            // Segmented Switcher: Pulau | Nuri
+            SectionCard(modifier = Modifier.fillMaxWidth(), shape = PillShape) {
+                Row(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
+                    listOf(false to "Pulau", true to "Nuri").forEach { (isNuriTab, title) ->
+                        val selected = showNuriRoom == isNuriTab
                         Surface(
                             modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 12.dp)
-                                .clip(PillShape)
-                                .clickable { showNuriRoom = true },
+                                .weight(1f)
+                                .pressScale { showNuriRoom = isNuriTab },
                             shape = PillShape,
-                            color = AmmaSurface.copy(alpha = 0.94f),
-                            border = BorderStroke(1.dp, AmmaOutline),
+                            color = if (selected) AmmaPrimary else Color.Transparent,
                         ) {
                             Text(
-                                text = "Sapa Nuri →",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = AmmaPrimary,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                                text = title,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (selected) Color.White else AmmaInkSecondary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(vertical = 9.dp),
                             )
                         }
                     }
                 }
-
-                Text(
-                    text = if (showNuriRoom) {
-                        nuriLines[petCount % nuriLines.size]
-                    } else {
-                        "Ketuk dekorasi di bawah untuk menghias pulau belajarmu."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AmmaInk,
-                    textAlign = TextAlign.Center,
-                )
             }
-        }
 
-        if (!showNuriRoom) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            // Stage Box (Drop target + Petting surface)
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .onGloballyPositioned { targetRect = it.boundsInRoot() },
+                contentAlignment = Alignment.Center,
             ) {
-                DecorItemCard(
-                    title = "Taman Bunga",
-                    drawableRes = R.drawable.plant,
+                SectionCard(
+                    modifier = Modifier
+                        .widthIn(max = 320.dp)
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                        .scale(stageScale),
+                    borderColor = stageBorderColor,
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        if (showNuriRoom) {
+                            val nuriArt = when {
+                                appState.hasCrown -> R.drawable.royal
+                                petCount > 0 -> R.drawable.happy
+                                else -> R.drawable.rabbit
+                            }
+                            Image(
+                                painter = painterResource(nuriArt),
+                                contentDescription = "Nuri",
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(WorldSkyColors[appState.viewedWorld])
+                                    .offset(y = bounce.value.dp)
+                                    .pointerInput(Unit) {
+                                        detectDragGestures(onDragEnd = {
+                                            petCount++
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        }) { ch, _ -> ch.consume() }
+                                    }
+                                    .pressScale { petCount++ },
+                                contentScale = ContentScale.Fit,
+                            )
+                        } else {
+                            val islandArt = listOf(
+                                R.drawable.base,
+                                R.drawable.flowers,
+                                R.drawable.fountain,
+                                R.drawable.both,
+                            )[appState.decorMask.coerceIn(0, 3)]
+
+                            Image(
+                                painter = painterResource(islandArt),
+                                contentDescription = "Pulauku",
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .offset(y = bounce.value.dp),
+                                contentScale = ContentScale.Crop,
+                            )
+
+                            Surface(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 12.dp)
+                                    .pressScale { showNuriRoom = true },
+                                shape = PillShape,
+                                color = AmmaSurface.copy(alpha = 0.94f),
+                                border = BorderStroke(1.dp, AmmaOutline),
+                            ) {
+                                Text(
+                                    text = "Nuri →",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = AmmaPrimary,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                                )
+                            }
+                        }
+
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = showSparkleBurst,
+                            enter = fadeIn(tween(120)) + scaleIn(initialScale = 0.7f, animationSpec = SpringPlayful),
+                            exit = fadeOut(tween(220)),
+                            modifier = Modifier.align(Alignment.TopEnd).padding(14.dp),
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = AmmaSuccessContainer,
+                            ) {
+                                Icon(
+                                    imageVector = AmmaIcons.Sparkle,
+                                    contentDescription = null,
+                                    tint = AmmaSuccess,
+                                    modifier = Modifier.padding(8.dp).size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Draggable & Tappable Decoration Cards
+            if (!showNuriRoom) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().zIndex(2f),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    DraggableDecorCard(
+                        title = "Bunga",
+                        drawableRes = R.drawable.plant,
+                        requiredSurahs = 1,
+                        completedSurahs = appState.completedCount,
+                        isEquipped = (appState.decorMask and 1) != 0,
+                        targetRect = targetRect,
+                        onHoverChange = { isDropTargetActive = it },
+                        onToggle = {
+                            appState.toggleDecor(0)
+                            petCount++
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        },
+                        onLockedTap = { appState.showMessage("Selesaikan 1 surah dulu") },
+                        modifier = Modifier.weight(1f),
+                    )
+                    DraggableDecorCard(
+                        title = "Air Mancur",
+                        drawableRes = R.drawable.water,
+                        requiredSurahs = 2,
+                        completedSurahs = appState.completedCount,
+                        isEquipped = (appState.decorMask and 2) != 0,
+                        targetRect = targetRect,
+                        onHoverChange = { isDropTargetActive = it },
+                        onToggle = {
+                            appState.toggleDecor(1)
+                            petCount++
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        },
+                        onLockedTap = { appState.showMessage("Selesaikan 2 surah dulu") },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            } else {
+                DraggableDecorCard(
+                    title = "Mahkota",
+                    drawableRes = R.drawable.crown,
                     requiredSurahs = 1,
                     completedSurahs = appState.completedCount,
-                    isEquipped = (appState.decorMask and 1) != 0,
+                    isEquipped = appState.hasCrown,
+                    targetRect = targetRect,
+                    onHoverChange = { isDropTargetActive = it },
                     onToggle = {
-                        appState.toggleDecor(0)
+                        appState.toggleCrown()
                         petCount++
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
-                    onLockedTap = {
-                        appState.showMessage("Selesaikan 1 surah dulu untuk membuka Taman Bunga")
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-                DecorItemCard(
-                    title = "Air Mancur",
-                    drawableRes = R.drawable.water,
-                    requiredSurahs = 2,
-                    completedSurahs = appState.completedCount,
-                    isEquipped = (appState.decorMask and 2) != 0,
-                    onToggle = {
-                        appState.toggleDecor(1)
-                        petCount++
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    },
-                    onLockedTap = {
-                        appState.showMessage("Selesaikan 2 surah dulu untuk membuka Air Mancur")
-                    },
-                    modifier = Modifier.weight(1f),
+                    onLockedTap = { appState.showMessage("Selesaikan 1 surah dulu") },
+                    modifier = Modifier.fillMaxWidth().zIndex(2f),
                 )
             }
-        } else {
-            DecorItemCard(
-                title = "Mahkota Kehormatan Nuri",
-                drawableRes = R.drawable.crown,
-                requiredSurahs = 1,
-                completedSurahs = appState.completedCount,
-                isEquipped = appState.hasCrown,
-                onToggle = {
-                    appState.toggleCrown()
-                    petCount++
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                },
-                onLockedTap = {
-                    appState.showMessage("Selesaikan 1 surah dulu untuk membuka Mahkota Nuri")
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
-
-        Spacer(Modifier.height(4.dp))
     }
 }
 
 @Composable
-private fun DecorItemCard(
+private fun DraggableDecorCard(
     title: String,
     drawableRes: Int,
     requiredSurahs: Int,
     completedSurahs: Int,
     isEquipped: Boolean,
+    targetRect: Rect,
+    onHoverChange: (Boolean) -> Unit,
     onToggle: () -> Unit,
     onLockedTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val unlocked = completedSurahs >= requiredSurahs
+    val latestUnlocked by rememberUpdatedState(unlocked)
+    val latestTargetRect by rememberUpdatedState(targetRect)
+    val latestOnToggle by rememberUpdatedState(onToggle)
+    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    val dragOffset = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+    var cardOrigin by remember { mutableStateOf(Offset.Zero) }
+    var isDragging by remember { mutableStateOf(false) }
+
+    val scale by animateFloatAsState(
+        targetValue = if (isDragging) 1.07f else 1f,
+        animationSpec = SpringPlayful,
+        label = "decorDragScale",
+    )
+
     SectionCard(
-        modifier = modifier,
+        modifier = modifier
+            .zIndex(if (isDragging) 10f else 1f)
+            .onGloballyPositioned {
+                if (!isDragging && dragOffset.value == Offset.Zero) {
+                    cardOrigin = it.boundsInRoot().center
+                }
+            }
+            .offset { IntOffset(dragOffset.value.x.roundToInt(), dragOffset.value.y.roundToInt()) }
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .pointerInput(title) {
+                detectDragGestures(
+                    onDragStart = {
+                        if (!latestUnlocked) return@detectDragGestures
+                        isDragging = true
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    },
+                    onDragCancel = {
+                        isDragging = false
+                        onHoverChange(false)
+                        scope.launch { dragOffset.animateTo(Offset.Zero, SpringOffset) }
+                    },
+                    onDragEnd = {
+                        if (!isDragging) return@detectDragGestures
+                        val droppedInside = latestTargetRect.contains(cardOrigin + dragOffset.value)
+                        isDragging = false
+                        onHoverChange(false)
+                        if (droppedInside) latestOnToggle()
+                        scope.launch { dragOffset.animateTo(Offset.Zero, SpringOffset) }
+                    },
+                ) { change, delta ->
+                    if (!latestUnlocked) return@detectDragGestures
+                    change.consume()
+                    val next = dragOffset.value + delta
+                    scope.launch { dragOffset.snapTo(next) }
+                    onHoverChange(latestTargetRect.contains(cardOrigin + next))
+                }
+            },
         containerColor = when {
             !unlocked -> AmmaSurfaceSubtle
             isEquipped -> AmmaSuccessContainer.copy(alpha = 0.7f)
@@ -303,15 +379,15 @@ private fun DecorItemCard(
         onClick = { if (unlocked) onToggle() else onLockedTap() },
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Image(
                 painter = painterResource(drawableRes),
                 contentDescription = title,
                 modifier = Modifier
-                    .size(72.dp)
+                    .size(62.dp)
                     .clip(TileShape)
                     .alpha(if (unlocked) 1f else 0.45f),
                 contentScale = ContentScale.Crop,
@@ -335,7 +411,7 @@ private fun DecorItemCard(
                 },
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -351,11 +427,11 @@ private fun DecorItemCard(
                             isEquipped -> Color.White
                             else -> AmmaPrimary
                         },
-                        modifier = Modifier.size(13.dp),
+                        modifier = Modifier.size(12.dp),
                     )
                     Text(
                         text = when {
-                            !unlocked -> "Butuh $requiredSurahs surah"
+                            !unlocked -> "$requiredSurahs surah"
                             isEquipped -> "Terpasang"
                             else -> "Pasang"
                         },

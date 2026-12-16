@@ -1,5 +1,6 @@
 package id.amma
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,288 +45,255 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun ProgressScreen(appState: AmmaAppState) {
     var showAllBadges by remember { mutableStateOf(false) }
+    var showSources by remember { mutableStateOf(false) }
     val activeSurah = appState.surahs[appState.activeSurahIndex]
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(AmmaPrimaryContainer.copy(alpha = 0.55f), AmmaBackground)))
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // Hero Summary Card
-        SectionCard(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+        AppTopBar(
+            title = "Progres",
+            subtitle = "${appState.completedCount}/37",
+            onBack = { appState.popBack() },
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SectionCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Image(
-                        painter = painterResource(if (appState.hasCrown) R.drawable.royal else R.drawable.nuri),
-                        contentDescription = "Avatar Nuri",
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(TileShape)
-                            .background(AmmaPrimaryContainer),
+                    LinearProgressIndicator(
+                        progress = { appState.completedCount / 37f },
+                        modifier = Modifier.fillMaxWidth().height(9.dp).clip(PillShape),
+                        color = AmmaSuccess,
+                        trackColor = AmmaSuccessContainer,
                     )
-                    Column(modifier = Modifier.weight(1f)) {
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        MetricBox(
+                            icon = AmmaIcons.Flame,
+                            iconTint = AmmaWarmAccent,
+                            value = "${appState.streakCount}h",
+                            label = "Streak",
+                            modifier = Modifier.weight(1f),
+                        )
+                        MetricBox(
+                            icon = AmmaIcons.Star,
+                            iconTint = AmmaPrimary,
+                            value = "${appState.completedCount * 30}",
+                            label = "XP",
+                            modifier = Modifier.weight(1f),
+                        )
+                        MetricBox(
+                            icon = AmmaIcons.Check,
+                            iconTint = AmmaSuccess,
+                            value = "${appState.todayCount}",
+                            label = "Hari ini",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    // Max 2 action buttons
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        PrimaryButton(
+                            label = activeSurah.transliteration,
+                            onClick = { appState.navigate(Route.SurahDetail(activeSurah.index)) },
+                            modifier = Modifier.weight(1f),
+                            trailingIcon = AmmaIcons.ChevronRight,
+                        )
+                        if (appState.completedCount > 0) {
+                            SecondaryButton(
+                                label = "Murajaah",
+                                onClick = {
+                                    val randomIdx = (0 until appState.completedCount).random()
+                                    appState.navigate(
+                                        Route.Mission(randomIdx, MissionStep.REVIEW, standaloneReview = true)
+                                    )
+                                },
+                                modifier = Modifier.weight(0.85f),
+                                leadingIcon = AmmaIcons.Refresh,
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Badge Collection
+            SectionCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
-                            text = "Petualang Juz Amma",
-                            style = MaterialTheme.typography.titleLarge,
+                            text = "Lencana",
+                            style = MaterialTheme.typography.titleMedium,
                             color = AmmaInk,
                         )
-                        Text(
-                            text = "${appState.completedCount} dari 37 surah telah diselesaikan",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AmmaInkSecondary,
-                        )
-                    }
-                }
-
-                LinearProgressIndicator(
-                    progress = { appState.completedCount / 37f },
-                    modifier = Modifier.fillMaxWidth().height(9.dp).clip(PillShape),
-                    color = AmmaSuccess,
-                    trackColor = AmmaSuccessContainer,
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    MetricBox(
-                        icon = AmmaIcons.Flame,
-                        iconTint = AmmaWarmAccent,
-                        value = "${appState.streakCount} hari",
-                        label = "Streak",
-                        modifier = Modifier.weight(1f),
-                    )
-                    MetricBox(
-                        icon = AmmaIcons.Star,
-                        iconTint = AmmaPrimary,
-                        value = "${appState.completedCount * 30}",
-                        label = "Total XP",
-                        modifier = Modifier.weight(1f),
-                    )
-                    MetricBox(
-                        icon = AmmaIcons.Check,
-                        iconTint = AmmaSuccess,
-                        value = "${appState.todayCount}",
-                        label = "Hari ini",
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-
-        // Daily Mission Card
-        SectionCard(
-            modifier = Modifier.fillMaxWidth(),
-            containerColor = AmmaSurface,
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "Latihan Hari Ini",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = AmmaInk,
-                    )
-                    Surface(
-                        shape = PillShape,
-                        color = if (appState.todayCount > 0) AmmaSuccessContainer else AmmaWarmContainer,
-                    ) {
-                        Text(
-                            text = if (appState.todayCount > 0) "${appState.todayCount} selesai" else "Belum mulai",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (appState.todayCount > 0) AmmaSuccess else AmmaWarm,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        )
-                    }
-                }
-
-                PrimaryButton(
-                    label = if (appState.completedCount >= 37) {
-                        "Ulangi ${activeSurah.transliteration}"
-                    } else {
-                        "Lanjutkan: ${activeSurah.transliteration}"
-                    },
-                    onClick = { appState.navigate(Route.SurahDetail(activeSurah.index)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    trailingIcon = AmmaIcons.ChevronRight,
-                )
-
-                if (appState.completedCount > 0) {
-                    SecondaryButton(
-                        label = "Murajaah Acak (${appState.completedCount} surah)",
-                        onClick = {
-                            val randomIdx = (0 until appState.completedCount).random()
-                            appState.navigate(
-                                Route.Mission(randomIdx, MissionStep.REVIEW, standaloneReview = true)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(
+                                selected = !showAllBadges,
+                                onClick = { showAllBadges = false },
+                                label = { Text("${appState.completedCount}", maxLines = 1) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = AmmaPrimaryContainer,
+                                    selectedLabelColor = AmmaOnPrimaryContainer,
+                                ),
                             )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        leadingIcon = AmmaIcons.Refresh,
-                    )
-                }
-            }
-        }
-
-        // Badge Collection
-        SectionCard(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = "Koleksi Lencana",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = AmmaInk,
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = !showAllBadges,
-                        onClick = { showAllBadges = false },
-                        label = { Text("Diraih (${appState.completedCount})") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = AmmaPrimaryContainer,
-                            selectedLabelColor = AmmaOnPrimaryContainer,
-                        ),
-                    )
-                    FilterChip(
-                        selected = showAllBadges,
-                        onClick = { showAllBadges = true },
-                        label = { Text("Semua (37)") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = AmmaPrimaryContainer,
-                            selectedLabelColor = AmmaOnPrimaryContainer,
-                        ),
-                    )
-                }
-
-                val badgeIndices = if (showAllBadges) (0 until 37).toList() else (0 until appState.completedCount).toList()
-
-                if (badgeIndices.isEmpty()) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = TileShape,
-                        color = AmmaSurfaceSubtle,
-                    ) {
-                        Text(
-                            text = "Selesaikan misi pertamamu di Surah An-Nas untuk membuka lencana pertama.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AmmaInkSecondary,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(16.dp),
-                        )
+                            FilterChip(
+                                selected = showAllBadges,
+                                onClick = { showAllBadges = true },
+                                label = { Text("37", maxLines = 1) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = AmmaPrimaryContainer,
+                                    selectedLabelColor = AmmaOnPrimaryContainer,
+                                ),
+                            )
+                        }
                     }
-                } else {
-                    badgeIndices.chunked(3).forEach { rowItems ->
-                        Row(
+
+                    val badgeIndices = if (showAllBadges) (0 until 37).toList() else (0 until appState.completedCount).toList()
+
+                    if (badgeIndices.isEmpty()) {
+                        Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            shape = TileShape,
+                            color = AmmaSurfaceSubtle,
                         ) {
-                            rowItems.forEach { surahIdx ->
-                                val unlocked = surahIdx < appState.completedCount
-                                SectionCard(
-                                    modifier = Modifier.weight(1f),
-                                    containerColor = if (unlocked) AmmaSurface else AmmaSurfaceSubtle,
-                                    onClick = if (unlocked) {
-                                        { appState.navigate(Route.SurahDetail(surahIdx)) }
-                                    } else {
-                                        { appState.showMessage("Selesaikan misi ${appState.surahs[surahIdx].transliteration} untuk membuka lencana ini") }
-                                    },
-                                ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(8.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                            Text(
+                                text = "Belum ada lencana",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = AmmaInkSecondary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(14.dp),
+                            )
+                        }
+                    } else {
+                        badgeIndices.chunked(3).forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                rowItems.forEach { surahIdx ->
+                                    val unlocked = surahIdx < appState.completedCount
+                                    SectionCard(
+                                        modifier = Modifier.weight(1f),
+                                        containerColor = if (unlocked) AmmaSurface else AmmaSurfaceSubtle,
+                                        onClick = if (unlocked) {
+                                            { appState.navigate(Route.SurahDetail(surahIdx)) }
+                                        } else null,
                                     ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Image(
-                                                painter = painterResource(covers[surahIdx]),
-                                                contentDescription = appState.surahs[surahIdx].transliteration,
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .aspectRatio(1f)
-                                                    .clip(TileShape)
-                                                    .alpha(if (unlocked) 1f else 0.38f),
-                                                contentScale = ContentScale.Crop,
-                                            )
-                                            if (!unlocked) {
-                                                Icon(
-                                                    imageVector = AmmaIcons.Lock,
-                                                    contentDescription = "Terkunci",
-                                                    tint = AmmaInk,
-                                                    modifier = Modifier.size(20.dp),
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(8.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Image(
+                                                    painter = painterResource(covers[surahIdx]),
+                                                    contentDescription = appState.surahs[surahIdx].transliteration,
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .aspectRatio(1f)
+                                                        .clip(TileShape)
+                                                        .alpha(if (unlocked) 1f else 0.35f),
+                                                    contentScale = ContentScale.Crop,
                                                 )
+                                                if (!unlocked) {
+                                                    Icon(
+                                                        imageVector = AmmaIcons.Lock,
+                                                        contentDescription = null,
+                                                        tint = AmmaInk,
+                                                        modifier = Modifier.size(18.dp),
+                                                    )
+                                                }
                                             }
+                                            Text(
+                                                text = appState.surahs[surahIdx].transliteration,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (unlocked) AmmaInk else AmmaInkMuted,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                textAlign = TextAlign.Center,
+                                            )
                                         }
-                                        Text(
-                                            text = appState.surahs[surahIdx].transliteration,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (unlocked) AmmaInk else AmmaInkMuted,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            textAlign = TextAlign.Center,
-                                        )
                                     }
                                 }
-                            }
-                            repeat(3 - rowItems.size) {
-                                Spacer(Modifier.weight(1f))
+                                repeat(3 - rowItems.size) {
+                                    Spacer(Modifier.weight(1f))
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        // Offline & Attribution Info
-        SectionCard(modifier = Modifier.fillMaxWidth(), containerColor = AmmaSurfaceSubtle) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            // Collapsible Offline & Source Footer
+            SectionCard(
+                modifier = Modifier.fillMaxWidth(),
+                containerColor = AmmaSurfaceSubtle,
+                onClick = { showSources = !showSources },
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = "Tentang Amma.",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = AmmaInk,
-                    )
-                    Surface(shape = PillShape, color = AmmaSuccessContainer) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text("Sumber", style = MaterialTheme.typography.titleSmall, color = AmmaInk)
+                            Surface(shape = PillShape, color = AmmaSuccessContainer) {
+                                Text(
+                                    text = "Offline",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = AmmaSuccess,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                        Icon(
+                            imageVector = AmmaIcons.ChevronDown,
+                            contentDescription = "Lihat sumber",
+                            tint = AmmaInkSecondary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    AnimatedVisibility(visible = showSources) {
                         Text(
-                            text = "100% Offline",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = AmmaSuccess,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            text = "Murotal: Misyari Rasyid Alafasy (EveryAyah)\nTeks: Quran JSON 3.1.2 (Risan Bagja Pradana, CC BY-SA 4.0)\nTerjemahan: Kementerian Agama RI\nHuruf: Amiri Quran & Nunito (SIL OFL 1.1)",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 18.sp),
+                            color = AmmaInkSecondary,
                         )
                     }
                 }
-                Text(
-                    text = "Murotal: Misyari Rasyid Alafasy (EveryAyah)\nTeks Arab: Quran JSON 3.1.2 (Risan Bagja Pradana, CC BY-SA 4.0)\nTerjemahan: Kementerian Agama RI\nHuruf: Amiri Quran (SIL OFL 1.1) & Nunito (SIL OFL 1.1)",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 18.sp),
-                    color = AmmaInkSecondary,
-                )
             }
         }
-
-        Spacer(Modifier.height(4.dp))
     }
 }
 
@@ -345,21 +313,11 @@ private fun MetricBox(
         Column(
             modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleSmall,
-                color = AmmaInk,
-                maxLines = 1,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = AmmaInkSecondary,
-                maxLines = 1,
-            )
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(17.dp))
+            Text(text = value, style = MaterialTheme.typography.titleSmall, color = AmmaInk, maxLines = 1)
+            Text(text = label, style = MaterialTheme.typography.labelSmall, color = AmmaInkSecondary, maxLines = 1)
         }
     }
 }

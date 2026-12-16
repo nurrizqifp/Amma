@@ -1,8 +1,11 @@
 package id.amma
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,12 +29,17 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -53,10 +61,29 @@ fun PrimaryButton(
     leadingIcon: ImageVector? = null,
     trailingIcon: ImageVector? = null,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = rememberReduceMotion()
+    val haptic = LocalHapticFeedback.current
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (pressed && enabled && !reduceMotion) 0.96f else 1f,
+        animationSpec = if (pressed) tween(90, easing = EaseOutStrong) else SpringSnappy,
+        label = "primaryBtnScale",
+    )
+
     Button(
-        onClick = onClick,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
         enabled = enabled,
-        modifier = modifier.heightIn(min = 52.dp),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .heightIn(min = 50.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
         shape = ButtonShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
@@ -64,10 +91,10 @@ fun PrimaryButton(
             disabledContainerColor = AmmaOutline,
             disabledContentColor = AmmaInkMuted,
         ),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 13.dp),
     ) {
         if (leadingIcon != null) {
-            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(19.dp))
             Spacer(Modifier.width(8.dp))
         }
         Text(
@@ -77,7 +104,7 @@ fun PrimaryButton(
             overflow = TextOverflow.Ellipsis,
         )
         if (trailingIcon != null) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
             Icon(trailingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
         }
     }
@@ -94,17 +121,36 @@ fun SecondaryButton(
     contentColor: Color = AmmaPrimary,
     borderColor: Color = AmmaPrimary.copy(alpha = 0.35f),
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = rememberReduceMotion()
+    val haptic = LocalHapticFeedback.current
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (pressed && enabled && !reduceMotion) 0.96f else 1f,
+        animationSpec = if (pressed) tween(90, easing = EaseOutStrong) else SpringSnappy,
+        label = "secondaryBtnScale",
+    )
+
     OutlinedButton(
-        onClick = onClick,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
         enabled = enabled,
-        modifier = modifier.heightIn(min = 48.dp),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
         shape = ButtonShape,
         border = BorderStroke(1.2.dp, borderColor),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = containerColor,
             contentColor = contentColor,
         ),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 11.dp),
     ) {
         if (leadingIcon != null) {
             Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -128,10 +174,14 @@ fun SectionCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val clickableModifier = if (onClick != null) {
+        Modifier.pressScale(onClick = onClick)
+    } else {
+        Modifier
+    }
+
     Surface(
-        modifier = modifier.then(
-            if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier
-        ),
+        modifier = modifier.then(clickableModifier),
         shape = shape,
         color = containerColor,
         border = BorderStroke(1.dp, borderColor),
@@ -153,7 +203,7 @@ fun StatPill(
         modifier = Modifier
             .semantics { this.contentDescription = contentDescription }
             .heightIn(min = 38.dp)
-            .then(if (onClick != null) Modifier.clip(PillShape).clickable(onClick = onClick) else Modifier),
+            .then(if (onClick != null) Modifier.pressScale(onClick = onClick) else Modifier),
         shape = PillShape,
         color = containerColor,
         border = BorderStroke(1.dp, AmmaOutline),
@@ -203,7 +253,7 @@ fun AppTopBar(
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
         shape = CardShape,
         color = AmmaSurface,
         border = BorderStroke(1.dp, AmmaOutline),
@@ -211,8 +261,8 @@ fun AppTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(horizontal = 6.dp, vertical = 4.dp),
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
@@ -221,7 +271,7 @@ fun AppTopBar(
                         imageVector = AmmaIcons.ArrowBack,
                         contentDescription = "Kembali",
                         tint = AmmaInk,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(21.dp),
                     )
                 }
             } else {
@@ -284,36 +334,26 @@ fun StepProgressHeader(
     stepLabel: String,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Langkah $currentStep dari $totalSteps",
-                style = MaterialTheme.typography.labelMedium,
-                color = AmmaPrimary,
-            )
-            Text(
-                text = stepLabel,
-                style = MaterialTheme.typography.labelMedium,
-                color = AmmaInkSecondary,
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             for (step in 1..totalSteps) {
-                val color = when {
+                val targetColor = when {
                     step < currentStep -> AmmaSuccess
                     step == currentStep -> AmmaPrimary
                     else -> AmmaInk.copy(alpha = 0.16f)
                 }
+                val color by animateColorAsState(
+                    targetValue = targetColor,
+                    animationSpec = tween(220, easing = EaseOutStrong),
+                    label = "stepColor$step",
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -323,6 +363,12 @@ fun StepProgressHeader(
                 )
             }
         }
+        Text(
+            text = stepLabel,
+            style = MaterialTheme.typography.labelSmall,
+            color = AmmaPrimary,
+            maxLines = 1,
+        )
     }
 }
 
@@ -343,7 +389,7 @@ fun InlineFeedbackBanner(
         border = BorderStroke(1.dp, border),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {

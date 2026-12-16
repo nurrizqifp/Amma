@@ -1,8 +1,9 @@
 package id.amma
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,84 +79,63 @@ fun MushafScreen(appState: AmmaAppState) {
             .padding(horizontal = 14.dp)
     ) {
         Spacer(Modifier.height(10.dp))
-        Text(
-            text = "Mushaf Juz Amma",
-            style = MaterialTheme.typography.headlineMedium,
-            color = AmmaInk,
-        )
-        Text(
-            text = "37 surah · bebas dibaca dan didengarkan kapan saja",
-            style = MaterialTheme.typography.bodyMedium,
-            color = AmmaInkSecondary,
-        )
 
-        Spacer(Modifier.height(10.dp))
-
-        if (bookmarkedIdx in 0 until 37) {
-            val markedSurah = appState.surahs[bookmarkedIdx]
-            val markedVerse = (appState.bookmarkedVerses[bookmarkedIdx] ?: 0) + 1
-            SectionCard(
-                modifier = Modifier.fillMaxWidth(),
-                containerColor = AmmaPrimaryContainer,
-                borderColor = AmmaPrimary.copy(alpha = 0.25f),
-                onClick = { appState.navigate(Route.Reader(bookmarkedIdx)) },
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = "Mushaf",
+                style = MaterialTheme.typography.headlineMedium,
+                color = AmmaInk,
+            )
+            if (bookmarkedIdx in 0 until 37) {
+                val markedSurah = appState.surahs[bookmarkedIdx]
+                val markedVerse = (appState.bookmarkedVerses[bookmarkedIdx] ?: 0) + 1
+                Surface(
+                    modifier = Modifier.pressScale { appState.navigate(Route.Reader(bookmarkedIdx)) },
+                    shape = PillShape,
+                    color = AmmaPrimaryContainer,
+                    border = BorderStroke(1.dp, AmmaPrimary.copy(alpha = 0.25f)),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(TileShape)
-                            .background(AmmaPrimary),
-                        contentAlignment = Alignment.Center,
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Icon(
                             imageVector = AmmaIcons.BookmarkFilled,
                             contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp),
+                            tint = AmmaPrimary,
+                            modifier = Modifier.size(14.dp),
                         )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Lanjutkan Bacaan",
+                            text = "${markedSurah.transliteration} $markedVerse",
                             style = MaterialTheme.typography.labelMedium,
                             color = AmmaPrimary,
                         )
-                        Text(
-                            text = "${markedSurah.transliteration} · Ayat $markedVerse",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = AmmaInk,
-                        )
                     }
-                    Icon(
-                        imageVector = AmmaIcons.ChevronRight,
-                        contentDescription = null,
-                        tint = AmmaPrimary,
-                        modifier = Modifier.size(20.dp),
-                    )
                 }
             }
-            Spacer(Modifier.height(10.dp))
         }
+
+        Spacer(Modifier.height(10.dp))
 
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             modifier = Modifier.fillMaxWidth(),
             placeholder = {
-                Text("Cari surah atau arti (mis. An-Nas, 78)", style = MaterialTheme.typography.bodyMedium)
+                Text("Cari surah...", style = MaterialTheme.typography.bodyMedium)
             },
             leadingIcon = {
-                Icon(AmmaIcons.Search, contentDescription = null, tint = AmmaInkSecondary, modifier = Modifier.size(20.dp))
+                Icon(AmmaIcons.Search, contentDescription = null, tint = AmmaInkSecondary, modifier = Modifier.size(19.dp))
             },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
-                        Icon(AmmaIcons.Close, contentDescription = "Hapus pencarian", tint = AmmaInkSecondary, modifier = Modifier.size(18.dp))
+                        Icon(AmmaIcons.Close, contentDescription = "Hapus", tint = AmmaInkSecondary, modifier = Modifier.size(18.dp))
                     }
                 }
             },
@@ -178,7 +158,7 @@ fun MushafScreen(appState: AmmaAppState) {
             FilterChip(
                 selected = sortMushafOrder,
                 onClick = { sortMushafOrder = true },
-                label = { Text("Mushaf (78–114)", maxLines = 1) },
+                label = { Text("78–114", maxLines = 1) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = AmmaPrimaryContainer,
                     selectedLabelColor = AmmaOnPrimaryContainer,
@@ -187,7 +167,7 @@ fun MushafScreen(appState: AmmaAppState) {
             FilterChip(
                 selected = !sortMushafOrder,
                 onClick = { sortMushafOrder = false },
-                label = { Text("Terpendek (114–78)", maxLines = 1) },
+                label = { Text("114–78", maxLines = 1) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = AmmaPrimaryContainer,
                     selectedLabelColor = AmmaOnPrimaryContainer,
@@ -202,19 +182,12 @@ fun MushafScreen(appState: AmmaAppState) {
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Surah tidak ditemukan",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = AmmaInk,
-                    )
-                    SecondaryButton(label = "Tampilkan Semua", onClick = { searchQuery = "" })
-                }
+                SecondaryButton(label = "Reset Pencarian", onClick = { searchQuery = "" })
             }
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(top = 4.dp, bottom = 14.dp),
+                contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(filteredSurahs, key = { it.number }) { surah ->
@@ -226,13 +199,13 @@ fun MushafScreen(appState: AmmaAppState) {
                         onClick = { appState.navigate(Route.Reader(surah.index)) },
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(38.dp)
                                     .clip(TileShape)
                                     .background(if (isDone) AmmaSuccessContainer else AmmaPrimaryContainer),
                                 contentAlignment = Alignment.Center,
@@ -261,7 +234,7 @@ fun MushafScreen(appState: AmmaAppState) {
                                             imageVector = AmmaIcons.BookmarkFilled,
                                             contentDescription = "Ditandai",
                                             tint = AmmaPrimary,
-                                            modifier = Modifier.size(15.dp),
+                                            modifier = Modifier.size(14.dp),
                                         )
                                     }
                                     if (isDone) {
@@ -269,7 +242,7 @@ fun MushafScreen(appState: AmmaAppState) {
                                             imageVector = AmmaIcons.Check,
                                             contentDescription = "Selesai",
                                             tint = AmmaSuccess,
-                                            modifier = Modifier.size(15.dp),
+                                            modifier = Modifier.size(14.dp),
                                         )
                                     }
                                 }
@@ -307,7 +280,7 @@ fun ReaderScreen(appState: AmmaAppState, surahIndex: Int) {
     ) {
         AppTopBar(
             title = surah.transliteration,
-            subtitle = "Surah ${surah.number} · ${surah.totalVerses} ayat",
+            subtitle = "${surah.totalVerses} ayat",
             onBack = { appState.popBack() },
         )
         ReaderContent(
@@ -338,151 +311,108 @@ fun ReaderContent(
 
     Column(
         modifier = modifier.padding(horizontal = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Audio & Reading Controls Bar
+        // Compact 1-Row Audio & Display Control Bar
         SectionCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val isSurahActive = audio.activeSurahIndex == surahIndex && (audio.isPlaying || audio.isPaused)
+                val isChainPlaying = isSurahActive && audio.isChaining && audio.isPlaying
+
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .pressScale { audio.toggleSurahChain(surahIndex, surah.totalVerses) },
+                    shape = TileShape,
+                    color = if (isSurahActive) AmmaSuccess else AmmaPrimary,
                 ) {
-                    val isSurahActive = audio.activeSurahIndex == surahIndex && (audio.isPlaying || audio.isPaused)
-                    val isChainPlaying = isSurahActive && audio.isChaining && audio.isPlaying
-                    val isChainPaused = isSurahActive && audio.isChaining && audio.isPaused
-
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(ButtonShape)
-                            .clickable { audio.toggleSurahChain(surahIndex, surah.totalVerses) },
-                        shape = ButtonShape,
-                        color = if (isSurahActive) AmmaSuccess else AmmaPrimary,
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
-                            Icon(
-                                imageVector = if (isChainPlaying) AmmaIcons.Pause else AmmaIcons.Play,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = when {
-                                    isChainPlaying -> "Jeda Surah (Ayat ${activeVerse + 1})"
-                                    isChainPaused -> "Lanjut (Ayat ${activeVerse + 1})"
-                                    else -> "Putar Semua Ayat"
-                                },
-                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
-                                color = Color.White,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        Icon(
+                            imageVector = if (isChainPlaying) AmmaIcons.Pause else AmmaIcons.Play,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(17.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = when {
+                                isChainPlaying -> "Jeda"
+                                isSurahActive -> "Lanjut"
+                                else -> "Putar"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            maxLines = 1,
+                        )
                     }
+                }
 
-                    if (isSurahActive) {
-                        Surface(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(ButtonShape)
-                                .clickable { audio.stop() },
-                            shape = ButtonShape,
-                            color = AmmaErrorContainer,
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = AmmaIcons.Stop,
-                                    contentDescription = "Berhenti",
-                                    tint = AmmaError,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-                    }
-
+                if (isSurahActive) {
                     Surface(
-                        modifier = Modifier
-                            .clip(ButtonShape)
-                            .clickable { audio.cycleRepeat() },
-                        shape = ButtonShape,
-                        color = AmmaPrimaryContainer,
+                        modifier = Modifier.size(40.dp).pressScale { audio.stop() },
+                        shape = TileShape,
+                        color = AmmaErrorContainer,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            Icon(
-                                imageVector = AmmaIcons.Repeat,
-                                contentDescription = "Ulangi ayat",
-                                tint = AmmaPrimary,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Text(
-                                text = "${audio.repeatCount}×",
-                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
-                                color = AmmaPrimary,
-                            )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(AmmaIcons.Stop, contentDescription = "Berhenti", tint = AmmaError, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Surface(
+                    modifier = Modifier.pressScale { audio.cycleRepeat() },
+                    shape = TileShape,
+                    color = AmmaPrimaryContainer,
                 ) {
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(TileShape)
-                            .clickable { appState.toggleTranslation() },
-                        shape = TileShape,
-                        color = if (appState.showTranslation) AmmaSuccessContainer else AmmaSurfaceSubtle,
-                        border = BorderStroke(1.dp, if (appState.showTranslation) AmmaSuccess.copy(alpha = 0.3f) else AmmaOutline),
-                    ) {
-                        Text(
-                            text = if (appState.showTranslation) "Arti: Tampil" else "Arti: Sembunyi",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (appState.showTranslation) AmmaSuccess else AmmaInkSecondary,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(vertical = 8.dp),
-                        )
-                    }
+                    Text(
+                        text = "${audio.repeatCount}×",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = AmmaPrimary,
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+                    )
+                }
 
-                    Surface(
-                        modifier = Modifier
-                            .clip(TileShape)
-                            .clickable { appState.cycleArabicSize() },
-                        shape = TileShape,
-                        color = AmmaSurfaceSubtle,
-                        border = BorderStroke(1.dp, AmmaOutline),
-                    ) {
-                        Text(
-                            text = when (appState.arabicFontSizeSp) {
-                                26 -> "Huruf: Kecil"
-                                30 -> "Huruf: Sedang"
-                                else -> "Huruf: Besar"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AmmaInk,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        )
-                    }
+                Surface(
+                    modifier = Modifier.pressScale { appState.toggleTranslation() },
+                    shape = TileShape,
+                    color = if (appState.showTranslation) AmmaSuccessContainer else AmmaSurfaceSubtle,
+                ) {
+                    Text(
+                        text = "Arti",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (appState.showTranslation) AmmaSuccess else AmmaInkSecondary,
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+                    )
+                }
+
+                Surface(
+                    modifier = Modifier.pressScale { appState.cycleArabicSize() },
+                    shape = TileShape,
+                    color = AmmaSurfaceSubtle,
+                    border = BorderStroke(1.dp, AmmaOutline),
+                ) {
+                    Text(
+                        text = "Aa",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = AmmaInk,
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+                    )
                 }
             }
         }
 
-        // Verse List
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(bottom = 12.dp),
+            contentPadding = PaddingValues(bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(surah.totalVerses, key = { it }) { v ->
@@ -491,10 +421,21 @@ fun ReaderContent(
                 val isVersePlaying = isCurrentVerse && audio.isPlaying
                 val isBookmarked = appState.isVerseBookmarked(surahIndex, v)
 
+                val cardBg by animateColorAsState(
+                    targetValue = if (isCurrentVerse) AmmaSuccessContainer.copy(alpha = 0.65f) else AmmaSurface,
+                    animationSpec = tween(200, easing = EaseOutStrong),
+                    label = "verseBg$v",
+                )
+                val cardBorder by animateColorAsState(
+                    targetValue = if (isCurrentVerse) AmmaSuccess else AmmaOutline,
+                    animationSpec = tween(200, easing = EaseOutStrong),
+                    label = "verseBorder$v",
+                )
+
                 SectionCard(
                     modifier = Modifier.fillMaxWidth(),
-                    containerColor = if (isCurrentVerse) AmmaSuccessContainer.copy(alpha = 0.65f) else AmmaSurface,
-                    borderColor = if (isCurrentVerse) AmmaSuccess else AmmaOutline,
+                    containerColor = cardBg,
+                    borderColor = cardBorder,
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -509,19 +450,10 @@ fun ReaderContent(
                                 color = if (isCurrentVerse) AmmaSuccess else AmmaPrimaryContainer,
                             ) {
                                 Text(
-                                    text = "Ayat ${v + 1}",
+                                    text = "${v + 1}",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = if (isCurrentVerse) Color.White else AmmaPrimary,
-                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                                )
-                            }
-
-                            if (isCurrentVerse && audio.repeatCount > 1) {
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = "Putaran ${audio.currentRepeatPass}/${audio.repeatCount}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = AmmaSuccess,
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 4.dp),
                                 )
                             }
 
@@ -529,30 +461,29 @@ fun ReaderContent(
 
                             IconButton(
                                 onClick = { appState.toggleBookmark(surahIndex, v) },
-                                modifier = Modifier.size(44.dp),
+                                modifier = Modifier.size(42.dp),
                             ) {
                                 Icon(
                                     imageVector = if (isBookmarked) AmmaIcons.BookmarkFilled else AmmaIcons.BookmarkOutline,
                                     contentDescription = "Tandai ayat ${v + 1}",
                                     tint = if (isBookmarked) AmmaPrimary else AmmaInkSecondary,
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = Modifier.size(19.dp),
                                 )
                             }
 
                             Surface(
                                 modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .clickable { audio.toggleVerse(surahIndex, v, surah.totalVerses) },
+                                    .size(42.dp)
+                                    .pressScale { audio.toggleVerse(surahIndex, v, surah.totalVerses) },
                                 shape = CircleShape,
                                 color = if (isCurrentVerse) AmmaSuccess else AmmaPrimaryContainer,
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = if (isVersePlaying) AmmaIcons.Pause else AmmaIcons.Play,
-                                        contentDescription = if (isVersePlaying) "Jeda ayat" else "Putar ayat ${v + 1}",
+                                        contentDescription = if (isVersePlaying) "Jeda" else "Putar ayat ${v + 1}",
                                         tint = if (isCurrentVerse) Color.White else AmmaPrimary,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(19.dp),
                                     )
                                 }
                             }

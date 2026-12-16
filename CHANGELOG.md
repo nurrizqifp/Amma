@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Menambahkan sistem animasi bersama (`Motion.kt`) yang menghormati setelan *Reduce Motion*, *press-scale* taktil, *shake* saat jawaban salah, transisi layar `AnimatedContent`, serta balik kartu 3D pada *Memory* dan *Murajaah*.
+- Memperbaiki bug *drag-and-drop* pada Eksplorasi dan Pulauku agar objek langsung masuk ke sasaran saat dilepas (tanpa perlu diklik dulu), lengkap dengan *snap* magnetik dan *spring snap-back*.
+- Menambahkan gestur interaktif tambahan: usap ke kiri pada cerita, usap ke atas pada detail surah & kotak hadiah, usap/seret kartu di *Susun Ayat*, serta elus/seret dekorasi di Pulauku & Nuri.
+- Menyederhanakan navigasi bawah menjadi 2 tab utama (**Jelajah** dan **Mushaf**), memindahkan akses **Pulauku/Nuri** dan **Progres** ke bar atas peta, memangkas teks berlebih, dan membatasi maksimal 2 tombol di bagian bawah layar.
+
 ## v1.1.0 — 16 Desember 2026
 
 - Perombakan arsitektur UI/UX dan navigasi (`Theme.kt`, `Icons.kt`, `Components.kt`, `AudioController.kt`, `AppState.kt`, serta layar modular untuk Peta, Mushaf, Detail Surah, Misi, Pulau, dan Progres).

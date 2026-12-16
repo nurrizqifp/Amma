@@ -12,22 +12,22 @@
 
 ---
 
-## ✨ Galeri tampilan (v1.1.0)
+## ✨ Galeri tampilan
 
-Seluruh tangkapan layar berikut diambil langsung dari emulator Android `Pixel_8a` pada build `v1.1.0`.
+Seluruh tangkapan layar berikut diambil langsung dari emulator Android `Pixel_8a`.
 
-| Peta Negeri Awan | Detail Surah | Eksplorasi Misi | Susun Ayat |
+| Peta Negeri Awan | Detail Surah | Eksplorasi (Seret) | Susun Ayat |
 |:--:|:--:|:--:|:--:|
-| <img src="docs/screenshots/01-peta-negeri-awan.png" width="190" alt="Peta Negeri Awan v1.1.0" /> | <img src="docs/screenshots/02-detail-surah.png" width="190" alt="Detail Surah An-Nas dan alur misi 5 langkah" /> | <img src="docs/screenshots/03-eksplorasi-misi.png" width="190" alt="Langkah 1 Eksplorasi misi An-Nas" /> | <img src="docs/screenshots/04-susun-ayat.png" width="190" alt="Langkah 4 Susun Ayat dengan pratinjau audio" /> |
+| <img src="docs/screenshots/01-peta-negeri-awan.png" width="190" alt="Peta Negeri Awan dengan 2 tab utama" /> | <img src="docs/screenshots/02-detail-surah.png" width="190" alt="Detail Surah An-Nas yang ringkas" /> | <img src="docs/screenshots/03-eksplorasi-misi.png" width="190" alt="Eksplorasi drag-and-drop dengan panduan gerak" /> | <img src="docs/screenshots/04-susun-ayat.png" width="190" alt="Susun Ayat dengan pratinjau audio" /> |
 | **Mushaf Juz Amma** | **Baca & Dengarkan** | **Pulauku** | **Progres & Lencana** |
-| <img src="docs/screenshots/05-mushaf.png" width="190" alt="Daftar Mushaf Juz Amma dengan pencarian dan pengurutan" /> | <img src="docs/screenshots/06-baca-dengar.png" width="190" alt="Pemutar murotal offline, bookmark, dan terjemahan" /> | <img src="docs/screenshots/07-pulauku.png" width="190" alt="Halaman Pulauku dan dekorasi" /> | <img src="docs/screenshots/08-progres.png" width="190" alt="Halaman Progres, streak, XP, dan koleksi lencana" /> |
+| <img src="docs/screenshots/05-mushaf.png" width="190" alt="Daftar Mushaf Juz Amma" /> | <img src="docs/screenshots/06-baca-dengar.png" width="190" alt="Pemutar murotal offline dan terjemahan" /> | <img src="docs/screenshots/07-pulauku.png" width="190" alt="Pulauku dengan drag-and-drop dekorasi" /> | <img src="docs/screenshots/08-progres.png" width="190" alt="Halaman Progres dan koleksi lencana" /> |
 
 ## 🌈 Apa yang ada di Amma?
 
 - **37 surah Juz Amma** (An-Naba' sampai An-Nas) beserta teks Arab (`Amiri Quran`) dan terjemahan Indonesia.
 - **564 file audio ayat lokal** yang dapat diputar per ayat maupun berantai per surah dengan pengulangan `1×`, `3×`, atau `5×` — tanpa akses jaringan.
-- **4 tab navigasi yang jelas:** **Jelajah** (peta 9 negeri + Atlas), **Mushaf** (pencarian, urutan `78–114` / `114–78`, pintasan *Lanjutkan Bacaan*), **Pulau** (Pulauku & Teman Nuri), dan **Progres** (streak, XP, latihan harian, koleksi lencana).
-- **Alur misi 5 langkah terstruktur:** `1. Eksplorasi` → `2. Makna` → `3. Dengar` → `4. Susun Ayat` → `5. Murajaah`, dilengkapi *progress bar*, pratinjau audio, dan kuis makna.
+- **Navigasi ringkas (2 tab bawah):** **Jelajah** (peta 9 negeri + pintasan *Pulauku/Nuri* dan *Progres* di header atas) dan **Mushaf** (pencarian, urutan `78–114` / `114–78`, pintasan *bookmark*).
+- **Animasi & gestur interaktif:** *drag-and-drop* langsung dengan *snap* magnetik dan *spring*, balik kartu 3D pada *Memory* & *Murajaah*, usap cerita, *shake* saat salah, serta penghormatan setelan *Reduce Motion*.
 - **Progres lokal:** XP, streak, *bookmark* ayat, lencana, dan dekorasi Pulauku disimpan di perangkat tanpa akun dan tanpa cloud.
 
 > Gameplay memakai beberapa mekanisme yang digunakan kembali dengan tema berbeda. Progres XP mengukur penyelesaian aktivitas, bukan mutu bacaan atau hafalan. Narasi misi bukan tafsir Al-Qur'an.
@@ -48,10 +48,10 @@ Untuk merilis APK bertanda tangan, lihat [panduan release](docs/RELEASE.md) atau
 
 ## 🧭 Alur pemakaian
 
-1. Dari tab **Jelajah**, ketuk surah aktif di Negeri Awan (mulai dari **An-Nas**) atau tekan **Mulai** untuk membuka detail surah.
-2. Tekan **Mulai Misi** dan ikuti 5 langkah belajar berurutan hingga kotak hadiah lencana terbuka.
+1. Dari tab **Jelajah**, ketuk surah aktif di Negeri Awan atau tekan **Mulai** untuk membuka detail surah.
+2. Tekan **Mulai Misi** (atau usap gambar surah ke atas) dan ikuti 5 langkah interaktif hingga hadiah lencana terbuka.
 3. Buka tab **Mushaf** kapan saja untuk mencari, menandai (*bookmark*), membaca, atau mendengarkan murotal surah mana pun secara bebas.
-4. Pantau streak, XP, dan lencana di tab **Progres**, lalu hias pulau belajar bersama Nuri di tab **Pulau**.
+4. Ketuk ikon **Nuri** atau chip **Streak/XP** di bar atas untuk menghias **Pulauku** (seret dekorasi ke pulau) dan melihat koleksi lencana.
 
 Aplikasi menyimpan progres di perangkat menggunakan `SharedPreferences`. Menghapus data aplikasi akan menghapus progres; belum ada sinkronisasi atau cadangan cloud.
 
@@ -60,6 +60,7 @@ Aplikasi menyimpan progres di perangkat menggunakan `SharedPreferences`. Menghap
 | Bagian | Teknologi / lokasi |
 |---|---|
 | Entry point & host navigasi | Kotlin + Jetpack Compose, `app/src/main/java/id/amma/MainActivity.kt` |
+| Animasi & gestur | `app/src/main/java/id/amma/Motion.kt` |
 | State, back stack & progres | `app/src/main/java/id/amma/AppState.kt` |
 | Pemutar audio lokal | `app/src/main/java/id/amma/AudioController.kt` |
 | Tema, ikon & komponen UI | `Theme.kt`, `Icons.kt`, `Components.kt` |

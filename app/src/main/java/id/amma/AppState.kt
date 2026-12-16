@@ -29,21 +29,21 @@ data class SurahInfo(
 enum class MainTab(val label: String) {
     MAP("Jelajah"),
     MUSHAF("Mushaf"),
-    ISLAND("Pulau"),
-    PROGRESS("Progres"),
 }
 
 enum class MissionStep(val stepNumber: Int, val label: String) {
     EXPLORE(1, "Eksplorasi"),
     STORY(2, "Makna"),
     LISTEN(3, "Dengar"),
-    SORT(4, "Susun Ayat"),
+    SORT(4, "Susun"),
     REVIEW(5, "Murajaah"),
 }
 
 sealed interface Route {
     data class Tab(val tab: MainTab) : Route
     data object WorldAtlas : Route
+    data object Island : Route
+    data object Progress : Route
     data class SurahDetail(val surahIndex: Int) : Route
     data class Mission(
         val surahIndex: Int,
@@ -183,7 +183,7 @@ class AmmaAppState(
                 .remove("bookmark")
                 .remove("v$surahIndex")
                 .apply()
-            showMessage("Penanda ayat dihapus")
+            showMessage("Penanda dihapus")
         } else {
             bookmarkedSurahNumber = surahNumber
             bookmarkedVerses[surahIndex] = verseIndex
@@ -191,7 +191,7 @@ class AmmaAppState(
                 .putInt("bookmark", surahNumber)
                 .putInt("v$surahIndex", verseIndex)
                 .apply()
-            showMessage("Ditandai: ${surahs[surahIndex].transliteration} ayat ${verseIndex + 1}")
+            showMessage("Ditandai: ${surahs[surahIndex].transliteration} ${verseIndex + 1}")
         }
     }
 
