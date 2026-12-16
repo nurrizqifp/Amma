@@ -1,13 +1,13 @@
 # Lingkup pengujian
 
-Pemeriksaan yang dilaporkan dalam build awal:
+Pemeriksaan terbaru pada pembaruan UI/UX & logika:
 
-- Instalasi dan peluncuran aplikasi Android 10 di emulator tanpa jaringan.
-- Navigasi Negeri Awan ke misi An-Nas dan baca ayat.
-- Pemutaran audio lokal dari ayat ke ayat.
-- Pemeriksaan 564 file M4A dan tidak adanya izin internet pada APK.
+- Build `assembleDebug` dan `assembleRelease` (termasuk `lintVitalRelease`, R8 minify, dan resource shrinking) berhasil dengan JDK 17 & SDK 35.
+- `python check.py` memverifikasi struktur 37 surah pada `book.json` dan berhasil mendekode 564 file M4A lokal.
+- `python verify_apk.py` lulus pada APK debug dan release tanpa izin `android.permission.INTERNET`, dengan 564 audio tersimpan tanpa kompresi ZIP.
+- Pengujian end-to-end pada emulator `Pixel_8a` (API 37): Peta Negeri Awan, Mushaf & Reader (An-Naba), Pulauku & Teman Nuri, Progres, seluruh 5 langkah Misi An-Nas hingga Hadiah & pembaruan XP/Streak (`30 XP`, `1/37`), tombol keluar misi (`✕`), serta uji `font_scale = 1.3`.
 
-**Belum diverifikasi secara menyeluruh:** seluruh level dan variasi mini-game, semua ukuran layar, aksesibilitas, Android 11–15+, serta pengujian perangkat fisik.
+**Belum diverifikasi secara menyeluruh:** seluruh variasi mini-game pada 36 surah setelah An-Nas satu per satu, TalkBack end-to-end, serta perangkat fisik beragam ukuran layar.
 
 ## Pemeriksaan lokal
 
