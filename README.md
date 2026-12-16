@@ -6,7 +6,7 @@
 
 **Android 10+** · **Kotlin** · **Jetpack Compose** · **Offline-first** · **Bahasa Indonesia**
 
-[📦 Unduh APK v1.1.0](https://github.com/nurrizqifp/Amma/releases/latest) · [📖 Cara menjalankan](#menjalankan-proyek) · [🧪 Pengujian](docs/TESTING.md) · [📚 Rujukan](docs/REFERENCES.md)
+[📦 Unduh APK v1.1.0](https://github.com/nurrizqifp/Amma/releases/latest) · [📖 Cara menjalankan](#menjalankan-proyek) · [🧪 Pengujian](docs/TESTING.md) · [📚 Rujukan](docs/REFERENCES.md) · [🔎 Audit UX](docs/AUDIT.md)
 
 </div>
 
@@ -23,11 +23,15 @@ Seluruh tangkapan layar berikut diambil langsung dari emulator Android `Pixel_8a
 | <img src="docs/screenshots/05-eksplorasi-misi.png" width="190" alt="Eksplorasi Al-Ikhlas mencari medali lafaz Allah" /> | <img src="docs/screenshots/06-susun-ayat.png" width="190" alt="Susun Ayat dengan pratinjau audio" /> | <img src="docs/screenshots/07-murajaah.png" width="190" alt="Kartu balik 3D Murajaah per ayat" /> | <img src="docs/screenshots/08-kuis-surah.png" width="190" alt="Kuis makna surah pilihan ganda" /> |
 | **Mushaf Juz Amma** | **Baca & Dengar** | **Pulauku** | **Progres & 37 Lencana** |
 | <img src="docs/screenshots/09-mushaf.png" width="190" alt="Daftar Mushaf Juz Amma dengan ikon main-idea" /> | <img src="docs/screenshots/10-baca-dengar.png" width="190" alt="Pemutar murotal offline, terjemahan, dan tombol Rumpang" /> | <img src="docs/screenshots/11-pulauku.png" width="190" alt="Pulauku dengan drag-and-drop dekorasi" /> | <img src="docs/screenshots/12-progres-lencana.png" width="190" alt="Halaman Progres dan koleksi 37 lencana surah" /> |
+| **Onboarding Pilih Usia** | **Panduan Level Baru** |  |  |
+| <img src="docs/screenshots/00-onboarding-usia.png" width="190" alt="Onboarding Nuri memilih usia 3-5, 6-8, atau 9-12 tahun" /> | <img src="docs/screenshots/13-panduan-level-baru.png" width="190" alt="Panduan bertahap saat level dan hadiah Pulauku terbuka" /> |  |  |
 
 ## 🌈 Apa yang ada di Amma?
 
 - **37 surah Juz Amma** (An-Naba' sampai An-Nas) beserta teks Arab (`Amiri Quran`) dan terjemahan Indonesia.
 - **564 file audio ayat lokal** yang dapat diputar per ayat maupun berantai per surah dengan pengulangan `1×`, `3×`, atau `5×` — tanpa akses jaringan.
+- **Onboarding & panduan bertahap Nuri:** alur pengenalan 3 langkah (*Sapaan → Pilih Usia `3–5 / 6–8 / 9–12` → 2 Menu Utama*), panduan kontekstual di layar kunci (*Peta, Detail, Ayat Rumpang, Eksplorasi, Pulauku*), serta panduan *unlock* 2 langkah setiap level/negeri baru terbuka.
+- **Adaptasi tingkat kesulitan berdasar usia (`AgeGroup`):** otomatis menyesuaikan jumlah pilihan (*2 / 3 / 4*), ukuran grid, radius *snap* magnetik, ukuran tombol sentuh (standar minimal `≥ 48 dp`), bantuan *Arti* & ikon, serta ukuran huruf Arab.
 - **Navigasi ringkas (2 tab bawah):** **Jelajah** (peta 9 negeri + pintasan *Pulauku/Nuri* dan *Progres* di header atas) dan **Mushaf** (pencarian, urutan `78–114` / `114–78`, pintasan *bookmark*).
 - **Animasi & gestur interaktif:** *drag-and-drop* langsung dengan *snap* magnetik dan *spring*, **Lengkapi Ayat Rumpang** untuk semua 564 ayat (*drag-and-drop* atau *tap*), balik kartu 3D pada *Memory* & *Murajaah*, usap cerita, *shake* saat salah, serta penghormatan setelan *Reduce Motion*.
 - **Progres lokal:** XP, streak, *bookmark* ayat, lencana, dan dekorasi Pulauku disimpan di perangkat tanpa akun dan tanpa cloud.
@@ -65,7 +69,8 @@ Aplikasi menyimpan progres di perangkat menggunakan `SharedPreferences`. Menghap
 | Animasi & gestur | `app/src/main/java/id/amma/Motion.kt` |
 | State, back stack & progres | `app/src/main/java/id/amma/AppState.kt` |
 | Pemutar audio lokal | `app/src/main/java/id/amma/AudioController.kt` |
-| Tema, ikon & medali surah | `Theme.kt`, `Icons.kt`, `Components.kt`, `SurahEmblems.kt` |
+| Tema, ikon & medali surah | `Theme.kt`, `Icons.kt`, `Components.kt`, `SurahEmblems.kt`, `GuideCoach.kt` |
+| Onboarding & adaptasi usia | `OnboardingScreen.kt`, `AppState.kt` (`AgeGroup`) |
 | Layar utama & alur misi | `MapScreen.kt`, `MushafScreen.kt`, `SurahDetailScreen.kt`, `ClozeScreen.kt`, `MissionScreens.kt`, `MiniGames.kt`, `IslandScreen.kt`, `ProgressScreen.kt` |
 | Konfigurasi level & dunia | `app/src/main/java/id/amma/Worlds.kt` |
 | Materi surah | `app/src/main/assets/book.json` |

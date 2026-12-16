@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -280,12 +281,13 @@ fun ReaderScreen(appState: AmmaAppState, surahIndex: Int) {
                 Surface(
                     modifier = Modifier
                         .padding(end = 6.dp)
+                        .heightIn(min = 48.dp)
                         .pressScale { appState.navigate(Route.Cloze(surahIndex)) },
                     shape = PillShape,
                     color = AmmaPrimaryContainer,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
@@ -347,12 +349,13 @@ fun ReaderContent(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
+                        .heightIn(min = 48.dp)
                         .pressScale { audio.toggleSurahChain(surahIndex, surah.totalVerses) },
                     shape = TileShape,
                     color = if (isSurahActive) AmmaSuccess else AmmaPrimary,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
                     ) {
@@ -378,54 +381,57 @@ fun ReaderContent(
 
                 if (isSurahActive) {
                     Surface(
-                        modifier = Modifier.size(40.dp).pressScale { audio.stop() },
+                        modifier = Modifier.size(48.dp).pressScale { audio.stop() },
                         shape = TileShape,
                         color = AmmaErrorContainer,
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(AmmaIcons.Stop, contentDescription = "Berhenti", tint = AmmaError, modifier = Modifier.size(16.dp))
+                            Icon(AmmaIcons.Stop, contentDescription = "Berhenti", tint = AmmaError, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
 
                 Surface(
-                    modifier = Modifier.pressScale { audio.cycleRepeat() },
+                    modifier = Modifier.heightIn(min = 48.dp).pressScale { audio.cycleRepeat() },
                     shape = TileShape,
                     color = AmmaPrimaryContainer,
                 ) {
-                    Text(
-                        text = "${audio.repeatCount}×",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AmmaPrimary,
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
-                    )
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+                        Text(
+                            text = "${audio.repeatCount}×",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AmmaPrimary,
+                        )
+                    }
                 }
 
                 Surface(
-                    modifier = Modifier.pressScale { appState.toggleTranslation() },
+                    modifier = Modifier.heightIn(min = 48.dp).pressScale { appState.toggleTranslation() },
                     shape = TileShape,
                     color = if (appState.showTranslation) AmmaSuccessContainer else AmmaSurfaceSubtle,
                 ) {
-                    Text(
-                        text = "Arti",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (appState.showTranslation) AmmaSuccess else AmmaInkSecondary,
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
-                    )
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+                        Text(
+                            text = "Arti",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (appState.showTranslation) AmmaSuccess else AmmaInkSecondary,
+                        )
+                    }
                 }
 
                 Surface(
-                    modifier = Modifier.pressScale { appState.cycleArabicSize() },
+                    modifier = Modifier.heightIn(min = 48.dp).pressScale { appState.cycleArabicSize() },
                     shape = TileShape,
                     color = AmmaSurfaceSubtle,
                     border = BorderStroke(1.dp, AmmaOutline),
                 ) {
-                    Text(
-                        text = "Aa",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AmmaInk,
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
-                    )
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+                        Text(
+                            text = "Aa",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AmmaInk,
+                        )
+                    }
                 }
             }
         }
@@ -482,19 +488,19 @@ fun ReaderContent(
 
                             IconButton(
                                 onClick = { appState.toggleBookmark(surahIndex, v) },
-                                modifier = Modifier.size(42.dp),
+                                modifier = Modifier.size(48.dp),
                             ) {
                                 Icon(
                                     imageVector = if (isBookmarked) AmmaIcons.BookmarkFilled else AmmaIcons.BookmarkOutline,
                                     contentDescription = "Tandai ayat ${v + 1}",
                                     tint = if (isBookmarked) AmmaPrimary else AmmaInkSecondary,
-                                    modifier = Modifier.size(19.dp),
+                                    modifier = Modifier.size(20.dp),
                                 )
                             }
 
                             Surface(
                                 modifier = Modifier
-                                    .size(42.dp)
+                                    .size(48.dp)
                                     .pressScale { audio.toggleVerse(surahIndex, v, surah.totalVerses) },
                                 shape = CircleShape,
                                 color = if (isCurrentVerse) AmmaSuccess else AmmaPrimaryContainer,

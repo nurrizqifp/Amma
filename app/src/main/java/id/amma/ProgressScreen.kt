@@ -246,6 +246,55 @@ fun ProgressScreen(appState: AmmaAppState) {
                 }
             }
 
+            // Age Group & Step-by-Step Guide Card
+            SectionCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = "Usia & Panduan",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = AmmaInk,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        AgeGroup.entries.forEach { group ->
+                            val selected = appState.ageGroup == group
+                            FilterChip(
+                                selected = selected,
+                                onClick = { appState.selectAgeGroup(group) },
+                                label = {
+                                    Text(
+                                        text = group.shortLabel,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = AmmaPrimaryContainer,
+                                    selectedLabelColor = AmmaOnPrimaryContainer,
+                                ),
+                            )
+                        }
+                    }
+                    Text(
+                        text = appState.ageGroup.tagline,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = AmmaInkSecondary,
+                    )
+                    SecondaryButton(
+                        label = "Ulangi Panduan Nuri",
+                        onClick = { appState.replayOnboardingAndGuides() },
+                        modifier = Modifier.fillMaxWidth(),
+                        leadingIcon = AmmaIcons.Refresh,
+                    )
+                }
+            }
+
             // Collapsible Offline & Source Footer
             SectionCard(
                 modifier = Modifier.fillMaxWidth(),

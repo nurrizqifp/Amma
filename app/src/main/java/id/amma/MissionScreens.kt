@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -105,6 +106,9 @@ fun MissionScreen(appState: AmmaAppState, route: Route.Mission) {
                     ) {
                         ExploreStepContent(
                             surahIndex = route.surahIndex,
+                            ageGroup = appState.ageGroup,
+                            showGuide = !appState.seenExploreGuide,
+                            onGuideDismiss = { appState.markGuideSeen("guide_explore") },
                             onCompleted = { appState.stepMissionForward(route) },
                         )
                     }
@@ -258,13 +262,15 @@ private fun StoryStepContent(
                             )
                         }
                         Surface(
-                            modifier = Modifier.pressScale {
-                                appState.audio.toggleVerse(surahIndex, ayahIndex, surah.totalVerses)
-                            },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .pressScale {
+                                    appState.audio.toggleVerse(surahIndex, ayahIndex, surah.totalVerses)
+                                },
                             shape = CircleShape,
                             color = if (isPlayingAyah) AmmaSuccess else AmmaPrimaryContainer,
                         ) {
-                            Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = if (isPlayingAyah) AmmaIcons.Pause else AmmaIcons.VolumeUp,
                                     contentDescription = "Putar ayat ${ayahIndex + 1}",
@@ -309,11 +315,11 @@ private fun SortStepContent(
     val surah = appState.surahs[surahIndex]
     val quest = quests[surahIndex]
     val haptic = LocalHapticFeedback.current
-    val count = minOf(3, surah.totalVerses)
-    val first = remember(surahIndex) {
+    val count = minOf(appState.ageGroup.sortCount, surah.totalVerses)
+    val first = remember(surahIndex, count) {
         (quest.ayah - 1).coerceIn(0, (surah.totalVerses - count).coerceAtLeast(0))
     }
-    val shuffledOrder = remember(surahIndex) {
+    val shuffledOrder = remember(surahIndex, count) {
         val base = (0 until count).toList()
         if (count <= 1) base
         else base.shuffled().let { if (it == base) base.drop(1) + base.first() else it }
@@ -351,7 +357,7 @@ private fun SortStepContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "Susun Ayat ${first + 1}–${first + count}",
+                        text = "Urutkan Ayat ${first + 1}–${first + count}",
                         style = MaterialTheme.typography.titleMedium,
                         color = AmmaInk,
                     )
@@ -360,7 +366,7 @@ private fun SortStepContent(
                         color = if (allPlaced) AmmaSuccessContainer else AmmaPrimaryContainer,
                     ) {
                         Text(
-                            text = if (allPlaced) "Tepat ✓" else "$nextExpected/$count",
+                            text = if (allPlaced) "Pas ✓" else "$nextExpected/$count",
                             style = MaterialTheme.typography.labelMedium,
                             color = if (allPlaced) AmmaSuccess else AmmaPrimary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -459,7 +465,7 @@ private fun SortStepContent(
                             ) {
                                 Surface(
                                     modifier = Modifier
-                                        .size(42.dp)
+                                        .size(48.dp)
                                         .pressScale {
                                             appState.audio.toggleVerse(surahIndex, verseIdx, surah.totalVerses)
                                         },
@@ -618,14 +624,16 @@ private fun ReviewStepContent(
                     }
 
                     Surface(
-                        modifier = Modifier.pressScale {
-                            appState.audio.toggleVerse(surahIndex, verseIdx, surah.totalVerses)
-                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .pressScale {
+                                appState.audio.toggleVerse(surahIndex, verseIdx, surah.totalVerses)
+                            },
                         shape = PillShape,
                         color = if (isPlaying) AmmaSuccessContainer else AmmaPrimaryContainer,
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {

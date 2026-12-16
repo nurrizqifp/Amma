@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -111,13 +112,14 @@ fun MapScreen(appState: AmmaAppState) {
             Surface(
                 modifier = Modifier
                     .weight(1f)
+                    .heightIn(min = 48.dp)
                     .pressScale { appState.navigate(Route.WorldAtlas) },
                 shape = PillShape,
                 color = AmmaSurface,
                 border = BorderStroke(1.dp, AmmaOutline),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -146,7 +148,7 @@ fun MapScreen(appState: AmmaAppState) {
 
             Surface(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .semantics { contentDescription = "Pulauku dan Nuri" }
                     .pressScale { appState.navigate(Route.Island) },
                 shape = CircleShape,
@@ -156,13 +158,14 @@ fun MapScreen(appState: AmmaAppState) {
                 Image(
                     painter = painterResource(if (appState.hasCrown) R.drawable.royal else R.drawable.nuri),
                     contentDescription = "Pulauku",
-                    modifier = Modifier.fillMaxSize().padding(3.dp).clip(CircleShape),
+                    modifier = Modifier.fillMaxSize().padding(4.dp).clip(CircleShape),
                     contentScale = ContentScale.Crop,
                 )
             }
 
             Surface(
                 modifier = Modifier
+                    .heightIn(min = 48.dp)
                     .semantics { contentDescription = "Progres dan lencana" }
                     .pressScale { appState.navigate(Route.Progress) },
                 shape = PillShape,
@@ -170,7 +173,7 @@ fun MapScreen(appState: AmmaAppState) {
                 border = BorderStroke(1.dp, AmmaOutline),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -352,6 +355,43 @@ fun MapScreen(appState: AmmaAppState) {
                 }
             }
 
+            val unlockedIdx = appState.newlyUnlockedSurahIndex
+            val unlockedWorld = appState.newlyUnlockedWorldIndex
+            if (!appState.seenMapTour) {
+                NuriStepGuideCard(
+                    steps = listOf(
+                        GuideStepContent(
+                            title = "Ketuk Surah Aktif",
+                            message = "Ketuk ikon ${activeSurah.transliteration} atau tombol Mulai di bawah ya!",
+                        ),
+                        GuideStepContent(
+                            title = "Geser 9 Negeri",
+                            message = "Geser layar ke kiri atau kanan untuk melihat semua negeri Juz Amma.",
+                        ),
+                        GuideStepContent(
+                            title = "Coba Tab Mushaf",
+                            message = "Di Mushaf kamu bisa baca, dengar murotal, dan main Ayat Rumpang.",
+                        ),
+                    ),
+                    visible = true,
+                    finishLabel = "Ayo Main!",
+                    onDismissOrFinish = { appState.markGuideSeen("guide_map") },
+                )
+            } else if (unlockedIdx != null) {
+                val unlockedSurah = appState.surahs[unlockedIdx]
+                NuriUnlockBanner(
+                    surah = unlockedSurah,
+                    surahIndex = unlockedIdx,
+                    worldName = unlockedWorld?.let { worlds[it] },
+                    bonusLabel = appState.newlyUnlockedBonusLabel,
+                    onDismiss = { appState.consumeNewlyUnlocked() },
+                    onOpenUnlocked = {
+                        appState.consumeNewlyUnlocked()
+                        appState.navigate(Route.SurahDetail(unlockedIdx))
+                    },
+                )
+            }
+
             SectionCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -419,12 +459,12 @@ fun MapScreen(appState: AmmaAppState) {
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${targetSurah.transliteration} terkunci",
+                            text = "${targetSurah.transliteration} belum terbuka",
                             style = MaterialTheme.typography.titleMedium,
                             color = AmmaInk,
                         )
                         Text(
-                            text = "Selesaikan ${prerequisiteSurah.transliteration} dulu",
+                            text = "Yuk selesaikan ${prerequisiteSurah.transliteration} dulu ya!",
                             style = MaterialTheme.typography.bodyMedium,
                             color = AmmaInkSecondary,
                         )
@@ -437,7 +477,7 @@ fun MapScreen(appState: AmmaAppState) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     SecondaryButton(
-                        label = "Baca",
+                        label = "Baca Dulu",
                         onClick = {
                             lockedPromptIndex = null
                             appState.navigate(Route.Reader(targetSurah.index))
@@ -446,7 +486,7 @@ fun MapScreen(appState: AmmaAppState) {
                         leadingIcon = AmmaIcons.BookOpen,
                     )
                     PrimaryButton(
-                        label = "Mulai ${activeSurah.transliteration}",
+                        label = "Main ${activeSurah.transliteration}",
                         onClick = {
                             lockedPromptIndex = null
                             appState.navigate(Route.SurahDetail(activeSurah.index))

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -113,8 +114,21 @@ fun IslandScreen(appState: AmmaAppState) {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            if (!appState.seenIslandGuide) {
+                NuriStepGuideCard(
+                    steps = listOf(
+                        GuideStepContent(
+                            title = "Hias Pulauku!",
+                            message = "Seret hiasan ke pulau, atau ketuk Nuri biar melompat senang!",
+                        ),
+                    ),
+                    visible = true,
+                    onDismissOrFinish = { appState.markGuideSeen("guide_island") },
+                )
+            }
+
             // Segmented Switcher: Pulau | Nuri
             SectionCard(modifier = Modifier.fillMaxWidth(), shape = PillShape) {
                 Row(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
@@ -123,17 +137,20 @@ fun IslandScreen(appState: AmmaAppState) {
                         Surface(
                             modifier = Modifier
                                 .weight(1f)
+                                .heightIn(min = 48.dp)
                                 .pressScale { showNuriRoom = isNuriTab },
                             shape = PillShape,
                             color = if (selected) AmmaPrimary else Color.Transparent,
                         ) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = if (selected) Color.White else AmmaInkSecondary,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(vertical = 9.dp),
-                            )
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = if (selected) Color.White else AmmaInkSecondary,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(vertical = 10.dp),
+                                )
+                            }
                         }
                     }
                 }

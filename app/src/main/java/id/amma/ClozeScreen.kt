@@ -94,6 +94,7 @@ fun buildSurahClozeQuestions(
     surahs: List<SurahInfo>,
     surahIndex: Int,
     roundSeed: Int,
+    choiceCount: Int = 4,
 ): List<ClozeQuestion> {
     val surah = surahs[surahIndex]
     val surahWordsByVerse = surah.verses.map { verse ->
@@ -152,7 +153,8 @@ fun buildSurahClozeQuestions(
         }
 
         val rng = Random(surahIndex * 1009 + vIdx * 37 + roundSeed * 131)
-        val options = (listOf(correctWord) + distractors.take(3)).shuffled(rng)
+        val optionCount = choiceCount.coerceIn(2, 4)
+        val options = (listOf(correctWord) + distractors.take(optionCount - 1)).shuffled(rng)
 
         ClozeQuestion(
             verseIndex = vIdx,
@@ -173,11 +175,12 @@ fun ClozeScreen(
     startVerse: Int = 0,
 ) {
     val surah = appState.surahs[surahIndex]
+    val ageGroup = appState.ageGroup
     val haptic = LocalHapticFeedback.current
 
     var roundSeed by remember(surahIndex) { mutableIntStateOf(0) }
-    val questions = remember(surahIndex, roundSeed) {
-        buildSurahClozeQuestions(appState.surahs, surahIndex, roundSeed)
+    val questions = remember(surahIndex, roundSeed, ageGroup) {
+        buildSurahClozeQuestions(appState.surahs, surahIndex, roundSeed, ageGroup.clozeChoices)
     }
 
     var currentVerseIdx by remember(surahIndex, roundSeed) {
@@ -187,8 +190,8 @@ fun ClozeScreen(
     var showAllCompleted by remember(surahIndex, roundSeed) { mutableStateOf(false) }
     var wrongShake by remember(surahIndex, currentVerseIdx, roundSeed) { mutableIntStateOf(0) }
     var wrongOptionIdx by remember(surahIndex, currentVerseIdx, roundSeed) { mutableStateOf<Int?>(null) }
-    var showClueTranslation by remember(surahIndex, currentVerseIdx, roundSeed) {
-        mutableStateOf(questions.getOrNull(currentVerseIdx)?.words?.size == 1)
+    var showClueTranslation by remember(surahIndex, currentVerseIdx, roundSeed, ageGroup) {
+        mutableStateOf(questions.getOrNull(currentVerseIdx)?.words?.size == 1 || ageGroup.showClozeHintByDefault)
     }
 
     var dropTargetRect by remember { mutableStateOf(Rect.Zero) }
@@ -320,10 +323,12 @@ fun ClozeScreen(
                         val isSelected = v == currentVerseIdx
                         val isSolved = v in solvedVerses
                         Surface(
-                            modifier = Modifier.pressScale {
-                                appState.audio.stop()
-                                currentVerseIdx = v
-                            },
+                            modifier = Modifier
+                                .heightIn(min = 42.dp)
+                                .pressScale {
+                                    appState.audio.stop()
+                                    currentVerseIdx = v
+                                },
                             shape = PillShape,
                             color = when {
                                 isSolved -> AmmaSuccessContainer
@@ -341,7 +346,7 @@ fun ClozeScreen(
                             ),
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
@@ -376,8 +381,25 @@ fun ClozeScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (!appState.seenClozeGuide) {
+                    NuriStepGuideCard(
+                        steps = listOf(
+                            GuideStepContent(
+                                title = "Dengar Dulu Yuk",
+                                message = "Ketuk ikon suara untuk mendengar bacaan ayat ini.",
+                            ),
+                            GuideStepContent(
+                                title = "Lengkapi Kata Kosong",
+                                message = "Seret atau ketuk kata Arab di bawah ke kotak kosong!",
+                            ),
+                        ),
+                        visible = true,
+                        onDismissOrFinish = { appState.markGuideSeen("guide_cloze") },
+                    )
+                }
+
                 // Drop Target Wrapper (measured unscaled!)
                 val cardScale by animateFloatAsState(
                     targetValue = if (isHoveringDropTarget) 1.02f else 1f,
@@ -446,23 +468,26 @@ fun ClozeScreen(
                                 Spacer(Modifier.weight(1f))
 
                                 Surface(
-                                    modifier = Modifier.pressScale { showClueTranslation = !showClueTranslation },
+                                    modifier = Modifier
+                                        .heightIn(min = 48.dp)
+                                        .pressScale { showClueTranslation = !showClueTranslation },
                                     shape = PillShape,
                                     color = if (showClueTranslation) AmmaPrimaryContainer else AmmaSurfaceSubtle,
                                 ) {
-                                    Text(
-                                        text = "Arti",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (showClueTranslation) AmmaPrimary else AmmaInkSecondary,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    )
+                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                                        Text(
+                                            text = "Arti",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = if (showClueTranslation) AmmaPrimary else AmmaInkSecondary,
+                                        )
+                                    }
                                 }
 
                                 val isPlaying = appState.audio.isVerseActive(surahIndex, currentVerseIdx) &&
                                     appState.audio.isPlaying
                                 Surface(
                                     modifier = Modifier
-                                        .size(38.dp)
+                                        .size(48.dp)
                                         .pressScale {
                                             appState.audio.toggleVerse(surahIndex, currentVerseIdx, surah.totalVerses)
                                         },
@@ -474,7 +499,7 @@ fun ClozeScreen(
                                             imageVector = if (isPlaying) AmmaIcons.Pause else AmmaIcons.VolumeUp,
                                             contentDescription = "Dengar ayat ${currentVerseIdx + 1}",
                                             tint = if (isPlaying) Color.White else AmmaPrimary,
-                                            modifier = Modifier.size(18.dp),
+                                            modifier = Modifier.size(20.dp),
                                         )
                                     }
                                 }
@@ -590,6 +615,9 @@ fun ClozeScreen(
                                         isWrongMarked = wrongOptionIdx == optIdx,
                                         enabled = !isCurrentSolved,
                                         targetRect = dropTargetRect,
+                                        snapMultiplier = ageGroup.snapMultiplier,
+                                        chipMinHeightDp = if (ageGroup == AgeGroup.KECIL) 72 else 64,
+                                        chipFontSp = if (ageGroup == AgeGroup.KECIL) 26 else 24,
                                         onHoverChange = { isHoveringDropTarget = it },
                                         onChoose = { selectAnswer(optIdx, word) },
                                         modifier = Modifier.weight(1f),
@@ -625,12 +653,15 @@ private fun DraggableWordChip(
     isWrongMarked: Boolean,
     enabled: Boolean,
     targetRect: Rect,
+    snapMultiplier: Float,
+    chipMinHeightDp: Int,
+    chipFontSp: Int,
     onHoverChange: (Boolean) -> Unit,
     onChoose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val latestEnabled by rememberUpdatedState(enabled)
-    val latestTargetRect by rememberUpdatedState(targetRect)
+    val latestTargetRect by rememberUpdatedState(targetRect.inflate(26f * snapMultiplier))
     val latestOnHoverChange by rememberUpdatedState(onHoverChange)
     val latestOnChoose by rememberUpdatedState(onChoose)
     val scope = rememberCoroutineScope()
@@ -704,14 +735,14 @@ private fun DraggableWordChip(
         onClick = { if (enabled) onChoose() },
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 10.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = chipMinHeightDp.dp).padding(horizontal = 10.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = word,
                 fontFamily = AmiriFont,
-                fontSize = 24.sp,
-                lineHeight = 36.sp,
+                fontSize = chipFontSp.sp,
+                lineHeight = (chipFontSp + 12).sp,
                 color = if (isCorrectSolved) AmmaSuccess else if (isWrongMarked) AmmaError else AmmaInk,
                 textAlign = TextAlign.Center,
                 style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),

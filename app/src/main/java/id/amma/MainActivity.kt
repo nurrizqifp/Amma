@@ -216,6 +216,7 @@ private fun AmmaAppHost(appState: AmmaAppState) {
             label = "routeTransition",
         ) { route ->
             when (route) {
+                is Route.Onboarding -> OnboardingScreen(appState)
                 is Route.Tab -> {
                     when (route.tab) {
                         MainTab.MAP -> MapScreen(appState)

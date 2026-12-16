@@ -86,6 +86,9 @@ private fun QuestGlyph(text: String, fontSize: TextUnit) {
 @Composable
 fun ExploreStepContent(
     surahIndex: Int,
+    ageGroup: AgeGroup = AgeGroup.TUMBUH,
+    showGuide: Boolean = false,
+    onGuideDismiss: () -> Unit = {},
     onCompleted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -94,8 +97,24 @@ fun ExploreStepContent(
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (showGuide) {
+            val guideBody = when (quest.mode) {
+                "find" -> "Cari lalu ketuk gambar yang diminta Nuri di kotak bawah!"
+                "match" -> "Ketuk dua kartu untuk mencari pasangan yang sama!"
+                "order" -> "Ketuk gambar dari nomor 1, 2, lalu 3 secara berurutan."
+                "tap" -> "Ketuk gambar besarnya 3 kali!"
+                "shake" -> "Geser ke kiri dan kanan sampai dua sisi menyala!"
+                else -> "Seret gambar langsung ke lingkaran target, atau ketuk juga boleh!"
+            }
+            NuriStepGuideCard(
+                steps = listOf(GuideStepContent(title = "Cara Main", message = guideBody)),
+                visible = true,
+                onDismissOrFinish = onGuideDismiss,
+            )
+        }
+
         SectionCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = quest.hint,
@@ -107,9 +126,9 @@ fun ExploreStepContent(
         }
 
         when (quest.mode) {
-            "match" -> MemoryGame(surahIndex = surahIndex, onFinish = onCompleted)
-            "find", "order", "tap" -> PickGame(surahIndex = surahIndex, onFinish = onCompleted)
-            else -> DragGame(surahIndex = surahIndex, onFinish = onCompleted)
+            "match" -> MemoryGame(surahIndex = surahIndex, ageGroup = ageGroup, onFinish = onCompleted)
+            "find", "order", "tap" -> PickGame(surahIndex = surahIndex, ageGroup = ageGroup, onFinish = onCompleted)
+            else -> DragGame(surahIndex = surahIndex, ageGroup = ageGroup, onFinish = onCompleted)
         }
     }
 }
@@ -117,6 +136,7 @@ fun ExploreStepContent(
 @Composable
 private fun DragGame(
     surahIndex: Int,
+    ageGroup: AgeGroup,
     onFinish: () -> Unit,
 ) {
     val quest = quests[surahIndex]
@@ -182,8 +202,9 @@ private fun DragGame(
         ) {
             val arenaW = constraints.maxWidth.toFloat()
             val arenaH = constraints.maxHeight.toFloat()
-            val boxSizePx = with(density) { 76.dp.toPx() }
-            val snapRadiusPx = with(density) { 88.dp.toPx() }
+            val boxSizeDp = ageGroup.dragItemDp.dp
+            val boxSizePx = with(density) { boxSizeDp.toPx() }
+            val snapRadiusPx = with(density) { (88f * ageGroup.snapMultiplier).dp.toPx() }
             val shakeThresholdPx = with(density) { 38.dp.toPx() }
 
             Image(
@@ -269,10 +290,10 @@ private fun DragGame(
                 Surface(
                     modifier = Modifier
                         .offset(
-                            x = maxWidth * endNorm.x - 38.dp,
-                            y = maxHeight * endNorm.y - 38.dp,
+                            x = maxWidth * endNorm.x - boxSizeDp / 2,
+                            y = maxHeight * endNorm.y - boxSizeDp / 2,
                         )
-                        .size(76.dp)
+                        .size(boxSizeDp)
                         .scale(targetScale)
                         .clip(CircleShape)
                         .clickable {
@@ -412,7 +433,7 @@ private fun DragGame(
                                         (liveCenter.y - boxSizePx / 2).roundToInt(),
                                     )
                                 }
-                                .size(76.dp)
+                                .size(boxSizeDp)
                                 .graphicsLayer {
                                     scaleX = itemScale
                                     scaleY = itemScale
@@ -516,6 +537,7 @@ private fun DragGame(
 @Composable
 private fun PickGame(
     surahIndex: Int,
+    ageGroup: AgeGroup,
     onFinish: () -> Unit,
 ) {
     val quest = quests[surahIndex]
@@ -526,9 +548,15 @@ private fun PickGame(
     var solved by remember(surahIndex) { mutableStateOf(false) }
     var errorShakeCount by remember(surahIndex) { mutableIntStateOf(0) }
 
-    val gridItems = remember(surahIndex) {
+    val findCols = ageGroup.findGridCols
+    val findRows = ageGroup.findGridRows
+    val gridItems = remember(surahIndex, ageGroup) {
         when (mode) {
-            "find" -> listOf(0, 1, 1, 2, 2, 1, 1, 2, 1).shuffled()
+            "find" -> {
+                val total = findCols * findRows
+                val distractors = List((total - 1).coerceAtLeast(1)) { i -> if (i % 2 == 0) 1 else 2 }
+                (listOf(0) + distractors).shuffled()
+            }
             "order" -> listOf(0, 1, 2).shuffled()
             else -> listOf(0)
         }
@@ -655,12 +683,12 @@ private fun PickGame(
                 }
             }
             "find" -> {
-                repeat(3) { row ->
+                repeat(findRows) { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        gridItems.drop(row * 3).take(3).forEach { iconIdx ->
+                        gridItems.drop(row * findCols).take(findCols).forEach { iconIdx ->
                             val isTarget = iconIdx == 0
                             SectionCard(
                                 modifier = Modifier.weight(1f).aspectRatio(1.1f),
@@ -726,17 +754,19 @@ private fun PickGame(
 @Composable
 private fun MemoryGame(
     surahIndex: Int,
+    ageGroup: AgeGroup,
     onFinish: () -> Unit,
 ) {
     val quest = quests[surahIndex]
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
-    val icons = remember(surahIndex) {
-        (quest.icons + listOf("🌻", "🍃", "🌈")).distinct().take(3)
+    val pairCount = ageGroup.memoryPairs.coerceIn(2, 3)
+    val icons = remember(surahIndex, pairCount) {
+        (quest.icons + listOf("🌻", "🍃", "🌈")).distinct().take(pairCount)
     }
-    val cards = remember(surahIndex) { (icons + icons).shuffled() }
-    var opened by remember(surahIndex) { mutableStateOf(listOf<Int>()) }
-    var matched by remember(surahIndex) { mutableStateOf(setOf<Int>()) }
+    val cards = remember(surahIndex, pairCount) { (icons + icons).shuffled() }
+    var opened by remember(surahIndex, pairCount) { mutableStateOf(listOf<Int>()) }
+    var matched by remember(surahIndex, pairCount) { mutableStateOf(setOf<Int>()) }
 
     LaunchedEffect(opened) {
         if (opened.size == 2) {
@@ -746,7 +776,7 @@ private fun MemoryGame(
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
             opened = emptyList()
-            if (matched.size == 6) {
+            if (matched.size == pairCount * 2) {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 delay(350)
                 onFinish()
@@ -761,20 +791,21 @@ private fun MemoryGame(
     ) {
         Surface(shape = PillShape, color = AmmaPrimaryContainer) {
             Text(
-                text = "${matched.size / 2} / 3",
+                text = "${matched.size / 2} / $pairCount",
                 style = MaterialTheme.typography.labelMedium,
                 color = AmmaPrimary,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
             )
         }
 
+        val cols = if (pairCount == 2) 2 else 3
         repeat(2) { r ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                repeat(3) { col ->
-                    val k = r * 3 + col
+                repeat(cols) { col ->
+                    val k = r * cols + col
                     val isMatched = k in matched
                     val isFlipped = isMatched || k in opened
                     val rotationY by animateFloatAsState(

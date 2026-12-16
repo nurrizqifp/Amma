@@ -32,14 +32,42 @@ enum class MainTab(val label: String) {
 }
 
 enum class MissionStep(val stepNumber: Int, val label: String) {
-    EXPLORE(1, "Eksplorasi"),
-    STORY(2, "Makna"),
+    EXPLORE(1, "Main"),
+    STORY(2, "Cerita"),
     LISTEN(3, "Dengar"),
     SORT(4, "Susun"),
-    REVIEW(5, "Murajaah"),
+    REVIEW(5, "Ingat"),
+}
+
+enum class AgeGroup(
+    val prefKey: String,
+    val shortLabel: String,
+    val rangeLabel: String,
+    val tagline: String,
+    val clozeChoices: Int,
+    val quizChoices: Int,
+    val sortCount: Int,
+    val findGridCols: Int,
+    val findGridRows: Int,
+    val memoryPairs: Int,
+    val snapMultiplier: Float,
+    val dragItemDp: Int,
+    val defaultArabicSp: Int,
+    val showClozeHintByDefault: Boolean,
+    val showQuizIconHint: Boolean,
+) {
+    KECIL("3_5", "3–5 thn", "Usia 3–5 Tahun", "Tombol besar · 2 pilihan · ekstra mudah", 2, 2, 2, 2, 2, 2, 1.35f, 84, 34, true, true),
+    TUMBUH("6_8", "6–8 thn", "Usia 6–8 Tahun", "Seimbang · 3 pilihan · dipandu Nuri", 3, 3, 3, 3, 2, 3, 1.12f, 76, 30, false, true),
+    MANDIRI("9_12", "9–12 thn", "Usia 9–12 Tahun", "Mandiri · 4 pilihan · tantangan penuh", 4, 4, 4, 3, 3, 3, 1.0f, 70, 28, false, false),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): AgeGroup = entries.firstOrNull { it.prefKey == key } ?: TUMBUH
+    }
 }
 
 sealed interface Route {
+    data object Onboarding : Route
     data class Tab(val tab: MainTab) : Route
     data object WorldAtlas : Route
     data object Island : Route
@@ -61,13 +89,49 @@ class AmmaAppState(
     val surahs: List<SurahInfo>,
     val audio: AudioController,
 ) {
-    val backStack = mutableStateListOf<Route>(Route.Tab(MainTab.MAP))
+    var completedCount by mutableIntStateOf(prefs.getInt("done", 0).coerceIn(0, 37))
+        private set
+
+    var hasOnboarded by mutableStateOf(prefs.getBoolean("onboarded", false) || prefs.getInt("done", 0) > 0)
+        private set
+
+    var ageGroup by mutableStateOf(AgeGroup.fromKey(prefs.getString("age_group", null)))
+        private set
+
+    var seenMapTour by mutableStateOf(prefs.getBoolean("guide_map", false))
+        private set
+
+    var seenDetailGuide by mutableStateOf(prefs.getBoolean("guide_detail", false))
+        private set
+
+    var seenClozeGuide by mutableStateOf(prefs.getBoolean("guide_cloze", false))
+        private set
+
+    var seenIslandGuide by mutableStateOf(prefs.getBoolean("guide_island", false))
+        private set
+
+    var seenExploreGuide by mutableStateOf(prefs.getBoolean("guide_explore", false))
+        private set
+
+    var newlyUnlockedSurahIndex by mutableStateOf<Int?>(null)
+        private set
+
+    var newlyUnlockedWorldIndex by mutableStateOf<Int?>(null)
+        private set
+
+    var newlyUnlockedBonusLabel by mutableStateOf<String?>(null)
+        private set
+
+    val backStack = mutableStateListOf<Route>(
+        if (prefs.getBoolean("onboarded", false) || prefs.getInt("done", 0) > 0) {
+            Route.Tab(MainTab.MAP)
+        } else {
+            Route.Onboarding
+        }
+    )
 
     val currentRoute: Route
         get() = backStack.lastOrNull() ?: Route.Tab(MainTab.MAP)
-
-    var completedCount by mutableIntStateOf(prefs.getInt("done", 0).coerceIn(0, 37))
-        private set
 
     val activeSurahIndex: Int
         get() = completedCount.coerceAtMost(36)
@@ -174,6 +238,62 @@ class AmmaAppState(
         return root is Route.Tab && root.tab != MainTab.MAP
     }
 
+    fun selectAgeGroup(group: AgeGroup, applyFontDefault: Boolean = true) {
+        ageGroup = group
+        val editor = prefs.edit().putString("age_group", group.prefKey)
+        if (applyFontDefault) {
+            arabicFontSizeSp = group.defaultArabicSp
+            editor.putInt("arabic_size", group.defaultArabicSp)
+        }
+        editor.apply()
+    }
+
+    fun completeOnboarding(selectedAge: AgeGroup) {
+        selectAgeGroup(selectedAge, applyFontDefault = true)
+        hasOnboarded = true
+        seenMapTour = false
+        prefs.edit()
+            .putBoolean("onboarded", true)
+            .putBoolean("guide_map", false)
+            .apply()
+        audio.stop()
+        backStack.clear()
+        backStack.add(Route.Tab(MainTab.MAP))
+    }
+
+    fun markGuideSeen(key: String) {
+        when (key) {
+            "guide_map" -> seenMapTour = true
+            "guide_detail" -> seenDetailGuide = true
+            "guide_cloze" -> seenClozeGuide = true
+            "guide_island" -> seenIslandGuide = true
+            "guide_explore" -> seenExploreGuide = true
+        }
+        prefs.edit().putBoolean(key, true).apply()
+    }
+
+    fun replayOnboardingAndGuides() {
+        seenMapTour = false
+        seenDetailGuide = false
+        seenClozeGuide = false
+        seenIslandGuide = false
+        seenExploreGuide = false
+        prefs.edit()
+            .putBoolean("guide_map", false)
+            .putBoolean("guide_detail", false)
+            .putBoolean("guide_cloze", false)
+            .putBoolean("guide_island", false)
+            .putBoolean("guide_explore", false)
+            .apply()
+        navigate(Route.Onboarding)
+    }
+
+    fun consumeNewlyUnlocked() {
+        newlyUnlockedSurahIndex = null
+        newlyUnlockedWorldIndex = null
+        newlyUnlockedBonusLabel = null
+    }
+
     fun toggleBookmark(surahIndex: Int, verseIndex: Int) {
         val surahNumber = 114 - surahIndex
         val alreadyMarked = bookmarkedSurahNumber == surahNumber && bookmarkedVerses[surahIndex] == verseIndex
@@ -192,7 +312,7 @@ class AmmaAppState(
                 .putInt("bookmark", surahNumber)
                 .putInt("v$surahIndex", verseIndex)
                 .apply()
-            showMessage("Ditandai: ${surahs[surahIndex].transliteration} ${verseIndex + 1}")
+            showMessage("Tanda ayat disimpan: ${surahs[surahIndex].transliteration} ${verseIndex + 1}")
         }
     }
 
@@ -228,7 +348,20 @@ class AmmaAppState(
     fun completeSurah(surahIndex: Int) {
         val isFresh = surahIndex == completedCount && completedCount < 37
         if (isFresh) {
+            val prevWorld = world(surahIndex)
             completedCount++
+            if (completedCount < 37) {
+                newlyUnlockedSurahIndex = completedCount
+                if (world(completedCount) > prevWorld) {
+                    newlyUnlockedWorldIndex = world(completedCount)
+                }
+            }
+            newlyUnlockedBonusLabel = when (completedCount) {
+                1 -> "Bunga Pulauku terbuka!"
+                2 -> "Air Mancur Pulauku terbuka!"
+                4 -> "Mahkota Nuri terbuka!"
+                else -> null
+            }
         }
         val day = LocalDate.now().toEpochDay()
         val prevDay = prefs.getLong("last", -1)
@@ -262,7 +395,7 @@ class AmmaAppState(
             MissionStep.SORT -> replaceTop(current.copy(step = MissionStep.REVIEW))
             MissionStep.REVIEW -> {
                 if (current.standaloneReview) {
-                    showMessage("Murajaah ${surahs[current.surahIndex].transliteration} selesai")
+                    showMessage("Hore! Ingat lagi ${surahs[current.surahIndex].transliteration} selesai!")
                     popBack()
                 } else {
                     completeSurah(current.surahIndex)
