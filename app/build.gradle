@@ -3,6 +3,11 @@ plugins {
  id 'org.jetbrains.kotlin.android' version '2.0.21'
  id 'org.jetbrains.kotlin.plugin.compose' version '2.0.21'
 }
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+ keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
 android {
  namespace 'id.amma'
  compileSdk 35
@@ -16,13 +21,31 @@ android {
   versionCode 3
   versionName "1.1.1"
  }
+ signingConfigs {
+  if (keystorePropsFile.exists()) {
+   release {
+    storeFile rootProject.file(keystoreProps['storeFile'])
+    storePassword keystoreProps['storePassword']
+    keyAlias keystoreProps['keyAlias']
+    keyPassword keystoreProps['keyPassword']
+   }
+  }
+ }
  buildFeatures {compose true}
  androidResources { noCompress += ["m4a"] }
+ packaging {
+  resources {
+   excludes += ['/META-INF/{AL2.0,LGPL2.1}', '/META-INF/*.version', 'DebugProbesKt.bin', 'kotlin-tooling-metadata.json']
+  }
+ }
  buildTypes {
   release {
    minifyEnabled true
    shrinkResources true
-   proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+   proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+   if (keystorePropsFile.exists()) {
+    signingConfig signingConfigs.release
+   }
   }
  }
 }
