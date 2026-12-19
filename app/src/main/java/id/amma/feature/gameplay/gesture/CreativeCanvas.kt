@@ -156,6 +156,22 @@ private fun DrawScope.drawCreativeStamp(
         return
     }
 
+    if (stamp == 3) {
+        val petals = Brush.radialGradient(
+            listOf(androidx.compose.ui.graphics.lerp(ink, Color.White, 0.55f), ink),
+            center = center - Offset(radius * 0.21f, radius * 0.28f),
+            radius = radius * 1.2f,
+        )
+        repeat(5) { index ->
+            val angle = index * 2 * PI / 5 - PI / 2
+            val offset = Offset(cos(angle).toFloat(), sin(angle).toFloat()) * (radius * 0.51f)
+            drawCircle(petals, radius * 0.45f, center + offset)
+        }
+        drawCircle(AmmaSunshineDark, radius * 0.33f, center)
+        drawCircle(Color(0xFFFFD064), radius * 0.25f, center - Offset(radius * 0.04f, radius * 0.06f))
+        return
+    }
+
     val path = Path().apply {
         if (stamp == 0) {
             val points = List(10) { index ->
@@ -230,7 +246,6 @@ fun CreativeCanvas(
     val stampImages = remember(context) {
         mapOf(
             2 to ImageBitmap.imageResource(context.resources, R.drawable.nuri_happy),
-            3 to ImageBitmap.imageResource(context.resources, R.drawable.flowers),
         )
     }
     val prompt = remember(surah.index) { DrawingCurriculum.promptFor(surah.index) }
