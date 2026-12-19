@@ -4,7 +4,7 @@
 
 ### Jelajahi Negeri Awan, pelajari Juz Amma, dan dengarkan murotal — tanpa internet.
 
-[![Unduh APK Amma terbaru](https://img.shields.io/badge/UNDUH_APK-AMMA-6947DB?style=for-the-badge&logo=android&logoColor=white)](https://nurrizqifp.github.io/Amma/download/)
+<a href="https://nurrizqifp.github.io/Amma/download/"><img src="docs/unduh-amma.svg" width="356" alt="Unduh APK Amma terbaru"></a>
 
 **Android 10+** · **Kotlin** · **Jetpack Compose** · **Offline-first** · **Indonesia · 中文 · English · العربية RTL**
 
