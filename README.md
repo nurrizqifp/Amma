@@ -4,17 +4,17 @@
 
 ### Jelajahi Negeri Awan, pelajari Juz Amma, dan dengarkan murotal — tanpa internet.
 
-[![Unduh APK Amma terbaru](https://img.shields.io/badge/UNDUH_APK-AMMA-6947DB?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nurrizqifp/Amma/releases/latest)
+[![Unduh APK Amma terbaru](https://img.shields.io/badge/UNDUH_APK-AMMA-6947DB?style=for-the-badge&logo=android&logoColor=white)](https://nurrizqifp.github.io/Amma/download/)
 
 **Android 10+** · **Kotlin** · **Jetpack Compose** · **Offline-first** · **Indonesia · 中文 · English · العربية RTL**
 
-**Versi 1.2.0 (build 17)** · [🏗️ Arsitektur](docs/ARCHITECTURE.md) · [🔄 Migrasi Progres](docs/MIGRATION.md) · [🎨 Perbandingan Visual](docs/VISUAL-COMPARISON.md) · [📝 Changelog](CHANGELOG.md)
+**Versi 1.2.0** · [🏗️ Arsitektur](docs/ARCHITECTURE.md) · [🔄 Migrasi Progres](docs/MIGRATION.md) · [🎨 Perbandingan Visual](docs/VISUAL-COMPARISON.md) · [📝 Changelog](CHANGELOG.md)
 
 </div>
 
 ---
 
-## Apa yang baru di v1.2.0 (build 17)
+## Apa yang baru di v1.2.0
 
 - **Navigasi Global 4 Tab Standar Material Design 3:** Navigasi bawah konsisten (**Jelajah · Mushaf · Pulau · Profil**) dengan `AppTopBar` datar terpadu, `MissionSessionTopBar` satu baris di layar misi, *segmented control* Pulau/Nuri di atas, serta layar **Pengaturan** penuh lewat ikon ⚙️ di kanan atas **Profil** (mendukung `imePadding()` & `ImeAction.Done`).
 - **Coach Marks Presisi (`1/7`–`7/7`):** Seluruh 7 *spotlight* menggunakan koordinat jendela (`boundsInWindow` / `positionInWindow`) dan animasi *morph* `RoundRect` tunggal yang tepat sasaran, termasuk lingkaran tengah pada nodus surah aktif.
@@ -24,7 +24,7 @@
 
 ---
 
-## ✨ Galeri tampilan (Emulator `Pixel_8a` — v1.2.0 build 17)
+## ✨ Galeri tampilan (Emulator `Pixel_8a` — v1.2.0)
 
 | Onboarding Nama (Ketikan) | Coach Mark Level (`2/7`) | Peta 4 Tab MD3 | Detail Surah Non-Linear |
 |:--:|:--:|:--:|:--:|
@@ -42,7 +42,7 @@
 - **4 bahasa lokal penuh:** Bahasa Indonesia, Inggris, Mandarin Sederhana, dan Arab (dengan pembalikan tata letak RTL), **483 entri kamus UI**.
 - **Onboarding personal & Coach Marks interaktif:** Pemilihan usia (*3–5 / 6–8 / 9–12 tahun*), gaya Nuri, dan tur sorot (*spotlight*) `1/7`–`7/7` di halaman asli aplikasi yang dapat diulang dari menu **Profil → Pengaturan**.
 - **Privasi & Offline Penuh (Nol Izin Runtime):** Tanpa iklan, tanpa analitik, tanpa akun cloud, **tanpa `INTERNET` maupun `RECORD_AUDIO`**.
-- **Upgrade Aman (*In-Place*):** Teruji langsung dari rilis GitHub **`v1.1.1` (`versionCode 3`) → `v1.2.0` (`versionCode 17`)** dengan sertifikat identik dan data *bookmark* utuh tanpa crash (diuji ulang pada build 17: bookmark An-Naba ayat 2 tetap ada setelah update).
+- **Upgrade Aman (*In-Place*):** APK rilis GitHub **`v1.2.0`** teruji bisa dipasang langsung di atas **`v1.1.1`**. Bookmark An-Naba ayat 2 tetap tersimpan dan bisa dibuka setelah pembaruan.
 
 > Catatan pedagogis: Progres XP mengukur penyelesaian aktivitas interaktif, bukan koreksi tajwid atau penilaian hafalan formal. Bacaan tafsir ringkas dan narasi misi bukan pengganti pembelajaran langsung bersama guru/pembimbing.
 
@@ -63,5 +63,7 @@ Verifikasi integritas aset & APK offline:
 python check.py
 python verify_apk.py Amma-v1.2.0.apk
 ```
+
+Untuk setiap rilis GitHub, unggah satu APK dengan format nama `Amma-vX.Y.Z.apk` yang sesuai dengan tag rilis.
 
 Untuk riwayat perubahan lengkap lihat [CHANGELOG.md](CHANGELOG.md), rincian QA teknis di [amma.md](amma.md), arsitektur di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), dan kontrak migrasi data di [docs/MIGRATION.md](docs/MIGRATION.md).
