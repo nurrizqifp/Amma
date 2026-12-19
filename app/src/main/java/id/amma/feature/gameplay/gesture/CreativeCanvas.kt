@@ -47,11 +47,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerId
@@ -68,7 +70,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import id.amma.R
+import id.amma.core.designsystem.AmiriFont
 import id.amma.core.designsystem.AmmaBackground
 import id.amma.core.designsystem.AmmaIconButton
 import id.amma.core.designsystem.AmmaIcons
@@ -113,7 +117,6 @@ import id.amma.feature.nuri.NuriState
 import id.amma.feature.onboarding.AdaptiveHintCompanion
 import id.amma.feature.onboarding.AnimatedGestureHand
 import id.amma.feature.onboarding.GestureDemoType
-import id.amma.feature.onboarding.NuriAvatar
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -133,6 +136,59 @@ private data class InkSegment(
     val stamp: Int = -1,
     val width: Float = 8f,
 )
+
+private fun DrawScope.drawCreativeStamp(
+    stamp: Int,
+    center: Offset,
+    radius: Float,
+    ink: Color,
+    image: ImageBitmap?,
+) {
+    if (image != null) {
+        val scale = radius * 2 / maxOf(image.width, image.height)
+        val width = (image.width * scale).toInt().coerceAtLeast(1)
+        val height = (image.height * scale).toInt().coerceAtLeast(1)
+        drawImage(
+            image,
+            dstOffset = IntOffset((center.x - width / 2f).toInt(), (center.y - height / 2f).toInt()),
+            dstSize = IntSize(width, height),
+        )
+        return
+    }
+
+    val path = Path().apply {
+        if (stamp == 0) {
+            val points = List(10) { index ->
+                val angle = index * PI / 5 - PI / 2
+                val length = radius * if (index % 2 == 0) 1f else 0.49f
+                center + Offset(cos(angle).toFloat(), sin(angle).toFloat()) * length
+            }
+            val start = points.first() + (points.last() - points.first()) * 0.23f
+            moveTo(start.x, start.y)
+            points.forEachIndexed { index, point ->
+                val previous = points[(index + points.lastIndex) % points.size]
+                val next = points[(index + 1) % points.size]
+                val before = point + (previous - point) * 0.23f
+                val after = point + (next - point) * 0.23f
+                lineTo(before.x, before.y)
+                quadraticTo(point.x, point.y, after.x, after.y)
+            }
+        } else {
+            val (x, y) = center
+            moveTo(x + radius * 0.25f, y - radius * 0.95f)
+            cubicTo(x - radius, y - radius * 1.10f, x - radius * 1.36f, y + radius * 0.46f, x - radius * 0.55f, y + radius * 0.83f)
+            cubicTo(x - radius * 0.05f, y + radius * 1.12f, x + radius * 0.72f, y + radius * 0.91f, x + radius * 0.90f, y + radius * 0.36f)
+            cubicTo(x + radius * 0.20f, y + radius * 0.63f, x - radius * 0.32f, y - radius * 0.04f, x + radius * 0.25f, y - radius * 0.95f)
+        }
+        close()
+    }
+    drawPath(path, Brush.verticalGradient(
+        colors = listOf(androidx.compose.ui.graphics.lerp(ink, Color.White, 0.44f), ink),
+        startY = center.y - radius,
+        endY = center.y + radius,
+    ))
+    drawPath(path, ink, style = Stroke(width = radius * 0.07f, join = StrokeJoin.Round))
+}
 
 @Composable
 fun CreativeCanvas(
@@ -171,7 +227,12 @@ fun CreativeCanvas(
     var wrongCheckCount by remember { mutableIntStateOf(0) }
     var hintLevel by remember { mutableStateOf(HintLevel.NONE) }
 
-    val nuriBitmap = remember { ImageBitmap.imageResource(context.resources, R.drawable.nuri_happy) }
+    val stampImages = remember(context) {
+        mapOf(
+            2 to ImageBitmap.imageResource(context.resources, R.drawable.nuri_happy),
+            3 to ImageBitmap.imageResource(context.resources, R.drawable.flowers),
+        )
+    }
     val prompt = remember(surah.index) { DrawingCurriculum.promptFor(surah.index) }
 
     var shake by remember { mutableStateOf(false) }
@@ -253,7 +314,15 @@ fun CreativeCanvas(
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                     color = AmmaInk,
                 )
-                if (mode != ArtMode.COLOR) {
+                if (mode == ArtMode.COLOR) {
+                    Text(
+                        text = surah.arabicName,
+                        fontFamily = AmiriFont,
+                        fontSize = 20.sp,
+                        lineHeight = 26.sp,
+                        color = AmmaInkSecondary,
+                    )
+                } else {
                     Text(
                         text = tr(mode.key),
                         style = MaterialTheme.typography.labelSmall,
@@ -396,20 +465,28 @@ fun CreativeCanvas(
 
                 // Render thematic vector silhouette for all 37 surahs in COLOR mode
                 if (mode == ArtMode.COLOR) {
-                    val outlineColor = AmmaInkSecondary.copy(alpha = 0.65f)
+                    val outlineColor = AmmaInk.copy(alpha = 0.76f)
                     prompt.guideLines.forEach { line ->
                         if (line.size >= 2) {
+                            val closed = line.first() == line.last()
                             val path = Path().apply {
-                                line.forEachIndexed { i, tp ->
-                                    val o = Offset(tp.x * size.width, tp.y * size.height)
-                                    if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y)
+                                val points = line.map { pixel(Offset(it.x, it.y)) }
+                                moveTo(points.first().x, points.first().y)
+                                for (i in 1 until points.lastIndex) {
+                                    val before = points[i] + (points[i - 1] - points[i]) * 0.13f
+                                    val after = points[i] + (points[i + 1] - points[i]) * 0.13f
+                                    lineTo(before.x, before.y)
+                                    quadraticTo(points[i].x, points[i].y, after.x, after.y)
                                 }
+                                lineTo(points.last().x, points.last().y)
+                                if (closed) close()
                             }
+                            if (closed) drawPath(path, AmmaPrimary.copy(alpha = 0.06f))
                             drawPath(
                                 path = path,
                                 color = outlineColor,
                                 style = Stroke(
-                                    width = 3.5.dp.toPx(),
+                                    width = 2.3.dp.toPx(),
                                     cap = StrokeCap.Round,
                                     join = StrokeJoin.Round,
                                 ),
@@ -421,49 +498,7 @@ fun CreativeCanvas(
                 // Render user strokes and stamps
                 (strokes + pending).forEach { s ->
                     if (s.stamp >= 0) {
-                        val c = pixel(s.to)
-                        val r = 16.dp.toPx()
-                        when (s.stamp) {
-                            0 -> {
-                                val path = Path().apply {
-                                    repeat(10) { i ->
-                                        val a = i * PI / 5 - PI / 2
-                                        val rr = if (i % 2 == 0) r else r * 0.43f
-                                        val x = c.x + cos(a).toFloat() * rr
-                                        val y = c.y + sin(a).toFloat() * rr
-                                        if (i == 0) moveTo(x, y) else lineTo(x, y)
-                                    }
-                                    close()
-                                }
-                                drawPath(path, s.ink)
-                            }
-                            1 -> drawPath(
-                                Path().apply {
-                                    moveTo(c.x + r * 0.4f, c.y - r)
-                                    cubicTo(c.x - r * 1.5f, c.y - r, c.x - r * 1.5f, c.y + r, c.x + r * 0.4f, c.y + r)
-                                    cubicTo(c.x - r * 0.4f, c.y + r * 0.4f, c.x - r * 0.4f, c.y - r * 0.4f, c.x + r * 0.4f, c.y - r)
-                                    close()
-                                },
-                                s.ink,
-                            )
-                            2 -> drawImage(
-                                nuriBitmap,
-                                dstOffset = IntOffset((c.x - r).toInt(), (c.y - r).toInt()),
-                                dstSize = IntSize((2 * r).toInt(), (2 * r).toInt()),
-                            )
-                            else -> {
-                                drawCircle(s.ink, r * 0.68f, c)
-                                repeat(4) { i ->
-                                    val a = i * PI / 2
-                                    drawCircle(
-                                        s.ink,
-                                        r * 0.50f,
-                                        Offset(c.x + cos(a).toFloat() * r * 0.66f, c.y + sin(a).toFloat() * r * 0.66f),
-                                    )
-                                }
-                                drawCircle(AmmaSunshineDark, r * 0.35f, c)
-                            }
-                        }
+                        drawCreativeStamp(s.stamp, pixel(s.to), 23.dp.toPx(), s.ink, stampImages[s.stamp])
                     } else {
                         if (s.from == s.to) {
                             drawCircle(s.ink, s.width.dp.toPx() / 2f, pixel(s.to))
@@ -472,6 +507,14 @@ fun CreativeCanvas(
                         }
                     }
                 }
+            }
+
+            if (mode == ArtMode.COLOR && prompt.motifKey == "tawhid_book") {
+                ArabText(
+                    text = "اللَّهُ",
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    fontSizeSp = 34,
+                )
             }
 
             if (mode == ArtMode.COLOR && strokes.isEmpty() && pending.isEmpty() && hintLevel >= HintLevel.ANIMATED_GESTURE) {
@@ -550,25 +593,32 @@ fun CreativeCanvas(
                 }
             }
 
-            if (mode == ArtMode.STAMP) {
-                val stampLabels = listOf("Bintang", "Bulan", "Nuri", "Bunga")
-                Surface(
-                    modifier = Modifier.heightIn(min = 48.dp).pressScale {
-                        commit()
-                        stamp = (stamp + 1) % 4
-                        feedback?.play(Cue.POP)
-                    },
-                    shape = PillShape,
-                    color = AmmaPrimaryContainer,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        }
+
+        if (mode == ArtMode.STAMP) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("Bintang", "Bulan", "Nuri", "Bunga").forEachIndexed { index, label ->
+                    Surface(
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            .semantics {
+                                contentDescription = tr(label)
+                                selected = stamp == index
+                            }
+                            .pressScale {
+                                commit()
+                                stamp = index
+                                eraser = false
+                                feedback?.play(Cue.POP)
+                            },
+                        shape = TileShape,
+                        color = if (stamp == index) AmmaPrimaryContainer else AmmaSurface,
+                        border = BorderStroke(1.5.dp, if (stamp == index) AmmaPrimary else AmmaOutline),
                     ) {
-                        if (stamp == 2) NuriAvatar(Modifier.size(24.dp), showContactShadow = false)
-                        else Icon(AmmaIcons.Star, null, tint = AmmaOnPrimaryContainer, modifier = Modifier.size(18.dp))
-                        Text(tr(stampLabels[stamp]), style = MaterialTheme.typography.labelMedium, color = AmmaOnPrimaryContainer)
+                        Box(contentAlignment = Alignment.Center) {
+                            Canvas(Modifier.size(30.dp)) {
+                                drawCreativeStamp(index, center, size.minDimension * 0.44f, palette[paletteIndex], stampImages[index])
+                            }
+                        }
                     }
                 }
             }

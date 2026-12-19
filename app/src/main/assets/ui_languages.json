@@ -1924,10 +1924,10 @@
   "守护之盾",
   "درع الحماية"
  ],
- "Warnai perisai dan garis pelindung An-Nas.": [
-  "Color the shield and protective lines of An-Nas.",
-  "为守护之盾和线条涂上颜色。",
-  "لوّن درع الحماية وخطوط سورة الناس."
+ "Warnai bagian luar dan dalam perisai An-Nas.": [
+  "Color the inner and outer parts of the An-Nas shield.",
+  "为人类章的盾牌内外涂色。",
+  "لوّن داخل درع الناس وخارجه."
  ],
  "Cahaya Subuh": [
   "Dawn Light",
@@ -1939,15 +1939,15 @@
   "为山后升起的黎明涂色。",
   "لوّن الفجر المشرق من خلف التلال."
  ],
- "Bintang Keesaan": [
-  "Star of Oneness",
-  "独一之星",
-  "نجمة التوحيد"
+ "Kitab Al-Ikhlas": [
+  "Al-Ikhlas Open Book",
+  "忠诚章经书",
+  "مصحف الإخلاص"
  ],
- "Warnai bintang delapan sudut surah Al-Ikhlas.": [
-  "Color the eight-pointed star of Al-Ikhlas.",
-  "为忠诚章八角星涂色。",
-  "لوّن النجمة الثمانية لسورة الإخلاص."
+ "Warnai kedua halaman kitab Al-Ikhlas.": [
+  "Color both pages of the Al-Ikhlas book.",
+  "为忠诚章经书的两页涂色。",
+  "لوّن صفحتي كتاب الإخلاص."
  ],
  "Pohon dan Ranting": [
   "Tree and Branches",

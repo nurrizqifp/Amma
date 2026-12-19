@@ -65,24 +65,59 @@ object DrawingCurriculum {
             )
         }
 
-    private fun star8(): List<List<TracePoint>> {
-        val sq1 = poly(0.26f, 0.26f, 0.74f, 0.26f, 0.74f, 0.74f, 0.26f, 0.74f, 0.26f, 0.26f)
-        val sq2 = poly(0.50f, 0.16f, 0.84f, 0.50f, 0.50f, 0.84f, 0.16f, 0.50f, 0.50f, 0.16f)
-        return listOf(sq1, sq2, circle(0.50f, 0.50f, 0.14f, 14))
+    // Samples cubic outlines once so the canvas and tracing validator use the same artwork.
+    private fun contour(x: Float, y: Float, vararg curves: Float): List<TracePoint> = buildList {
+        var start = TracePoint(x, y)
+        add(start)
+        curves.toList().chunked(6).forEach { c ->
+            for (step in 1..10) {
+                val t = step / 10f
+                val u = 1f - t
+                add(TracePoint(
+                    u * u * u * start.x + 3 * u * u * t * c[0] + 3 * u * t * t * c[2] + t * t * t * c[4],
+                    u * u * u * start.y + 3 * u * u * t * c[1] + 3 * u * t * t * c[3] + t * t * t * c[5],
+                ))
+            }
+            start = last()
+        }
     }
 
     private fun motifLines(motif: String): List<List<TracePoint>> = when (motif) {
         "shield" -> listOf(
-            poly(0.50f, 0.14f, 0.82f, 0.26f, 0.76f, 0.62f, 0.50f, 0.86f, 0.24f, 0.62f, 0.18f, 0.26f, 0.50f, 0.14f),
-            poly(0.50f, 0.30f, 0.50f, 0.70f),
-            poly(0.35f, 0.46f, 0.65f, 0.46f),
+            contour(0.50f, 0.13f,
+                0.62f, 0.20f, 0.74f, 0.24f, 0.80f, 0.25f,
+                0.83f, 0.59f, 0.70f, 0.76f, 0.50f, 0.87f,
+                0.30f, 0.76f, 0.17f, 0.59f, 0.20f, 0.25f,
+                0.26f, 0.24f, 0.38f, 0.20f, 0.50f, 0.13f),
+            contour(0.50f, 0.26f,
+                0.58f, 0.30f, 0.65f, 0.32f, 0.70f, 0.34f,
+                0.70f, 0.54f, 0.62f, 0.67f, 0.50f, 0.74f,
+                0.38f, 0.67f, 0.30f, 0.54f, 0.30f, 0.34f,
+                0.35f, 0.32f, 0.42f, 0.30f, 0.50f, 0.26f),
         )
         "dawn_hills" -> listOf(
-            arc(0.50f, 0.54f, 0.18f, 180f, 180f),
-            poly(0.10f, 0.78f, 0.35f, 0.52f, 0.58f, 0.76f),
-            poly(0.42f, 0.78f, 0.70f, 0.46f, 0.90f, 0.78f),
+            arc(0.50f, 0.53f, 0.17f, 180f, 180f),
+            contour(0.10f, 0.73f, 0.24f, 0.65f, 0.29f, 0.49f, 0.44f, 0.54f,
+                0.59f, 0.57f, 0.64f, 0.73f, 0.89f, 0.71f),
+            contour(0.10f, 0.81f, 0.32f, 0.85f, 0.43f, 0.70f, 0.63f, 0.78f,
+                0.74f, 0.83f, 0.80f, 0.83f, 0.90f, 0.81f),
+            poly(0.50f, 0.23f, 0.50f, 0.29f),
+            poly(0.27f, 0.34f, 0.32f, 0.38f),
+            poly(0.73f, 0.34f, 0.68f, 0.38f),
         )
-        "sun_star" -> star8()
+        "tawhid_book" -> listOf(
+            contour(0.50f, 0.45f, 0.39f, 0.37f, 0.29f, 0.36f, 0.18f, 0.40f,
+                0.17f, 0.48f, 0.17f, 0.66f, 0.18f, 0.73f,
+                0.31f, 0.69f, 0.42f, 0.72f, 0.50f, 0.80f),
+            contour(0.50f, 0.45f, 0.61f, 0.37f, 0.71f, 0.36f, 0.82f, 0.40f,
+                0.83f, 0.48f, 0.83f, 0.66f, 0.82f, 0.73f,
+                0.69f, 0.69f, 0.58f, 0.72f, 0.50f, 0.80f),
+            poly(0.50f, 0.45f, 0.50f, 0.80f),
+            contour(0.24f, 0.50f, 0.30f, 0.48f, 0.38f, 0.49f, 0.44f, 0.53f),
+            contour(0.24f, 0.60f, 0.30f, 0.58f, 0.38f, 0.59f, 0.44f, 0.63f),
+            contour(0.56f, 0.53f, 0.62f, 0.49f, 0.70f, 0.48f, 0.76f, 0.50f),
+            contour(0.56f, 0.63f, 0.62f, 0.59f, 0.70f, 0.58f, 0.76f, 0.60f),
+        )
         "palm_tree" -> listOf(
             poly(0.46f, 0.86f, 0.49f, 0.44f, 0.54f, 0.44f, 0.54f, 0.86f),
             arc(0.36f, 0.38f, 0.16f, 200f, 140f),
@@ -117,14 +152,24 @@ object DrawingCurriculum {
             circle(0.24f, 0.24f, 0.09f, 12),
         )
         "elephant" -> listOf(
-            circle(0.44f, 0.52f, 0.20f, 18),
-            circle(0.68f, 0.46f, 0.13f, 14),
-            poly(0.76f, 0.52f, 0.86f, 0.66f, 0.78f, 0.74f),
-            poly(0.32f, 0.68f, 0.32f, 0.84f),
-            poly(0.52f, 0.68f, 0.52f, 0.84f),
+            contour(0.25f, 0.63f,
+                0.14f, 0.51f, 0.20f, 0.31f, 0.38f, 0.30f,
+                0.48f, 0.28f, 0.55f, 0.30f, 0.62f, 0.34f,
+                0.77f, 0.24f, 0.88f, 0.38f, 0.83f, 0.53f,
+                0.80f, 0.62f, 0.90f, 0.66f, 0.91f, 0.57f,
+                0.96f, 0.70f, 0.79f, 0.78f, 0.72f, 0.66f),
+            contour(0.61f, 0.35f, 0.52f, 0.33f, 0.50f, 0.55f, 0.57f, 0.60f,
+                0.65f, 0.64f, 0.71f, 0.45f, 0.61f, 0.35f),
+            poly(0.25f, 0.63f, 0.26f, 0.79f, 0.38f, 0.79f, 0.41f, 0.64f,
+                0.54f, 0.64f, 0.56f, 0.79f, 0.67f, 0.79f, 0.72f, 0.66f),
+            circle(0.74f, 0.43f, 0.022f, 12),
         )
         "kind_heart" -> listOf(
-            poly(0.50f, 0.82f, 0.20f, 0.52f, 0.26f, 0.28f, 0.50f, 0.38f, 0.74f, 0.28f, 0.80f, 0.52f, 0.50f, 0.82f),
+            contour(0.50f, 0.81f,
+                0.40f, 0.71f, 0.19f, 0.57f, 0.19f, 0.41f,
+                0.19f, 0.25f, 0.40f, 0.20f, 0.50f, 0.36f,
+                0.60f, 0.20f, 0.81f, 0.25f, 0.81f, 0.41f,
+                0.81f, 0.57f, 0.60f, 0.71f, 0.50f, 0.81f),
             circle(0.50f, 0.52f, 0.10f, 12),
         )
         "clock" -> listOf(
@@ -212,13 +257,19 @@ object DrawingCurriculum {
             circle(0.78f, 0.24f, 0.06f, 10),
         )
         "clouds_sprout" -> listOf(
-            arc(0.34f, 0.34f, 0.14f, 160f, 220f),
-            arc(0.54f, 0.30f, 0.16f, 180f, 200f),
-            poly(0.50f, 0.82f, 0.50f, 0.54f),
-            arc(0.40f, 0.62f, 0.12f, 220f, 140f),
-            arc(0.60f, 0.62f, 0.12f, 180f, 140f),
+            contour(0.25f, 0.41f,
+                0.12f, 0.40f, 0.14f, 0.24f, 0.28f, 0.25f,
+                0.31f, 0.10f, 0.49f, 0.11f, 0.54f, 0.23f,
+                0.66f, 0.17f, 0.76f, 0.23f, 0.76f, 0.31f,
+                0.87f, 0.33f, 0.84f, 0.42f, 0.73f, 0.43f,
+                0.56f, 0.46f, 0.41f, 0.44f, 0.25f, 0.41f),
+            contour(0.49f, 0.83f, 0.52f, 0.76f, 0.53f, 0.69f, 0.51f, 0.62f),
+            contour(0.51f, 0.72f, 0.36f, 0.74f, 0.30f, 0.63f, 0.29f, 0.56f,
+                0.40f, 0.55f, 0.49f, 0.62f, 0.51f, 0.72f),
+            contour(0.51f, 0.66f, 0.52f, 0.57f, 0.63f, 0.52f, 0.73f, 0.53f,
+                0.72f, 0.62f, 0.62f, 0.69f, 0.51f, 0.66f),
         )
-        else -> star8()
+        else -> listOf(circle(0.50f, 0.50f, 0.28f))
     }
 
     private data class MotifSpec(
@@ -229,9 +280,9 @@ object DrawingCurriculum {
 
     // 1-to-1 coverage for all 37 surahs (index 0 = An-Nas 114 .. index 36 = An-Naba 78)
     private val specs: List<MotifSpec> = listOf(
-        MotifSpec("shield", "Perisai Perlindungan", "Warnai perisai dan garis pelindung An-Nas."),
+        MotifSpec("shield", "Perisai Perlindungan", "Warnai bagian luar dan dalam perisai An-Nas."),
         MotifSpec("dawn_hills", "Cahaya Subuh", "Warnai fajar yang terbit di balik bukit."),
-        MotifSpec("sun_star", "Bintang Keesaan", "Warnai bintang delapan sudut surah Al-Ikhlas."),
+        MotifSpec("tawhid_book", "Kitab Al-Ikhlas", "Warnai kedua halaman kitab Al-Ikhlas."),
         MotifSpec("palm_tree", "Pohon dan Ranting", "Warnai batang dan pelepah pohon pada ilustrasi."),
         MotifSpec("garden_arch", "Gerbang Kemenangan", "Warnai lengkung taman tasbih dan syukur."),
         MotifSpec("mosque_dome", "Kubah Ibadah", "Warnai kubah dan pintu tempat ibadah."),
