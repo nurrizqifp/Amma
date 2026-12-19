@@ -1,5 +1,13 @@
 # Lingkup pengujian
 
+## Build 8 — v1.1.2
+
+34 unit test JVM lulus (0 gagal, 0 error, 0 skip). Termasuk 564 ayat × tiga tingkat, 28 huruf dan lima tanda, Undo/Redo, serta audit literal UI. Rincian status APK, render, lint dan uji fisik ada pada [RELEASE-v1.1.2.md](RELEASE-v1.1.2.md).
+
+## Arsip pengujian sebelum Build 7
+
+Status Build 7 ada di amma.md. Data di bawah adalah hasil pengembangan terdahulu, bukan klaim pengujian Build 7.
+
 Pemeriksaan terbaru pada pembaruan animasi, gestur & penyederhanaan UI:
 
 - Build `assembleDebug` dan `assembleRelease` (termasuk `lintVitalRelease`, R8 minify, dan resource shrinking) berhasil dengan JDK 17 & SDK 35.

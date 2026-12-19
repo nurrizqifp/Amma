@@ -4,7 +4,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 
 val LocalOnboardingController = compositionLocalOf<OnboardingController?> { null }
@@ -23,7 +23,14 @@ fun Modifier.coachMarkTarget(id: CoachMarkTargetId): Modifier = composed {
     } else {
         this.onGloballyPositioned { coords ->
             if (coords.isAttached) {
-                controller.registerTarget(id, coords.boundsInRoot())
+                val rect = coords.boundsInWindow()
+                if (!rect.isEmpty &&
+                    rect.left.isFinite() && rect.top.isFinite() &&
+                    rect.right.isFinite() && rect.bottom.isFinite() &&
+                    rect.width > 1f && rect.height > 1f
+                ) {
+                    controller.registerTarget(id, rect)
+                }
             }
         }
     }

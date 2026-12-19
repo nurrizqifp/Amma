@@ -32,10 +32,12 @@ object WorldCatalogDataSource {
         R.drawable.land8,
     )
 
-    val worlds: List<World> = List(GamificationEngine.TOTAL_WORLDS) { w ->
+    private val worldsByLanguage = mutableMapOf<String, List<World>>()
+    val worlds: List<World> get() = worldsByLanguage.getOrPut(id.amma.core.locale.AppLocale.code) { buildWorlds() }
+    private fun buildWorlds(): List<World> = List(GamificationEngine.TOTAL_WORLDS) { w ->
         World(
             index = w,
-            name = worldNames[w],
+            name = id.amma.core.locale.tr(worldNames[w]),
             surahRange = GamificationEngine.surahRangeForWorld(w),
             landResId = landResIds[w],
         )
@@ -187,11 +189,13 @@ An-Nazi‘at|Susun bentang bumi dan gunung|🌊 🌍 ⛰|pair|32
 An-Naba’|Urutkan awan, hujan dan tanaman|☁️ 💧 🌱|order|14
 """.trim().lines()
 
-    val surahCatalog: List<SurahCatalogItem> = rawQuests.mapIndexed { idx, line ->
+    private val catalogByLanguage = mutableMapOf<String, List<SurahCatalogItem>>()
+    val surahCatalog: List<SurahCatalogItem> get() = catalogByLanguage.getOrPut(id.amma.core.locale.AppLocale.code) { buildCatalog() }
+    private fun buildCatalog(): List<SurahCatalogItem> = rawQuests.mapIndexed { idx, line ->
         val parts = line.split('|')
         val quest = Quest(
             surahName = parts[0],
-            hint = parts[1],
+            hint = id.amma.core.locale.tr(parts[1]),
             icons = parts[2].split(' '),
             gameplayType = GameplayType.fromKey(parts[3]),
             ayah = parts[4].toInt(),
@@ -200,8 +204,8 @@ An-Naba’|Urutkan awan, hujan dan tanaman|☁️ 💧 🌱|order|14
             index = idx,
             worldIndex = GamificationEngine.worldIndexForSurah(idx),
             quest = quest,
-            story = stories[idx],
-            emblemDescription = emblemDescriptions[idx],
+            story = id.amma.core.locale.tr(stories[idx]),
+            emblemDescription = if (id.amma.core.locale.AppLocale.code == "id") emblemDescriptions[idx] else id.amma.core.locale.tr(stories[idx]),
             tokenResId = tokenResIds[idx],
             coverResId = coverResIds[idx],
         )

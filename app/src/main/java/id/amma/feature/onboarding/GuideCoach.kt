@@ -1,5 +1,7 @@
 package id.amma.feature.onboarding
 
+import id.amma.core.locale.tr
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,7 +73,7 @@ fun NuriStepGuideCard(
     visible: Boolean,
     onDismissOrFinish: () -> Unit,
     modifier: Modifier = Modifier,
-    finishLabel: String = "Paham!",
+    finishLabel: String = tr("Paham!"),
 ) {
     if (steps.isEmpty()) return
     var stepIndex by remember(steps) { mutableIntStateOf(0) }
@@ -100,15 +103,15 @@ fun NuriStepGuideCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Surface(
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(50.dp),
                         shape = CircleShape,
                         color = AmmaPrimaryContainer,
                         border = BorderStroke(1.5.dp, AmmaPrimary.copy(alpha = 0.35f)),
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.nuri),
-                            contentDescription = "Panduan Nuri",
-                            modifier = Modifier.padding(4.dp).clip(CircleShape),
+                        id.amma.feature.nuri.InteractiveNuriFigure(
+                            state = id.amma.feature.nuri.NuriState.TEACHING,
+                            size = 44.dp,
+                            contentDescription = tr("Panduan Nuri"),
                         )
                     }
 
@@ -149,7 +152,7 @@ fun NuriStepGuideCard(
                 ) {
                     if (steps.size > 1 && !isLast) {
                         AmmaChunkyButton(
-                            label = "Lewati",
+                            label = tr("Lewati"),
                             onClick = onDismissOrFinish,
                             modifier = Modifier.weight(0.75f),
                             containerColor = AmmaSurface,
@@ -162,7 +165,7 @@ fun NuriStepGuideCard(
                         )
                     }
                     AmmaChunkyButton(
-                        label = if (isLast) finishLabel else "Lanjut",
+                        label = if (isLast) finishLabel else tr("Lanjut"),
                         onClick = {
                             if (isLast) onDismissOrFinish() else stepIndex++
                         },
@@ -221,10 +224,10 @@ fun NuriUnlockBanner(
                         color = AmmaSurface,
                         border = BorderStroke(1.dp, AmmaSuccess),
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.happy),
+                        NuriAvatar(
+                            pose = R.drawable.nuri_happy,
                             contentDescription = null,
-                            modifier = Modifier.padding(2.dp),
+                            modifier = Modifier.fillMaxSize().padding(2.dp),
                         )
                     }
                 }
@@ -235,7 +238,7 @@ fun NuriUnlockBanner(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = if (step == 0) "Level Baru Terbuka!" else "Ayo Mulai ${surah.transliteration}",
+                            text = if (step == 0) tr("Level Baru Terbuka!") else tr("Ayo Mulai {0}", surah.transliteration),
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                             color = AmmaInk,
                             maxLines = 1,
@@ -253,12 +256,12 @@ fun NuriUnlockBanner(
                     Text(
                         text = if (step == 0) {
                             buildString {
-                                append("${surah.transliteration} siap dimainkan.")
-                                if (worldName != null) append(" Negeri $worldName terbuka!")
+                                append(tr("{0} siap dimainkan.", surah.transliteration))
+                                if (worldName != null) append(tr(" Negeri {0} terbuka!", worldName))
                                 if (bonusLabel != null) append(" $bonusLabel")
                             }
                         } else {
-                            "Ketuk ikon ${surah.transliteration} di peta atau tekan Buka sekarang!"
+                            tr("Ketuk ikon {0} di peta atau tekan Buka sekarang!", surah.transliteration)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = AmmaInk,
@@ -271,7 +274,7 @@ fun NuriUnlockBanner(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 AmmaChunkyButton(
-                    label = "Tutup",
+                    label = tr("Tutup"),
                     onClick = onDismiss,
                     modifier = Modifier.weight(0.75f),
                     containerColor = AmmaSurface,
@@ -282,7 +285,7 @@ fun NuriUnlockBanner(
                     minHeight = 48.dp,
                 )
                 AmmaChunkyButton(
-                    label = if (step == 0) "Lihat Caranya" else "Buka ${surah.transliteration}",
+                    label = if (step == 0) tr("Lihat Caranya") else tr("Buka {0}", surah.transliteration),
                     onClick = {
                         if (step == 0) step = 1 else onOpenUnlocked()
                     },

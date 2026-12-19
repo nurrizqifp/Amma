@@ -1,0 +1,11 @@
+[
+  {"world":"Negeri Awan","levels":[1,4],"atmosphere":"Perlindungan, ketenangan, langit","background":"#DDF4FC","accent":"#83D4F5","motifs":["awan","perisai","cahaya"]},
+  {"world":"Negeri Taman","levels":[5,8],"atmosphere":"Syukur, berbagi, pertumbuhan","background":"#E3F8EF","accent":"#88DDBB","motifs":["taman","air","bekal"]},
+  {"world":"Negeri Kafilah","levels":[9,12],"atmosphere":"Perjalanan dan waktu","background":"#FFF0D8","accent":"#FFD064","motifs":["jalan","unta","matahari"]},
+  {"world":"Negeri Jejak","levels":[13,16],"atmosphere":"Refleksi dan konsekuensi","background":"#F8E9E0","accent":"#FFAA93","motifs":["jejak","tanah","benda sehari-hari"]},
+  {"world":"Negeri Cahaya","levels":[17,20],"atmosphere":"Belajar, petunjuk dan malam","background":"#F0EAFE","accent":"#9B87EC","motifs":["buku","pena","lentera"]},
+  {"world":"Negeri Pagi","levels":[21,25],"atmosphere":"Harapan dan perubahan waktu","background":"#FFF5DA","accent":"#FFD064","motifs":["fajar","bukit","matahari"]},
+  {"world":"Negeri Langit","levels":[26,30],"atmosphere":"Kagum pada tanda alam","background":"#E6E9FA","accent":"#9B87EC","motifs":["bintang","gunung","langit"]},
+  {"world":"Negeri Perenungan","levels":[31,34],"atmosphere":"Tenang, adil, dan reflektif","background":"#EAEDF6","accent":"#A4B5D7","motifs":["timbangan","langit","bintang"]},
+  {"world":"Negeri Tanda Alam","levels":[35,37],"atmosphere":"Alam, hujan, tumbuh","background":"#E5F5E5","accent":"#88DDBB","motifs":["tanaman","hujan","gunung"]}
+]

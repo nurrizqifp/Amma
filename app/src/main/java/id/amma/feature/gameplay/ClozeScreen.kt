@@ -1,64 +1,20 @@
 package id.amma.feature.gameplay
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -66,623 +22,210 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.zIndex
+import id.amma.R
 import id.amma.core.audio.AudioPlaybackState
-import id.amma.core.designsystem.AmiriFont
-import id.amma.core.designsystem.AmmaBackground
-import id.amma.core.designsystem.AmmaError
-import id.amma.core.designsystem.AmmaErrorContainer
-import id.amma.core.designsystem.AmmaIcons
-import id.amma.core.designsystem.AmmaInk
-import id.amma.core.designsystem.AmmaInkSecondary
-import id.amma.core.designsystem.AmmaOutline
-import id.amma.core.designsystem.AmmaPrimary
-import id.amma.core.designsystem.AmmaPrimaryContainer
-import id.amma.core.designsystem.AmmaProgressBar
-import id.amma.core.designsystem.AmmaSuccess
-import id.amma.core.designsystem.AmmaSuccessContainer
-import id.amma.core.designsystem.AmmaSurface
-import id.amma.core.designsystem.AmmaSurfaceSubtle
-import id.amma.core.designsystem.AppTopBar
-import id.amma.core.designsystem.CardShape
-import id.amma.core.designsystem.EaseOutStrong
-import id.amma.core.designsystem.PillShape
-import id.amma.core.designsystem.PrimaryButton
-import id.amma.core.designsystem.SecondaryButton
-import id.amma.core.designsystem.SectionCard
-import id.amma.core.designsystem.SpringOffset
-import id.amma.core.designsystem.SpringPlayful
-import id.amma.core.designsystem.SurahHeroTints
-import id.amma.core.designsystem.TileShape
-import id.amma.core.designsystem.pressScale
-import id.amma.core.designsystem.shakeOnError
-import id.amma.data.local.WorldCatalogDataSource
-import id.amma.domain.GamificationEngine
-import id.amma.domain.model.AgeGroup
-import id.amma.domain.model.Surah
-import id.amma.feature.onboarding.GuideStepContent
-import id.amma.feature.onboarding.NuriStepGuideCard
-import kotlin.math.roundToInt
+import id.amma.core.designsystem.*
+import id.amma.core.feedback.*
+import id.amma.core.locale.tr
+import id.amma.domain.AdaptiveCloze
+import id.amma.domain.ClozeMode
+import id.amma.domain.HintLevel
+import id.amma.domain.LocalGuidanceEngine
+import id.amma.domain.MechanicId
+import id.amma.domain.model.*
+import id.amma.feature.nuri.NuriCompanionBar
+import id.amma.feature.nuri.NuriState
+import id.amma.feature.onboarding.AdaptiveHintCompanion
+import id.amma.feature.onboarding.AnimatedGestureHand
+import id.amma.feature.onboarding.GestureDemoType
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
+/** The same exercise serves mission and quick practice. Completion alone invokes the host. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ClozeScreen(
-    surahs: List<Surah>,
-    surahIndex: Int,
-    startVerse: Int,
-    ageGroup: AgeGroup,
-    seenClozeGuide: Boolean,
-    audioState: AudioPlaybackState,
-    onDismissGuide: () -> Unit,
-    onToggleVerseAudio: (Int) -> Unit,
-    onStopAudio: () -> Unit,
-    onBack: () -> Unit,
-) {
-    val surah = surahs[surahIndex]
-    val haptic = LocalHapticFeedback.current
-
-    var roundSeed by remember(surahIndex) { mutableIntStateOf(0) }
-    val questions = remember(surahIndex, roundSeed, ageGroup) {
-        GamificationEngine.buildSurahClozeQuestions(surahs, surahIndex, roundSeed, ageGroup.clozeChoices)
+fun ClozeScreen(surahs:List<Surah>,surahIndex:Int,startVerse:Int,ageGroup:AgeGroup,
+    seenClozeGuide:Boolean,audioState:AudioPlaybackState,onDismissGuide:()->Unit,
+    onToggleVerseAudio:(Int)->Unit,onStopAudio:()->Unit,onBack:()->Unit,onMissionComplete:(()->Unit)?=null) {
+    val surah=surahs[surahIndex]
+    var seed by rememberSaveable(surahIndex){mutableIntStateOf(0)}
+    val questions=remember(surahIndex,ageGroup,seed){AdaptiveCloze.build(surahs,surahIndex,ageGroup,seed)}
+    var page by rememberSaveable(surahIndex,seed){mutableIntStateOf(startVerse.coerceIn(questions.indices))}
+    var counts by rememberSaveable(surahIndex,seed,ageGroup){mutableStateOf(ArrayList(List(questions.size){0}))}
+    val q=questions[page];val count=counts[page];val complete=count>=q.blanks.size
+    val solved=questions.indices.count{counts[it]>=questions[it].blanks.size}
+    var error by remember(page,seed){mutableIntStateOf(0)}
+    var bad by remember(page,seed){mutableStateOf("")}
+    var clue by rememberSaveable(page,seed){mutableStateOf(ageGroup==AgeGroup.KECIL)}
+    var target by remember(page,count){mutableStateOf(Rect.Zero)}
+    var hovering by remember(page,count){mutableStateOf(false)}
+    val cue=LocalFeedback.current;val haptic=LocalHapticFeedback.current;val guidance=LocalGuidanceEngine.current
+    val instruction=tr(when(q.mode){ClozeMode.MARK->"Lengkapi harakat";ClozeMode.END_SOUND->"Dengar dan pilih akhir ayat";ClozeMode.CONTINUE->"Sambungkan ayat";else->"Lengkapi kata yang hilang"})
+    var hintLevel by remember { mutableStateOf(HintLevel.NONE) }
+    fun answer(word:String){
+        val next=AdaptiveCloze.accept(q,count,word)
+        if(next>count){counts=ArrayList(counts).apply{set(page,next)};bad="";cue?.play(Cue.CORRECT);haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)}
+        else if(!complete){bad=word;error++;cue?.play(Cue.RETRY)}
     }
-
-    var currentVerseIdx by remember(surahIndex, roundSeed) {
-        mutableIntStateOf(startVerse.coerceIn(0, (surah.totalVerses - 1).coerceAtLeast(0)))
-    }
-    var solvedVerses by remember(surahIndex, roundSeed) { mutableStateOf(emptySet<Int>()) }
-    var showAllCompleted by remember(surahIndex, roundSeed) { mutableStateOf(false) }
-    var wrongShake by remember(surahIndex, currentVerseIdx, roundSeed) { mutableIntStateOf(0) }
-    var wrongOptionIdx by remember(surahIndex, currentVerseIdx, roundSeed) { mutableStateOf<Int?>(null) }
-    var showClueTranslation by remember(surahIndex, currentVerseIdx, roundSeed, ageGroup) {
-        mutableStateOf(questions.getOrNull(currentVerseIdx)?.words?.size == 1 || ageGroup.showClozeHintByDefault)
-    }
-
-    var dropTargetRect by remember { mutableStateOf(Rect.Zero) }
-    var isHoveringDropTarget by remember { mutableStateOf(false) }
-
-    val stripListState = rememberLazyListState()
-    LaunchedEffect(currentVerseIdx) {
-        stripListState.animateScrollToItem(currentVerseIdx.coerceIn(0, (surah.totalVerses - 1).coerceAtLeast(0)))
-    }
-
-    val question = questions[currentVerseIdx]
-    val isCurrentSolved = currentVerseIdx in solvedVerses
-    val allSolved = solvedVerses.size >= surah.totalVerses
-
-    fun selectAnswer(optionIndex: Int, word: String) {
-        if (isCurrentSolved) return
-        if (word == question.correctWord) {
-            wrongOptionIdx = null
-            solvedVerses = solvedVerses + currentVerseIdx
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        } else {
-            wrongOptionIdx = optionIndex
-            wrongShake++
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        }
-    }
-
-    fun goNextVerse() {
+    fun advance(){
+        if(!complete)return
         onStopAudio()
-        val nextUnsolved = (currentVerseIdx + 1 until surah.totalVerses).firstOrNull { it !in solvedVerses }
-            ?: (0 until surah.totalVerses).firstOrNull { it !in solvedVerses }
-        if (nextUnsolved != null) {
-            currentVerseIdx = nextUnsolved
-        } else {
-            showAllCompleted = true
-        }
+        val next=(1..questions.size).map{(page+it)%questions.size}.firstOrNull{counts[it]<questions[it].blanks.size}
+        if(next!=null)page=next else {guidance?.recordSuccess(MechanicId.CLOZE);(onMissionComplete?:onBack)()}
     }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(SurahHeroTints[surahIndex], AmmaBackground)))
-    ) {
-        AppTopBar(
-            title = surah.transliteration,
-            subtitle = "Rumpang · ${solvedVerses.size}/${surah.totalVerses}",
-            onBack = onBack,
-        )
-
-        if (showAllCompleted) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                SectionCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Surface(shape = PillShape, color = AmmaSuccessContainer) {
-                            Text(
-                                text = "${surah.totalVerses}/${surah.totalVerses} ayat",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = AmmaSuccess,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                            )
-                        }
-                        Image(
-                            painter = painterResource(WorldCatalogDataSource.surahCatalog[surahIndex].coverResId),
-                            contentDescription = surah.transliteration,
-                            modifier = Modifier.size(136.dp).clip(CardShape),
-                        )
-                        Text(
-                            text = "${surah.transliteration} Lengkap!",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = AmmaInk,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
+    Column(Modifier.fillMaxSize().background(AmmaBackground).padding(horizontal=12.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+        if(onMissionComplete==null)AppTopBar(surah.transliteration,tr("Rumpang · {0}/{1}",solved,questions.size),onBack=onBack)
+        AmmaProgressBar(solved.toFloat()/questions.size,modifier=Modifier.fillMaxWidth(),fillColor=AmmaSuccess)
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(tr("Ayat {0}",page+1),style=MaterialTheme.typography.titleMedium,color=AmmaInk)
+            Text(instruction,style=MaterialTheme.typography.bodyMedium,color=AmmaInkSecondary,modifier=Modifier.weight(1f))
+            Surface(shape=PillShape,color=AmmaPrimaryContainer){
+                Text("${solved}/${questions.size}",style=MaterialTheme.typography.labelLarge,color=AmmaOnPrimaryContainer,modifier=Modifier.padding(horizontal=10.dp,vertical=4.dp))
             }
-
-            Surface(modifier = Modifier.fillMaxWidth(), color = AmmaSurface, shadowElevation = 4.dp) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    SecondaryButton(
-                        label = "Ulangi",
-                        onClick = {
-                            roundSeed++
-                            showAllCompleted = false
-                        },
-                        modifier = Modifier.weight(0.9f),
-                        leadingIcon = AmmaIcons.Refresh,
-                    )
-                    PrimaryButton(
-                        label = "Kembali",
-                        onClick = onBack,
-                        modifier = Modifier.weight(1.1f),
-                    )
-                }
-            }
+        }
+        if(!seenClozeGuide) {
+            NuriCompanionBar(
+                message = tr("Seret atau ketuk kata Arab di bawah ke kotak kosong!"),
+                state = NuriState.TEACHING,
+                onDismiss = onDismissGuide,
+            )
+        } else if (complete) {
+            NuriCompanionBar(message = tr("Hebat!"), state = NuriState.CORRECT)
         } else {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                AmmaProgressBar(
-                    progress = solvedVerses.size.toFloat() / surah.totalVerses.coerceAtLeast(1).toFloat(),
-                    fillColor = AmmaSuccess,
-                    trackColor = AmmaSuccessContainer,
-                    borderColor = AmmaOutline,
-                    height = 12.dp,
-                )
-
-                LazyRow(
-                    state = stripListState,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    contentPadding = PaddingValues(horizontal = 2.dp),
-                ) {
-                    items(surah.totalVerses) { v ->
-                        val isSelected = v == currentVerseIdx
-                        val isSolved = v in solvedVerses
-                        Surface(
-                            modifier = Modifier
-                                .heightIn(min = 42.dp)
-                                .pressScale {
-                                    onStopAudio()
-                                    currentVerseIdx = v
-                                },
-                            shape = PillShape,
-                            color = when {
-                                isSolved -> AmmaSuccessContainer
-                                isSelected -> AmmaPrimary
-                                else -> AmmaSurface
-                            },
-                            border = BorderStroke(
-                                width = if (isSelected && isSolved) 1.5.dp else 1.dp,
-                                color = when {
-                                    isSelected && isSolved -> AmmaSuccess
-                                    isSelected -> AmmaPrimary
-                                    isSolved -> AmmaSuccess.copy(alpha = 0.4f)
-                                    else -> AmmaOutline
-                                },
-                            ),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                if (isSolved) {
-                                    Icon(
-                                        imageVector = AmmaIcons.Check,
-                                        contentDescription = null,
-                                        tint = AmmaSuccess,
-                                        modifier = Modifier.size(12.dp),
-                                    )
+            AdaptiveHintCompanion(
+                mechanic = MechanicId.CLOZE,
+                age = ageGroup,
+                wrongAttempts = error,
+                teachingMessage = instruction,
+                assistMessage = tr("Seret atau ketuk kata Arab di bawah ke kotak kosong!"),
+                interactionSerial = page * 10 + count,
+                audioAllowed = !audioState.isPlaying,
+                onDemoVisibilityChanged = { hintLevel = it },
+            )
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                SectionCard(Modifier.fillMaxWidth(),borderColor=if(complete||hovering)AmmaSuccess else AmmaOutline){
+                    Column(Modifier.padding(12.dp).fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)){
+                        if(q.mode==ClozeMode.CONTINUE&&page>0) ArabText(surah.verses[page-1].text,fontSizeSp=20)
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl){
+                            FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                                q.words.forEachIndexed{j,w->
+                                    val bIdx=q.blanks.indexOfFirst{it.wordIndex==j}
+                                    if(bIdx<0||bIdx<count) ClozeArabic(w,fontSizeSp=if(ageGroup==AgeGroup.KECIL)36 else 29)
+                                    else Surface(Modifier.heightIn(min=50.dp).widthIn(min=58.dp).then(if(bIdx==count)Modifier.onGloballyPositioned{target=it.boundsInRoot()} else Modifier),shape=TileShape,
+                                        color=if(bIdx==count)AmmaPrimaryContainer else AmmaSurfaceSubtle,border=androidx.compose.foundation.BorderStroke(2.dp,if(bIdx==count)AmmaPrimary else AmmaOutline)){
+                                        Box(Modifier.padding(horizontal=8.dp,vertical=4.dp),contentAlignment=Alignment.Center){ClozeArabic(if(q.mode==ClozeMode.MARK)q.blanks[bIdx].prefix+"◌"+q.blanks[bIdx].suffix else "•••",fontSizeSp=30)}
+                                    }
                                 }
-                                Text(
-                                    text = "${v + 1}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = when {
-                                        isSolved -> AmmaSuccess
-                                        isSelected -> Color.White
-                                        else -> AmmaInkSecondary
-                                    },
-                                )
                             }
                         }
+                        if(clue)Text(q.translation,style=MaterialTheme.typography.bodyMedium,textAlign=TextAlign.Center,color=AmmaInkSecondary)
                     }
                 }
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (!seenClozeGuide) {
-                    NuriStepGuideCard(
-                        steps = listOf(
-                            GuideStepContent(
-                                title = "Dengar Dulu Yuk",
-                                message = "Ketuk ikon suara untuk mendengar bacaan ayat ini.",
-                            ),
-                            GuideStepContent(
-                                title = "Lengkapi Kata Kosong",
-                                message = "Seret atau ketuk kata Arab di bawah ke kotak kosong!",
-                            ),
-                        ),
-                        visible = true,
-                        onDismissOrFinish = onDismissGuide,
-                    )
-                }
-
-                val cardScale by animateFloatAsState(
-                    targetValue = if (isHoveringDropTarget) 1.02f else 1f,
-                    animationSpec = SpringPlayful,
-                    label = "clozeCardScale",
-                )
-                val cardBorderColor by animateColorAsState(
-                    targetValue = if (isCurrentSolved || isHoveringDropTarget) AmmaSuccess else AmmaOutline,
-                    animationSpec = tween(160),
-                    label = "clozeCardBorder",
-                )
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .onGloballyPositioned { dropTargetRect = it.boundsInRoot() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    SectionCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .scale(cardScale)
-                            .pointerInput(currentVerseIdx, isCurrentSolved) {
-                                var dx = 0f
-                                detectHorizontalDragGestures(
-                                    onDragStart = { dx = 0f },
-                                    onDragEnd = {
-                                        if (isCurrentSolved && dx < -46.dp.toPx()) {
-                                            goNextVerse()
-                                        }
-                                    },
-                                ) { change, drag ->
-                                    change.consume()
-                                    dx += drag
-                                }
-                            },
-                        borderColor = cardBorderColor,
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Surface(
-                                    shape = PillShape,
-                                    color = if (isCurrentSolved) AmmaSuccessContainer else AmmaPrimaryContainer,
-                                ) {
-                                    Text(
-                                        text = "Ayat ${currentVerseIdx + 1}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (isCurrentSolved) AmmaSuccess else AmmaPrimary,
-                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                                    )
-                                }
-
-                                Spacer(Modifier.weight(1f))
-
-                                Surface(
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .pressScale { showClueTranslation = !showClueTranslation },
-                                    shape = PillShape,
-                                    color = if (showClueTranslation) AmmaPrimaryContainer else AmmaSurfaceSubtle,
-                                ) {
-                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                                        Text(
-                                            text = "Arti",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = if (showClueTranslation) AmmaPrimary else AmmaInkSecondary,
-                                        )
-                                    }
-                                }
-
-                                val isPlaying = audioState.isVerseActive(surahIndex, currentVerseIdx) && audioState.isPlaying
-                                Surface(
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .pressScale { onToggleVerseAudio(currentVerseIdx) },
-                                    shape = CircleShape,
-                                    color = if (isPlaying) AmmaSuccess else AmmaPrimaryContainer,
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = if (isPlaying) AmmaIcons.Pause else AmmaIcons.VolumeUp,
-                                            contentDescription = "Dengar ayat ${currentVerseIdx + 1}",
-                                            tint = if (isPlaying) Color.White else AmmaPrimary,
-                                            modifier = Modifier.size(20.dp),
-                                        )
-                                    }
-                                }
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = 185.dp)
-                                    .verticalScroll(rememberScrollState()),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                AnimatedContent(
-                                    targetState = currentVerseIdx,
-                                    transitionSpec = {
-                                        (fadeIn(tween(180, easing = EaseOutStrong)) +
-                                            scaleIn(initialScale = 0.98f, animationSpec = tween(180, easing = EaseOutStrong)))
-                                            .togetherWith(fadeOut(tween(120, easing = EaseOutStrong)))
-                                    },
-                                    label = "clozeVerseSwap",
-                                ) { vIdx ->
-                                    val q = questions[vIdx]
-                                    val solvedHere = vIdx in solvedVerses
-                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                                        FlowRow(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                                        ) {
-                                            q.words.forEachIndexed { wIdx, word ->
-                                                if (wIdx == q.blankIndex) {
-                                                    val slotBg by animateColorAsState(
-                                                        targetValue = if (solvedHere || isHoveringDropTarget) AmmaSuccessContainer else AmmaPrimaryContainer,
-                                                        animationSpec = tween(180),
-                                                        label = "slotBg",
-                                                    )
-                                                    val slotBorder by animateColorAsState(
-                                                        targetValue = if (solvedHere || isHoveringDropTarget) AmmaSuccess else AmmaPrimary,
-                                                        animationSpec = tween(180),
-                                                        label = "slotBorder",
-                                                    )
-                                                    Surface(
-                                                        shape = TileShape,
-                                                        color = slotBg,
-                                                        border = BorderStroke(1.5.dp, slotBorder),
-                                                        modifier = Modifier.widthIn(min = 84.dp),
-                                                    ) {
-                                                        Text(
-                                                            text = if (solvedHere) q.correctWord else "  ···  ",
-                                                            fontFamily = AmiriFont,
-                                                            fontSize = 27.sp,
-                                                            lineHeight = 42.sp,
-                                                            color = if (solvedHere) AmmaSuccess else AmmaPrimary,
-                                                            textAlign = TextAlign.Center,
-                                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                                                        )
-                                                    }
-                                                } else {
-                                                    Text(
-                                                        text = word,
-                                                        fontFamily = AmiriFont,
-                                                        fontSize = 28.sp,
-                                                        lineHeight = 44.sp,
-                                                        color = AmmaInk,
-                                                    )
-                                                }
+                if(!complete) key(page,count,seed){
+                    val blank=q.blanks[count]
+                    Column(Modifier.shakeOnError(error),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        blank.options.chunked(2).forEach{options->
+                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                                options.forEach{word->
+                                    Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
+                                        RumpangChip(if(q.mode==ClozeMode.MARK)"◌"+word else word,target,ageGroup,word==bad,{hovering=it},{answer(word)},Modifier.fillMaxWidth())
+                                        if(ageGroup==AgeGroup.KECIL){
+                                            if(q.mode==ClozeMode.MARK){
+                                                val name=listOf("Fathah","Kasrah","Dammah","Sukun","Syaddah")[AdaptiveCloze.marks.indexOf(word)]
+                                                Text(tr(name),style=MaterialTheme.typography.labelSmall,color=AmmaInkSecondary)
+                                            }else{
+                                                val source=surah.verses.indexOfFirst{it.text.trim().split(Regex("\\s+")).last()==word}
+                                                if(source>=0)AmmaIconButton(AmmaIcons.VolumeUp,tr("Dengar ayat {0}",source+1),{onToggleVerseAudio(source)})
                                             }
                                         }
                                     }
                                 }
                             }
-
-                            if (showClueTranslation) {
-                                Text(
-                                    text = question.translation,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = AmmaInkSecondary,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
                         }
                     }
                 }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .zIndex(2f)
-                        .shakeOnError(wrongShake),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    question.options.chunked(2).forEachIndexed { rowIdx, rowOptions ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            rowOptions.forEachIndexed { colIdx, word ->
-                                val optIdx = rowIdx * 2 + colIdx
-                                key(currentVerseIdx, roundSeed, optIdx) {
-                                    DraggableWordChip(
-                                        word = word,
-                                        isCorrectSolved = isCurrentSolved && word == question.correctWord,
-                                        isWrongMarked = wrongOptionIdx == optIdx,
-                                        enabled = !isCurrentSolved,
-                                        targetRect = dropTargetRect,
-                                        snapMultiplier = ageGroup.snapMultiplier,
-                                        chipMinHeightDp = if (ageGroup == AgeGroup.KECIL) 72 else 64,
-                                        chipFontSp = if (ageGroup == AgeGroup.KECIL) 26 else 24,
-                                        onHoverChange = { isHoveringDropTarget = it },
-                                        onChoose = { selectAnswer(optIdx, word) },
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(4.dp))
             }
-
-            if (isCurrentSolved) {
-                Surface(modifier = Modifier.fillMaxWidth(), color = AmmaSurface, shadowElevation = 4.dp) {
-                    PrimaryButton(
-                        label = if (allSolved) "Selesai" else "Berikutnya",
-                        onClick = { goNextVerse() },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                        trailingIcon = if (allSolved) AmmaIcons.Check else AmmaIcons.ChevronRight,
-                    )
-                }
+            if(!complete && count == 0 && error == 0 && hintLevel >= HintLevel.ANIMATED_GESTURE) {
+                AnimatedGestureHand(demo = GestureDemoType.DRAG_TRAJECTORY, modifier = Modifier.fillMaxSize())
             }
+        }
+        // Ergonomic thumb-zone bottom bar: Translation + Verse Audio + Primary Action
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            AmmaIconButton(
+                icon = AmmaIcons.Translate,
+                contentDescription = tr("Arti"),
+                onClick = { clue = !clue },
+                containerColor = if (clue) AmmaPrimaryContainer else AmmaSurface,
+                iconTint = if (clue) AmmaOnPrimaryContainer else AmmaInkSecondary,
+                size = 48.dp,
+            )
+            val playing = audioState.isVerseActive(surahIndex, page) && audioState.isPlaying
+            AmmaIconButton(
+                icon = if (playing) AmmaIcons.Pause else AmmaIcons.VolumeUp,
+                contentDescription = tr("Dengar ayat {0}", page + 1),
+                onClick = { onToggleVerseAudio(page) },
+                containerColor = if (playing) AmmaSuccessContainer else AmmaSurface,
+                iconTint = if (playing) AmmaSuccessOnContainer else AmmaOnPrimaryContainer,
+                size = 48.dp,
+            )
+            PrimaryButton(
+                label = if(solved==questions.size) tr("Selesai") else tr("Berikutnya"),
+                onClick = ::advance,
+                modifier = Modifier.weight(1f),
+                enabled = complete,
+                trailingIcon = if(solved==questions.size) AmmaIcons.Check else AmmaIcons.ChevronRight,
+            )
         }
     }
 }
 
 @Composable
-private fun DraggableWordChip(
-    word: String,
-    isCorrectSolved: Boolean,
-    isWrongMarked: Boolean,
-    enabled: Boolean,
-    targetRect: Rect,
-    snapMultiplier: Float,
-    chipMinHeightDp: Int,
-    chipFontSp: Int,
-    onHoverChange: (Boolean) -> Unit,
-    onChoose: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val latestEnabled by rememberUpdatedState(enabled)
-    val latestTargetRect by rememberUpdatedState(targetRect.inflate(26f * snapMultiplier))
-    val latestOnHoverChange by rememberUpdatedState(onHoverChange)
-    val latestOnChoose by rememberUpdatedState(onChoose)
-    val scope = rememberCoroutineScope()
-    val haptic = LocalHapticFeedback.current
-
-    val dragOffset = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
-    var chipOrigin by remember { mutableStateOf(Offset.Zero) }
-    var isDragging by remember { mutableStateOf(false) }
-
-    val scale by animateFloatAsState(
-        targetValue = if (isDragging) 1.07f else 1f,
-        animationSpec = SpringPlayful,
-        label = "wordChipScale",
-    )
-
-    val bg = when {
-        isCorrectSolved -> AmmaSuccessContainer
-        isWrongMarked -> AmmaErrorContainer
-        else -> AmmaSurface
-    }
-    val border = when {
-        isCorrectSolved -> AmmaSuccess
-        isWrongMarked -> AmmaError
-        isDragging -> AmmaPrimary
-        else -> AmmaOutline
-    }
-
-    SectionCard(
-        modifier = modifier
-            .zIndex(if (isDragging) 10f else 1f)
-            .onGloballyPositioned {
-                if (!isDragging && dragOffset.value == Offset.Zero) {
-                    chipOrigin = it.boundsInRoot().center
+private fun RumpangChip(word:String,target:Rect,age:AgeGroup,wrong:Boolean,onHover:(Boolean)->Unit,onChoose:()->Unit,modifier:Modifier){
+    var origin by remember{mutableStateOf(Offset.Zero)}
+    var dragging by remember{mutableStateOf(false)}
+    var delta by remember{mutableStateOf(Offset.Zero)}
+    val snap=remember{Animatable(Offset.Zero,Offset.VectorConverter)}
+    val scope=rememberCoroutineScope()
+    val reduce=rememberReduceMotion()
+    val cue=LocalFeedback.current
+    val latestTarget by rememberUpdatedState(target)
+    val choose by rememberUpdatedState(onChoose)
+    SectionCard(modifier.zIndex(if(dragging)5f else 0f).onGloballyPositioned{if(!dragging&&snap.value==Offset.Zero)origin=it.boundsInRoot().center}
+        .graphicsLayer{translationX=delta.x+snap.value.x;translationY=delta.y+snap.value.y}
+        .semantics{contentDescription=word}
+        .pointerInput(word){
+            var started=0L
+            detectDragGestures(onDragStart={dragging=true;delta=Offset.Zero;started=android.os.SystemClock.elapsedRealtime();cue?.play(Cue.PICKUP)},onDragCancel={dragging=false;delta=Offset.Zero;onHover(false)},onDragEnd={
+                val old=delta;val rect=latestTarget
+                val movedToward=old.y < -44.dp.toPx() && abs(old.y)>abs(old.x) && android.os.SystemClock.elapsedRealtime()-started<350
+                val hit=rect!=Rect.Zero&&(rect.inflate(26.dp.toPx()*age.snapMultiplier).contains(origin+old)||movedToward)
+                delta=Offset.Zero;dragging=false;onHover(false)
+                scope.launch{
+                    snap.snapTo(old)
+                    if(hit){if(!reduce)snap.animateTo(rect.center-origin,tween(100));choose()}
+                    else if(!reduce)snap.animateTo(Offset.Zero,tween(150))
+                    snap.snapTo(Offset.Zero)
                 }
-            }
-            .offset { IntOffset(dragOffset.value.x.roundToInt(), dragOffset.value.y.roundToInt()) }
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .pointerInput(word) {
-                detectDragGestures(
-                    onDragStart = {
-                        if (!latestEnabled) return@detectDragGestures
-                        isDragging = true
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    },
-                    onDragCancel = {
-                        isDragging = false
-                        latestOnHoverChange(false)
-                        scope.launch { dragOffset.animateTo(Offset.Zero, SpringOffset) }
-                    },
-                    onDragEnd = {
-                        if (!isDragging) return@detectDragGestures
-                        val droppedOnCard = latestTargetRect.contains(chipOrigin + dragOffset.value)
-                        isDragging = false
-                        latestOnHoverChange(false)
-                        if (droppedOnCard) latestOnChoose()
-                        scope.launch { dragOffset.animateTo(Offset.Zero, SpringOffset) }
-                    },
-                ) { change, delta ->
-                    if (!latestEnabled) return@detectDragGestures
-                    change.consume()
-                    val next = dragOffset.value + delta
-                    scope.launch { dragOffset.snapTo(next) }
-                    latestOnHoverChange(latestTargetRect.contains(chipOrigin + next))
-                }
-            },
-        containerColor = bg,
-        borderColor = border,
-        onClick = { if (enabled) onChoose() },
-    ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().heightIn(min = chipMinHeightDp.dp).padding(horizontal = 10.dp, vertical = 10.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = word,
-                fontFamily = AmiriFont,
-                fontSize = chipFontSp.sp,
-                lineHeight = (chipFontSp + 12).sp,
-                color = if (isCorrectSolved) AmmaSuccess else if (isWrongMarked) AmmaError else AmmaInk,
-                textAlign = TextAlign.Center,
-                style = TextStyle(textDirection = TextDirection.Rtl),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+            }){change,amount->change.consume();delta+=amount;onHover(latestTarget.inflate(26.dp.toPx()).contains(origin+delta))}
+        },borderColor=if(wrong)AmmaError else if(dragging)AmmaPrimary else AmmaOutline,onClick=onChoose){
+        Box(Modifier.fillMaxWidth().heightIn(min=if(age==AgeGroup.KECIL)76.dp else 62.dp).padding(8.dp),contentAlignment=Alignment.Center){ClozeArabic(word,fontSizeSp=if(age==AgeGroup.KECIL)34 else 26,highlight=age==AgeGroup.TUMBUH)}
     }
 }
+
+@Composable
+private fun ClozeArabic(text:String,fontSizeSp:Int,highlight:Boolean=false){val styled=buildAnnotatedString{append(text);if(highlight)text.forEachIndexed{i,c->if(c.toString() in AdaptiveCloze.marks)addStyle(SpanStyle(color=AmmaPrimary),i,i+1)}};Text(styled,modifier=Modifier.padding(vertical=2.dp),fontFamily=AmiriFont,fontSize=fontSizeSp.sp,lineHeight=(fontSizeSp*2.45f).sp,style=TextStyle(textDirection=TextDirection.Rtl,platformStyle=PlatformTextStyle(includeFontPadding=false),lineHeightStyle=LineHeightStyle(alignment=LineHeightStyle.Alignment.Center,trim=LineHeightStyle.Trim.None)),textAlign=TextAlign.Center,color=AmmaInk)}

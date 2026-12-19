@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="id.amma.domain.AdaptiveLearningTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:07:12" hostname="8de4c9e97d4a" time="1.778">
+  <properties/>
+  <testcase name="strokeDirectionAndRestart" classname="id.amma.domain.AdaptiveLearningTest" time="0.035"/>
+  <testcase name="eachOf564VersesHasCorrectAgeSpecificChoicesAndExactSourceReconstruction" classname="id.amma.domain.AdaptiveLearningTest" time="1.659"/>
+  <testcase name="everyAuthoredMultiPointStrokeCanBeTraced" classname="id.amma.domain.AdaptiveLearningTest" time="0.02"/>
+  <testcase name="artHistoryKeepsUndoRedoAtomic" classname="id.amma.domain.AdaptiveLearningTest" time="0.016"/>
+  <testcase name="allLettersMarksAndAgePlansArePresent" classname="id.amma.domain.AdaptiveLearningTest" time="0.047"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

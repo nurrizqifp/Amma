@@ -16,5 +16,18 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     assert 'android.permission.INTERNET'.encode('utf-16le') not in apk.read('AndroidManifest.xml')
     assert b'android.permission.INTERNET' not in apk.read('AndroidManifest.xml')
     assert 'classes.dex' in apk.namelist()
+    for lang in ('en','zh','ar'):
+        name=f'assets/meaning_{lang}.json'
+        data=json.loads(apk.read(name))
+        assert len(data)==37
+        for s,m in zip(book,data):
+            assert s['id']==m['id'] and len(m['verses'])==s['total_verses']
+            assert all(v.strip() for v in m['verses'])
+        assert apk.read(name)==(base/name).read_bytes()
+    name='assets/ui_languages.json'
+    dictionary=json.loads(apk.read(name))
+    assert all(len(variants)==3 and all(variants) for variants in dictionary.values())
+    assert apk.read(name)==(base/name).read_bytes()
+    print('4 bahasa lokal, 37 surah dan 564 ayat per bahasa; kamus UI',len(dictionary),'entri.')
     print('37 surah, 564 audio identik tanpa kompresi ZIP. Izin INTERNET tidak ada.')
 print('SHA256',hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest())

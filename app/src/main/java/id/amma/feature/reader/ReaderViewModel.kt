@@ -1,5 +1,7 @@
 package id.amma.feature.reader
 
+import id.amma.core.locale.tr
+
 import id.amma.core.audio.AudioPlaybackState
 import id.amma.core.audio.QuranAudioPlayer
 import id.amma.core.navigation.AmmaDestination
@@ -92,9 +94,9 @@ class ReaderViewModel(
     fun toggleBookmark(surahIndex: Int, verseIndex: Int) {
         val saved = progressRepository.toggleBookmark(surahIndex, verseIndex)
         if (saved) {
-            showMessage("Tanda ayat disimpan: ${surahs[surahIndex].transliteration} ${verseIndex + 1}")
+            showMessage(tr("Tanda ayat disimpan: {0} {1}", surahs[surahIndex].transliteration, verseIndex + 1))
         } else {
-            showMessage("Penanda dihapus")
+            showMessage(tr("Penanda dihapus"))
         }
     }
 

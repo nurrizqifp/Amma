@@ -1,5 +1,7 @@
 package id.amma.feature.island
 
+import id.amma.core.locale.tr
+
 import id.amma.core.navigation.AppNavigator
 import id.amma.data.repository.ProgressRepository
 import id.amma.domain.GamificationEngine
@@ -53,7 +55,7 @@ class IslandViewModel(
 
     fun dismissGuide() = progressRepository.markGuideSeen("guide_island")
 
-    fun notifyLocked(requiredSurahs: Int) = showMessage("Selesaikan $requiredSurahs surah dulu")
+    fun notifyLocked(requiredSurahs: Int) = showMessage(tr("Selesaikan {0} surah dulu", requiredSurahs))
 
     fun popBack() {
         navigator.popBack()

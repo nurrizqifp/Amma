@@ -74,10 +74,12 @@ class AppNavigator(
         }
         when (current.step) {
             MissionStep.EXPLORE -> popBack()
-            MissionStep.STORY -> replaceTop(current.copy(step = MissionStep.EXPLORE))
-            MissionStep.LISTEN -> replaceTop(current.copy(step = MissionStep.STORY))
-            MissionStep.SORT -> replaceTop(current.copy(step = MissionStep.LISTEN))
-            MissionStep.REVIEW -> replaceTop(current.copy(step = MissionStep.SORT))
+            MissionStep.LISTEN -> replaceTop(current.copy(step = MissionStep.EXPLORE))
+            MissionStep.CLOZE -> replaceTop(current.copy(step = MissionStep.LISTEN))
+            MissionStep.WRITE -> replaceTop(current.copy(step = MissionStep.CLOZE))
+            MissionStep.SORT -> replaceTop(current.copy(step = MissionStep.WRITE))
+            MissionStep.DRAW -> replaceTop(current.copy(step = MissionStep.SORT))
+            MissionStep.QUIZ -> replaceTop(current.copy(step = MissionStep.DRAW))
         }
     }
 }

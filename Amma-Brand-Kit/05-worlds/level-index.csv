@@ -1,0 +1,38 @@
+level,negeri,surah,tugas,gestur,ayat
+1,Negeri Awan,An-Nas,Seret perisai ke anak,Seret,1
+2,Negeri Awan,Al-Falaq,Angkat matahari ke langit,Seret naik,1
+3,Negeri Awan,Al-Ikhlas,Temukan satu bintang,Temukan,1
+4,Negeri Awan,Al-Lahab,Kumpulkan ranting ke keranjang,Seret dua objek,4
+5,Negeri Taman,An-Nasr,Sentuh tasbih tiga kali,Ketuk berulang,3
+6,Negeri Taman,Al-Kafirun,Temukan pasangan simbol ibadah,Pasangkan kartu,6
+7,Negeri Taman,Al-Kautsar,Alirkan air ke kebun,Seret,1
+8,Negeri Taman,Al-Ma’un,Bagikan kedua bekal,Seret dua objek,3
+9,Negeri Kafilah,Quraisy,Ikuti perjalanan musim dingin ke panas,Ketuk berurutan,2
+10,Negeri Kafilah,Al-Fil,Cari gajah di antara pohon,Temukan,1
+11,Negeri Kafilah,Al-Humazah,Tutup percakapan yang menyakiti,Seret,1
+12,Negeri Kafilah,Al-‘Asr,Ikuti waktu dari pagi ke malam,Ketuk berurutan,1
+13,Negeri Jejak,At-Takasur,Buka pasangan nikmat sehari-hari,Pasangkan kartu,8
+14,Negeri Jejak,Al-Qari’ah,Temukan serangga di antara daun,Temukan,4
+15,Negeri Jejak,Al-‘Adiyat,Ketuk kuda mengikuti derapnya,Ketuk berulang,1
+16,Negeri Jejak,Az-Zalzalah,Geser tanah ke kiri dan kanan,Usap dua arah,1
+17,Negeri Cahaya,Al-Bayyinah,Buka lembaran dengan usapan,Geser,2
+18,Negeri Cahaya,Al-Qadr,Telusuri malam hingga fajar,Ketuk berurutan,5
+19,Negeri Cahaya,Al-‘Alaq,Seret pena ke buku,Seret,4
+20,Negeri Cahaya,At-Tin,Temukan pasangan buah dan gunung,Pasangkan kartu,1
+21,Negeri Pagi,Asy-Syarh,Angkat beban dari punggung,Seret naik,2
+22,Negeri Pagi,Ad-Duha,Usap malam menuju pagi,Geser,1
+23,Negeri Pagi,Al-Lail,Ikuti senja sampai malam,Ketuk berurutan,1
+24,Negeri Pagi,Asy-Syams,Cari matahari di balik awan,Temukan,1
+25,Negeri Pagi,Al-Balad,Bawa bekal ke puncak,Seret naik,14
+26,Negeri Langit,Al-Fajr,Bangunkan fajar dengan tiga ketukan,Ketuk berulang,1
+27,Negeri Langit,Al-Gasyiyah,Amati unta, langit, lalu gunung,Ketuk berurutan,17
+28,Negeri Langit,Al-A‘la,Pasangkan tumbuhan sejenis,Pasangkan kartu,4
+29,Negeri Langit,At-Tariq,Naikkan bintang menembus malam,Seret naik,3
+30,Negeri Langit,Al-Buruj,Pasangkan benda langit,Pasangkan kartu,1
+31,Negeri Perenungan,Al-Insyiqaq,Geser awan membuka langit,Geser,1
+32,Negeri Perenungan,Al-Mutaffifin,Letakkan dua buah pada timbangan,Seret dua objek,3
+33,Negeri Perenungan,Al-Infitar,Temukan bintang yang tersebar,Temukan,2
+34,Negeri Perenungan,At-Takwir,Geser matahari ke balik bukit,Geser,1
+35,Negeri Tanda Alam,‘Abasa,Ikuti hujan hingga panen,Ketuk berurutan,25
+36,Negeri Tanda Alam,An-Nazi‘at,Susun bentang bumi dan gunung,Seret dua objek,32
+37,Negeri Tanda Alam,An-Naba’,Urutkan awan, hujan dan tanaman,Ketuk berurutan,14

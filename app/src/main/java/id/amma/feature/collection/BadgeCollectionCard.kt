@@ -1,5 +1,7 @@
 package id.amma.feature.collection
 
+import id.amma.core.locale.tr
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChip
@@ -59,29 +62,36 @@ fun BadgeCollectionCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Lencana",
+                    text = tr("Lencana"),
                     style = MaterialTheme.typography.titleMedium,
                     color = AmmaInk,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = !showAllBadges,
-                        onClick = { showAllBadges = false },
-                        label = { Text("$completedCount", maxLines = 1) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = AmmaPrimaryContainer,
-                            selectedLabelColor = AmmaOnPrimaryContainer,
-                        ),
-                    )
-                    FilterChip(
-                        selected = showAllBadges,
-                        onClick = { showAllBadges = true },
-                        label = { Text("37", maxLines = 1) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = AmmaPrimaryContainer,
-                            selectedLabelColor = AmmaOnPrimaryContainer,
-                        ),
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(false to "$completedCount", true to "37").forEach { (isAll, countLabel) ->
+                        val active = showAllBadges == isAll
+                        Surface(
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            shape = id.amma.core.designsystem.PillShape,
+                            color = if (active) AmmaPrimaryContainer else AmmaSurfaceSubtle,
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.5.dp,
+                                if (active) id.amma.core.designsystem.AmmaPrimary else id.amma.core.designsystem.AmmaOutline,
+                            ),
+                            onClick = { showAllBadges = isAll },
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            ) {
+                                Text(
+                                    text = countLabel,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (active) AmmaOnPrimaryContainer else AmmaInkSecondary,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -92,7 +102,7 @@ fun BadgeCollectionCard(
                     color = AmmaSurfaceSubtle,
                 ) {
                     Text(
-                        text = "Belum ada lencana",
+                        text = tr("Belum ada lencana"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = AmmaInkSecondary,
                         textAlign = TextAlign.Center,

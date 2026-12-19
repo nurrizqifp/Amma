@@ -1,5 +1,7 @@
 package id.amma.feature.gameplay
 
+import id.amma.core.locale.tr
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -123,22 +126,22 @@ fun ExploreStepContent(
     val quest = catalogItem.quest
 
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (showGuide) {
             val guideBody = when (quest.gameplayType) {
-                GameplayType.FIND -> "Cari lalu ketuk gambar yang diminta Nuri di kotak bawah!"
-                GameplayType.MATCH -> "Ketuk dua kartu untuk mencari pasangan yang sama!"
-                GameplayType.ORDER -> "Ketuk gambar dari nomor 1, 2, lalu 3 secara berurutan."
-                GameplayType.TAP -> "Ketuk gambar besarnya 3 kali!"
-                GameplayType.SHAKE -> "Geser ke kiri dan kanan sampai dua sisi menyala!"
+                GameplayType.FIND -> tr("Cari lalu ketuk gambar yang diminta Nuri di kotak bawah!")
+                GameplayType.MATCH -> tr("Ketuk dua kartu untuk mencari pasangan yang sama!")
+                GameplayType.ORDER -> tr("Ketuk gambar dari nomor 1, 2, lalu 3 secara berurutan.")
+                GameplayType.TAP -> tr("Ketuk gambar besarnya 3 kali!")
+                GameplayType.SHAKE -> tr("Geser ke kiri dan kanan sampai dua sisi menyala!")
                 GameplayType.DRAG, GameplayType.UP, GameplayType.PAIR, GameplayType.SLIDE ->
-                    "Seret gambar langsung ke lingkaran target, atau ketuk juga boleh!"
+                    tr("Seret gambar langsung ke lingkaran target, atau ketuk juga boleh!")
             }
             NuriStepGuideCard(
-                steps = listOf(GuideStepContent(title = "Cara Main", message = guideBody)),
+                steps = listOf(GuideStepContent(title = tr("Cara Main"), message = guideBody)),
                 visible = true,
                 onDismissOrFinish = onGuideDismiss,
             )
@@ -159,7 +162,7 @@ fun ExploreStepContent(
             GameplayType.FIND, GameplayType.ORDER, GameplayType.TAP ->
                 PickGame(surahIndex = surahIndex, ageGroup = ageGroup, onFinish = onCompleted)
             GameplayType.DRAG, GameplayType.UP, GameplayType.PAIR, GameplayType.SHAKE, GameplayType.SLIDE ->
-                DragGame(surahIndex = surahIndex, ageGroup = ageGroup, onFinish = onCompleted)
+                DragGame(surahIndex = surahIndex, ageGroup = ageGroup, onFinish = onCompleted, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -169,10 +172,12 @@ private fun DragGame(
     surahIndex: Int,
     ageGroup: AgeGroup,
     onFinish: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val catalogItem = WorldCatalogDataSource.surahCatalog[surahIndex]
     val quest = catalogItem.quest
     val mode = quest.gameplayType
+    val sfx = id.amma.core.feedback.LocalFeedback.current
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -192,6 +197,7 @@ private fun DragGame(
 
     LaunchedEffect(isComplete) {
         if (isComplete) {
+            if (mode == GameplayType.SHAKE) sfx?.play(id.amma.core.feedback.Cue.CORRECT)
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             delay(420)
             onFinish()
@@ -225,11 +231,11 @@ private fun DragGame(
         0f
     }
 
-    SectionCard(modifier = Modifier.fillMaxWidth()) {
+    SectionCard(modifier = modifier.fillMaxWidth()) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(310.dp)
+                .fillMaxSize()
                 .padding(10.dp),
         ) {
             val arenaW = constraints.maxWidth.toFloat()
@@ -244,7 +250,7 @@ private fun DragGame(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(225.dp)
+                    .fillMaxHeight(.78f)
                     .align(Alignment.Center)
                     .clip(TileShape),
                 contentScale = ContentScale.Crop,
@@ -264,7 +270,7 @@ private fun DragGame(
                         isHoveringTarget -> 1.14f
                         else -> 1f
                     },
-                    animationSpec = SpringPlayful,
+                    animationSpec = if (reduceMotion) tween(0) else SpringPlayful,
                     label = "targetScale",
                 )
                 val targetBorderColor by animateColorAsState(
@@ -328,6 +334,7 @@ private fun DragGame(
                             if (sel != null && sel !in placed) {
                                 placed = placed + sel
                                 selectedTapItem = null
+                                sfx?.play(id.amma.core.feedback.Cue.DROP)
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             }
                         },
@@ -379,12 +386,12 @@ private fun DragGame(
                 ) {
                     val leftScale by animateFloatAsState(
                         targetValue = if (reachedLeft) 1.06f else 1f,
-                        animationSpec = SpringPlayful,
+                        animationSpec = if (reduceMotion) tween(0) else SpringPlayful,
                         label = "leftPill",
                     )
                     val rightScale by animateFloatAsState(
                         targetValue = if (reachedRight) 1.06f else 1f,
-                        animationSpec = SpringPlayful,
+                        animationSpec = if (reduceMotion) tween(0) else SpringPlayful,
                         label = "rightPill",
                     )
                     Surface(
@@ -394,7 +401,7 @@ private fun DragGame(
                         border = BorderStroke(1.5.dp, if (reachedLeft) AmmaSuccess else AmmaOutline),
                     ) {
                         Text(
-                            text = if (reachedLeft) "✓ Kiri" else "← Kiri",
+                            text = if (reachedLeft) tr("✓ Kiri") else tr("← Kiri"),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (reachedLeft) AmmaSuccess else AmmaInk,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
@@ -407,7 +414,7 @@ private fun DragGame(
                         border = BorderStroke(1.5.dp, if (reachedRight) AmmaSuccess else AmmaOutline),
                     ) {
                         Text(
-                            text = if (reachedRight) "Kanan ✓" else "Kanan →",
+                            text = if (reachedRight) tr("Kanan ✓") else tr("Kanan →"),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (reachedRight) AmmaSuccess else AmmaInk,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
@@ -434,7 +441,7 @@ private fun DragGame(
 
                         val itemScale by animateFloatAsState(
                             targetValue = if (isDragging || selectedTapItem == itemIdx) 1.1f else 1f,
-                            animationSpec = SpringPlayful,
+                            animationSpec = if (reduceMotion) tween(0) else SpringPlayful,
                             label = "dragItemScale",
                         )
 
@@ -464,12 +471,13 @@ private fun DragGame(
                                         onDragStart = {
                                             activeDraggingItem = itemIdx
                                             selectedTapItem = null
+                                            sfx?.play(id.amma.core.feedback.Cue.PICKUP)
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         },
                                         onDragCancel = {
                                             activeDraggingItem = null
                                             isHoveringTarget = false
-                                            scope.launch { dragOffset.animateTo(Offset.Zero, SpringOffset) }
+                                            scope.launch { if(reduceMotion) dragOffset.snapTo(Offset.Zero) else dragOffset.animateTo(Offset.Zero, SpringOffset) }
                                         },
                                         onDragEnd = {
                                             val finalCenter = baseCenter + dragOffset.value
@@ -479,15 +487,17 @@ private fun DragGame(
                                                 val dist = (finalCenter - targetCenter).getDistance()
                                                 if (dist < snapRadiusPx) {
                                                     scope.launch {
-                                                        dragOffset.animateTo(targetCenter - baseCenter, SpringOffset)
+                                                        if(reduceMotion) dragOffset.snapTo(targetCenter - baseCenter) else dragOffset.animateTo(targetCenter - baseCenter, SpringOffset)
                                                     }
                                                     placed = placed + itemIdx
+                                                    sfx?.play(id.amma.core.feedback.Cue.DROP)
                                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                                 } else {
-                                                    scope.launch { dragOffset.animateTo(Offset.Zero, SpringOffset) }
+                                                    sfx?.play(id.amma.core.feedback.Cue.RETRY)
+                                                    scope.launch { if(reduceMotion) dragOffset.snapTo(Offset.Zero) else dragOffset.animateTo(Offset.Zero, SpringOffset) }
                                                 }
                                             } else {
-                                                scope.launch { dragOffset.animateTo(Offset.Zero, SpringOffset) }
+                                                scope.launch { if(reduceMotion) dragOffset.snapTo(Offset.Zero) else dragOffset.animateTo(Offset.Zero, SpringOffset) }
                                             }
                                         },
                                     ) { change, delta ->
@@ -551,9 +561,11 @@ private fun PickGame(
     ageGroup: AgeGroup,
     onFinish: () -> Unit,
 ) {
+    val reduceMotion = rememberReduceMotion()
     val catalogItem = WorldCatalogDataSource.surahCatalog[surahIndex]
     val quest = catalogItem.quest
     val mode = quest.gameplayType
+    val sfx = id.amma.core.feedback.LocalFeedback.current
     val haptic = LocalHapticFeedback.current
 
     var step by remember(surahIndex) { mutableIntStateOf(0) }
@@ -576,6 +588,7 @@ private fun PickGame(
 
     LaunchedEffect(solved) {
         if (solved) {
+            sfx?.play(id.amma.core.feedback.Cue.CORRECT)
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             delay(400)
             onFinish()
@@ -618,7 +631,7 @@ private fun PickGame(
                     val filled = slot < step
                     val slotScale by animateFloatAsState(
                         targetValue = if (filled) 1.04f else 1f,
-                        animationSpec = SpringPlayful,
+                        animationSpec = if (reduceMotion) tween(0) else SpringPlayful,
                         label = "orderSlot$slot",
                     )
                     SectionCard(
@@ -657,7 +670,7 @@ private fun PickGame(
                 }
                 val scale by animateFloatAsState(
                     targetValue = if (pulse) 1.1f else 1f,
-                    animationSpec = SpringPlayful,
+                    animationSpec = if (reduceMotion) tween(0) else SpringPlayful,
                     label = "tapBounce",
                 )
                 SectionCard(
@@ -769,8 +782,10 @@ private fun MemoryGame(
     ageGroup: AgeGroup,
     onFinish: () -> Unit,
 ) {
+    val reduceMotion = rememberReduceMotion()
     val catalogItem = WorldCatalogDataSource.surahCatalog[surahIndex]
     val quest = catalogItem.quest
+    val sfx = id.amma.core.feedback.LocalFeedback.current
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     val pairCount = ageGroup.memoryPairs.coerceIn(2, 3)
@@ -786,6 +801,7 @@ private fun MemoryGame(
             delay(480)
             if (cards[opened[0]] == cards[opened[1]]) {
                 matched = matched + opened
+                sfx?.play(id.amma.core.feedback.Cue.MATCH)
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
             opened = emptyList()
@@ -823,7 +839,7 @@ private fun MemoryGame(
                     val isFlipped = isMatched || k in opened
                     val rotationY by animateFloatAsState(
                         targetValue = if (isFlipped) 180f else 0f,
-                        animationSpec = tween(260, easing = EaseOutStrong),
+                        animationSpec = tween(if(reduceMotion)0 else 260, easing = EaseOutStrong),
                         label = "cardFlip$k",
                     )
                     val showFront = rotationY > 90f
@@ -850,6 +866,7 @@ private fun MemoryGame(
                         borderColor = border,
                         onClick = {
                             if (!isFlipped && opened.size < 2) {
+                                sfx?.play(id.amma.core.feedback.Cue.FLIP)
                                 opened = opened + k
                             }
                         },
@@ -876,7 +893,7 @@ private fun MemoryGame(
                             } else {
                                 Icon(
                                     imageVector = AmmaIcons.Sparkle,
-                                    contentDescription = "Kartu tertutup",
+                                    contentDescription = tr("Kartu tertutup"),
                                     tint = Color.White.copy(alpha = 0.9f),
                                     modifier = Modifier.size(28.dp),
                                 )

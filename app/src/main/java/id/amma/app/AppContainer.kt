@@ -1,5 +1,7 @@
 package id.amma.app
 
+import id.amma.core.locale.tr
+
 import android.content.Context
 import id.amma.core.audio.QuranAudioPlayer
 import id.amma.core.navigation.AppNavigator
@@ -40,8 +42,20 @@ class AppContainer(appContext: Context) {
         ),
     )
 
+    val learnerProfile = id.amma.feature.onboarding.LearnerProfileStore(appContext, scope, progressRepository.progress.value.ageGroup)
+
+    val feedback = id.amma.core.feedback.Feedback(appContext)
+    val feedbackSettings = id.amma.data.local.FeedbackSettings(appContext, scope) {
+        showMessage(tr("Pengaturan tidak dapat diakses"))
+    }
+    val audioCoordinator = id.amma.core.audio.AudioCoordinator(appContext, feedback)
+    val guidanceEngine = id.amma.domain.GuidanceEngine(appContext, scope)
+
     val audioPlayer: QuranAudioPlayer = QuranAudioPlayer(
         assets = appContext.assets,
+        onPlayback = { active ->
+            if (active) audioCoordinator.onRecitationStartOrResume() else audioCoordinator.onRecitationPauseOrStop()
+        },
         onError = { message -> showMessage(message) },
     )
 
@@ -98,7 +112,9 @@ class AppContainer(appContext: Context) {
     val profileViewModel: ProfileViewModel = ProfileViewModel(
         surahRepository = surahRepository,
         progressRepository = progressRepository,
+        learnerProfile = learnerProfile,
         navigator = navigator,
+        showMessage = ::showMessage,
         onReplayTutorialRequested = {
             exploreViewModel.focusWorldForSurah(progressRepository.progress.value.activeSurahIndex)
             onboardingController.replay()
@@ -116,6 +132,7 @@ class AppContainer(appContext: Context) {
 
     fun shutdown() {
         audioPlayer.release()
+        audioCoordinator.release()
         scope.cancel()
     }
 }

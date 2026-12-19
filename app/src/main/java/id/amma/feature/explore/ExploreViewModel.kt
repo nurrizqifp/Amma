@@ -2,6 +2,7 @@ package id.amma.feature.explore
 
 import id.amma.core.navigation.AmmaDestination
 import id.amma.core.navigation.AppNavigator
+import id.amma.core.navigation.MainTab
 import id.amma.data.local.WorldCatalogDataSource
 import id.amma.data.repository.ProgressRepository
 import id.amma.data.repository.SurahRepository
@@ -67,9 +68,9 @@ class ExploreViewModel(
 
     fun openAtlas() = navigator.navigate(AmmaDestination.WorldAtlas)
 
-    fun openIsland() = navigator.navigate(AmmaDestination.Island)
+    fun openIsland() = navigator.switchTab(MainTab.ISLAND)
 
-    fun openProgress() = navigator.navigate(AmmaDestination.Progress)
+    fun openProgress() = navigator.switchTab(MainTab.PROFILE)
 
     fun openSurah(surahIndex: Int) = navigator.navigate(AmmaDestination.SurahDetail(surahIndex))
 

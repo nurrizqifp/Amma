@@ -1,0 +1,2417 @@
+{
+ "Bunga Pulauku terbuka!": [
+  "Island flower unlocked!",
+  "岛屿鲜花已解锁！",
+  "تم فتح زهرة الجزيرة!"
+ ],
+ "Air Mancur Pulauku terbuka!": [
+  "Island fountain unlocked!",
+  "岛屿喷泉已解锁！",
+  "تم فتح نافورة الجزيرة!"
+ ],
+ "Mahkota Nuri terbuka!": [
+  "Nuri's crown unlocked!",
+  "努里的皇冠已解锁！",
+  "تم فتح تاج نوري!"
+ ],
+ "Pengaturan tidak dapat diakses": [
+  "Settings unavailable",
+  "无法访问设置",
+  "تعذر فتح الإعدادات"
+ ],
+ "Suara & gerakan": [
+  "Sound & motion",
+  "声音与动画",
+  "الصوت والحركة"
+ ],
+ "Efek suara": [
+  "Sound effects",
+  "音效",
+  "المؤثرات الصوتية"
+ ],
+ "Volume efek  {0}%": [
+  "Effects volume {0}%",
+  "音效音量 {0}%",
+  "مستوى الصوت {0}%"
+ ],
+ "Volume efek suara": [
+  "Sound effect volume",
+  "音效音量",
+  "مستوى المؤثرات الصوتية"
+ ],
+ "Getaran": [
+  "Vibration",
+  "振动",
+  "الاهتزاز"
+ ],
+ "Kurangi animasi": [
+  "Reduce motion",
+  "减少动画",
+  "تقليل الحركة"
+ ],
+ "Progres": [
+  "Progress",
+  "进度",
+  "التقدم"
+ ],
+ "{0}h": [
+  "{0}d",
+  "{0}天",
+  "{0} يوم"
+ ],
+ "Streak": [
+  "Streak",
+  "连续学习",
+  "أيام متتالية"
+ ],
+ "Hari ini": [
+  "Today",
+  "今天",
+  "اليوم"
+ ],
+ "Murajaah": [
+  "Review",
+  "复习",
+  "مراجعة"
+ ],
+ "Usia & Panduan": [
+  "Age & guidance",
+  "年龄与引导",
+  "العمر والإرشاد"
+ ],
+ "Ulangi Tutorial": [
+  "Replay tutorial",
+  "重看教程",
+  "إعادة الدليل"
+ ],
+ "Sumber": [
+  "Sources",
+  "来源",
+  "المصادر"
+ ],
+ "Offline": [
+  "Offline",
+  "离线",
+  "دون اتصال"
+ ],
+ "Lihat sumber": [
+  "View sources",
+  "查看来源",
+  "عرض المصادر"
+ ],
+ "Murotal: Misyari Rasyid Alafasy (EveryAyah)\nTeks: Quran JSON 3.1.2 (Risan Bagja Pradana, CC BY-SA 4.0)\nTerjemahan: Kementerian Agama RI\nHuruf: Amiri Quran & Nunito (SIL OFL 1.1)": [
+  "Recitation: Mishary Alafasy (EveryAyah)\nText and translations: Quran JSON 3.1.2 (CC BY-SA 4.0)\nArabic explanation: Al-Tafsir Al-Muyassar (QuranEnc)\nFonts: Amiri Quran & Nunito (SIL OFL 1.1)",
+  "诵读：Mishary Alafasy (EveryAyah)\n经文与译文：Quran JSON 3.1.2 (CC BY-SA 4.0)\n阿语简释：Al-Tafsir Al-Muyassar (QuranEnc)\n字体：Amiri Quran 与 Nunito",
+  "التلاوة: مشاري العفاسي (EveryAyah)\nالنص والترجمات: Quran JSON 3.1.2\nالتفسير الميسر: QuranEnc\nالخطوط: Amiri Quran وNunito"
+ ],
+ "Rumpang · {0}/{1}": [
+  "Fill in · {0}/{1}",
+  "填空 · {0}/{1}",
+  "أكمل الفراغ · {0}/{1}"
+ ],
+ "{0}/{1} ayat": [
+  "{0}/{1} verses",
+  "{0}/{1}节",
+  "{0}/{1} آية"
+ ],
+ "{0} Lengkap!": [
+  "{0} complete!",
+  "{0} 已完成！",
+  "اكتملت {0}!"
+ ],
+ "Ulangi": [
+  "Retry",
+  "重试",
+  "أعد المحاولة"
+ ],
+ "Lanjut": [
+  "Continue",
+  "继续",
+  "تابع"
+ ],
+ "Kembali": [
+  "Back",
+  "返回",
+  "رجوع"
+ ],
+ "Dengar Dulu Yuk": [
+  "Listen first",
+  "先听一听",
+  "استمع أولاً"
+ ],
+ "Ketuk ikon suara untuk mendengar bacaan ayat ini.": [
+  "Tap the sound icon to hear this verse.",
+  "点击声音图标听诵读。",
+  "اضغط على رمز الصوت لسماع الآية."
+ ],
+ "Lengkapi Kata Kosong": [
+  "Fill in the missing word",
+  "填入缺失的词",
+  "أكمل الكلمة الناقصة"
+ ],
+ "Seret atau ketuk kata Arab di bawah ke kotak kosong!": [
+  "Drag or tap an Arabic word into the blank!",
+  "拖动或点击阿拉伯语单词填空！",
+  "اسحب أو اضغط على الكلمة العربية لملء الفراغ!"
+ ],
+ "Ayat {0}": [
+  "Verse {0}",
+  "第{0}节",
+  "الآية {0}"
+ ],
+ "Arti": [
+  "Meaning",
+  "释义",
+  "المعنى"
+ ],
+ "Dengar ayat {0}": [
+  "Listen to verse {0}",
+  "听第{0}节",
+  "استمع إلى الآية {0}"
+ ],
+ "Selesai": [
+  "Done",
+  "完成",
+  "تم"
+ ],
+ "Berikutnya": [
+  "Next",
+  "下一步",
+  "التالي"
+ ],
+ "Kuis Makna": [
+  "Meaning quiz",
+  "释义问答",
+  "اختبار المعاني"
+ ],
+ "Hebat! Jawabanmu tepat!": [
+  "Great! Correct answer!",
+  "太棒了！答对了！",
+  "أحسنت! إجابة صحيحة!"
+ ],
+ "Hampir benar! Yuk coba pilihan lain.": [
+  "Almost! Try another choice.",
+  "差一点！再试试。",
+  "اقتربت! جرب خياراً آخر."
+ ],
+ "Cari lalu ketuk gambar yang diminta Nuri di kotak bawah!": [
+  "Find and tap the picture Nuri asks for!",
+  "找到并点击努里指定的图片！",
+  "ابحث عن الصورة التي يطلبها نوري واضغط عليها!"
+ ],
+ "Ketuk dua kartu untuk mencari pasangan yang sama!": [
+  "Tap two cards to find a matching pair!",
+  "点击两张卡片找配对！",
+  "اضغط على بطاقتين للعثور على الزوج المتطابق!"
+ ],
+ "Ketuk gambar dari nomor 1, 2, lalu 3 secara berurutan.": [
+  "Tap the pictures in order: 1, 2, 3.",
+  "按1、2、3的顺序点击图片。",
+  "اضغط على الصور بالترتيب: ١، ٢، ٣."
+ ],
+ "Ketuk gambar besarnya 3 kali!": [
+  "Tap the big picture three times!",
+  "点击大图三次！",
+  "اضغط على الصورة الكبيرة ثلاث مرات!"
+ ],
+ "Geser ke kiri dan kanan sampai dua sisi menyala!": [
+  "Swipe left and right until both sides light up!",
+  "左右滑动，直到两侧亮起！",
+  "اسحب يميناً ويساراً حتى يضيء الجانبان!"
+ ],
+ "Seret gambar langsung ke lingkaran target, atau ketuk juga boleh!": [
+  "Drag the picture to the target or tap it!",
+  "将图片拖到目标或点击它！",
+  "اسحب الصورة إلى الهدف أو اضغط عليها!"
+ ],
+ "Cara Main": [
+  "How to play",
+  "玩法",
+  "طريقة اللعب"
+ ],
+ "✓ Kiri": [
+  "✓ Left",
+  "✓ 左",
+  "✓ اليسار"
+ ],
+ "← Kiri": [
+  "← Left",
+  "← 左",
+  "← اليسار"
+ ],
+ "Kanan ✓": [
+  "Right ✓",
+  "右 ✓",
+  "اليمين ✓"
+ ],
+ "Kanan →": [
+  "Right →",
+  "右 →",
+  "اليمين →"
+ ],
+ "Kartu tertutup": [
+  "Hidden card",
+  "隐藏卡片",
+  "بطاقة مخفية"
+ ],
+ "Pilih dunia": [
+  "Choose a world",
+  "选择世界",
+  "اختر عالماً"
+ ],
+ "Pulauku dan Nuri": [
+  "My island and Nuri",
+  "我的岛屿与努里",
+  "جزيرتي ونوري"
+ ],
+ "Pulauku": [
+  "My island",
+  "我的岛屿",
+  "جزيرتي"
+ ],
+ "Progres dan lencana": [
+  "Progress and badges",
+  "进度与徽章",
+  "التقدم والشارات"
+ ],
+ "{0} ayat · {1}/37": [
+  "{0} verses · {1}/37",
+  "{0}节 · {1}/37",
+  "{0} آية · {1}/37"
+ ],
+ "Mulai": [
+  "Start",
+  "开始",
+  "ابدأ"
+ ],
+ "{0} belum terbuka": [
+  "{0} is locked",
+  "{0} 尚未解锁",
+  "{0} مغلقة"
+ ],
+ "Yuk selesaikan {0} dulu ya!": [
+  "Finish {0} first!",
+  "请先完成 {0}！",
+  "أكمل {0} أولاً!"
+ ],
+ "Baca Dulu": [
+  "Read first",
+  "先阅读",
+  "اقرأ أولاً"
+ ],
+ "Main {0}": [
+  "Play {0}",
+  "体验 {0}",
+  "العب {0}"
+ ],
+ "Atlas 9 Negeri": [
+  "Atlas of 9 worlds",
+  "九大世界地图",
+  "أطلس العوالم التسعة"
+ ],
+ "Tanda ayat disimpan: {0} {1}": [
+  "Verse bookmarked: {0} {1}",
+  "已收藏：{0} {1}",
+  "تم حفظ الآية: {0} {1}"
+ ],
+ "Penanda dihapus": [
+  "Bookmark removed",
+  "已取消收藏",
+  "تم حذف العلامة"
+ ],
+ "Mushaf": [
+  "Quran",
+  "古兰经",
+  "المصحف"
+ ],
+ "Cari surah...": [
+  "Find a surah…",
+  "查找章节…",
+  "ابحث عن سورة…"
+ ],
+ "Hapus": [
+  "Clear",
+  "清除",
+  "مسح"
+ ],
+ "Reset Pencarian": [
+  "Reset search",
+  "重置搜索",
+  "إعادة البحث"
+ ],
+ "Ditandai": [
+  "Bookmarked",
+  "已收藏",
+  "محفوظ"
+ ],
+ "QS {0} · {1} · {2} ayat": [
+  "Quran {0} · {1} · {2} verses",
+  "第{0}章 · {1} · {2}节",
+  "السورة {0} · {1} · {2} آية"
+ ],
+ "{0} ayat": [
+  "{0} verses",
+  "{0}节",
+  "{0} آية"
+ ],
+ "Latihan ayat rumpang": [
+  "Fill-in practice",
+  "填空练习",
+  "تدريب الفراغات"
+ ],
+ "Rumpang": [
+  "Fill in",
+  "填空",
+  "أكمل الفراغ"
+ ],
+ "Berhenti": [
+  "Stop",
+  "停止",
+  "توقف"
+ ],
+ "Tandai ayat {0}": [
+  "Bookmark verse {0}",
+  "收藏第{0}节",
+  "احفظ الآية {0}"
+ ],
+ "Jeda": [
+  "Pause",
+  "暂停",
+  "إيقاف مؤقت"
+ ],
+ "Putar ayat {0}": [
+  "Play verse {0}",
+  "播放第{0}节",
+  "شغّل الآية {0}"
+ ],
+ "Buka hadiah": [
+  "Open reward",
+  "打开奖励",
+  "افتح المكافأة"
+ ],
+ "Ketuk atau usap ke atas!": [
+  "Tap or swipe up!",
+  "点击或向上滑动！",
+  "اضغط أو اسحب لأعلى!"
+ ],
+ "Langkah 2/2 · Level Terbuka": [
+  "Step 2/2 · Level unlocked",
+  "第2/2步 · 关卡已解锁",
+  "٢/٢ · تم فتح المستوى"
+ ],
+ "{0} Terbuka!": [
+  "{0} unlocked!",
+  "{0} 已解锁！",
+  "تم فتح {0}!"
+ ],
+ "\nNegeri baru: {0}!": [
+  "\nNew world: {0}!",
+  "\n新世界：{0}！",
+  "\nعالم جديد: {0}!"
+ ],
+ "Langkah 1/2 · +30 XP": [
+  "Step 1/2 · +30 XP",
+  "第1/2步 · +30 XP",
+  "١/٢ · +30 XP"
+ ],
+ "Hore! Lencana {0}": [
+  "Hooray! {0} badge",
+  "太棒了！{0} 徽章",
+  "رائع! شارة {0}"
+ ],
+ "Lihat Level Baru": [
+  "View new level",
+  "查看新关卡",
+  "عرض المستوى الجديد"
+ ],
+ "Ke Peta": [
+  "To map",
+  "返回地图",
+  "إلى الخريطة"
+ ],
+ "Kuis": [
+  "Quiz",
+  "问答",
+  "اختبار"
+ ],
+ "Paham!": [
+  "Got it!",
+  "明白了！",
+  "فهمت!"
+ ],
+ "Panduan Nuri": [
+  "Nuri's guide",
+  "努里的指南",
+  "دليل نوري"
+ ],
+ "Lewati": [
+  "Skip",
+  "跳过",
+  "تخطَّ"
+ ],
+ "Level Baru Terbuka!": [
+  "New level unlocked!",
+  "新关卡已解锁！",
+  "تم فتح مستوى جديد!"
+ ],
+ "Ayo Mulai {0}": [
+  "Let's start {0}",
+  "开始 {0} 吧",
+  "لنبدأ {0}"
+ ],
+ "{0} siap dimainkan.": [
+  "{0} is ready to play.",
+  "{0} 可以开始了。",
+  "{0} جاهزة للعب."
+ ],
+ " Negeri {0} terbuka!": [
+  " {0} unlocked!",
+  " {0} 已解锁！",
+  " تم فتح {0}!"
+ ],
+ "Ketuk ikon {0} di peta atau tekan Buka sekarang!": [
+  "Tap the {0} icon on the map to start!",
+  "点击地图上的 {0} 图标开始！",
+  "اضغط على رمز {0} في الخريطة للبدء!"
+ ],
+ "Tutup": [
+  "Close",
+  "关闭",
+  "إغلاق"
+ ],
+ "Lihat Caranya": [
+  "Show me",
+  "给我看看",
+  "أرني الطريقة"
+ ],
+ "Buka {0}": [
+  "Open {0}",
+  "打开 {0}",
+  "افتح {0}"
+ ],
+ "Dunia petualanganmu": [
+  "Your adventure world",
+  "你的冒险世界",
+  "عالم مغامرتك"
+ ],
+ "Usap untuk menjelajah!": [
+  "Swipe to explore!",
+  "滑动来探索！",
+  "اسحب للاستكشاف!"
+ ],
+ "Level Surah": [
+  "Surah level",
+  "章节关卡",
+  "مستوى السورة"
+ ],
+ "Buka misi pertamamu!": [
+  "Open your first mission!",
+  "开启你的第一个任务！",
+  "افتح مهمتك الأولى!"
+ ],
+ "XP & Pencapaian": [
+  "XP & achievements",
+  "经验与成就",
+  "النقاط والإنجازات"
+ ],
+ "Kumpulkan XP dari setiap misi.": [
+  "Collect XP from each mission.",
+  "每个任务都能获得经验。",
+  "اجمع النقاط من كل مهمة."
+ ],
+ "Misi aktif": [
+  "Active mission",
+  "当前任务",
+  "المهمة الحالية"
+ ],
+ "Temukan tantangan seru.": [
+  "Discover fun challenges.",
+  "发现有趣的挑战。",
+  "اكتشف تحديات ممتعة."
+ ],
+ "Pulauku & Nuri": [
+  "My island & Nuri",
+  "我的岛屿与努里",
+  "جزيرتي ونوري"
+ ],
+ "Kembangkan pulaumu.": [
+  "Grow your island.",
+  "建设你的岛屿。",
+  "طوّر جزيرتك."
+ ],
+ "Temukan 37 surah di 9 negeri.": [
+  "Discover 37 surahs across 9 worlds.",
+  "探索九个世界中的37章。",
+  "اكتشف ٣٧ سورة في تسعة عوالم."
+ ],
+ "Baca dan dengarkan ayat di sini.": [
+  "Read and listen to verses here.",
+  "在这里阅读和听诵经文。",
+  "اقرأ الآيات واستمع إليها هنا."
+ ],
+ "Nuri menyapa": [
+  "Nuri greets you",
+  "努里打招呼",
+  "نوري يحييك"
+ ],
+ "Nuri menjelaskan langkah": [
+  "Nuri explains the step",
+  "努里讲解步骤",
+  "نوري يشرح الخطوة"
+ ],
+ "Nuri senang": [
+  "Happy Nuri",
+  "开心的努里",
+  "نوري سعيد"
+ ],
+ "Nuri merayakan": [
+  "Nuri celebrates",
+  "努里庆祝",
+  "نوري يحتفل"
+ ],
+ "Panduan {0} dari {1}: {2}. {3}": [
+  "Guide {0} of {1}: {2}. {3}",
+  "指南 {0}/{1}：{2}。{3}",
+  "الدليل {0} من {1}: {2}. {3}"
+ ],
+ "Lencana": [
+  "Badges",
+  "徽章",
+  "الشارات"
+ ],
+ "Belum ada lencana": [
+  "No badges yet",
+  "暂无徽章",
+  "لا شارات بعد"
+ ],
+ "Selesaikan {0} surah dulu": [
+  "Complete {0} surahs first",
+  "请先完成{0}章",
+  "أكمل {0} سورة أولاً"
+ ],
+ "Hias Pulauku!": [
+  "Decorate my island!",
+  "装饰我的岛屿！",
+  "زيّن جزيرتي!"
+ ],
+ "Seret hiasan ke pulau, atau ketuk Nuri biar melompat senang!": [
+  "Drag decorations onto the island or tap Nuri to make him jump!",
+  "拖动装饰到岛上，或点击努里让他跳起来！",
+  "اسحب الزينة إلى الجزيرة أو اضغط على نوري ليقفز!"
+ ],
+ "Pulau": [
+  "Island",
+  "岛屿",
+  "جزيرة"
+ ],
+ "Bunga": [
+  "Flower",
+  "花朵",
+  "زهرة"
+ ],
+ "Air Mancur": [
+  "Fountain",
+  "喷泉",
+  "نافورة"
+ ],
+ "Mahkota": [
+  "Crown",
+  "皇冠",
+  "تاج"
+ ],
+ "{0} surah": [
+  "{0} surahs",
+  "{0}章",
+  "{0} سورة"
+ ],
+ "Terpasang": [
+  "Equipped",
+  "已装备",
+  "مجهّز"
+ ],
+ "Pasang": [
+  "Equip",
+  "装备",
+  "تجهيز"
+ ],
+ "Dengarkan satu ayat": [
+  "Listen to one verse",
+  "听完一节经文",
+  "استمع إلى آية كاملة"
+ ],
+ "Urutkan Ayat {0}–{1}": [
+  "Order verses {0}–{1}",
+  "排列第{0}–{1}节",
+  "رتّب الآيات {0}–{1}"
+ ],
+ "Pas ✓": [
+  "Correct ✓",
+  "正确 ✓",
+  "صحيح ✓"
+ ],
+ "Putar cuplikan": [
+  "Play clip",
+  "播放片段",
+  "شغّل المقطع"
+ ],
+ "Ayat {0} · ketuk atau geser": [
+  "Verse {0} · tap or swipe",
+  "第{0}节 · 点击或滑动",
+  "الآية {0} · اضغط أو اسحب"
+ ],
+ "Dengar": [
+  "Listen",
+  "听诵",
+  "استماع"
+ ],
+ "Selesaikan Misi": [
+  "Finish mission",
+  "完成任务",
+  "أكمل المهمة"
+ ],
+ "Misi Surah": [
+  "Surah mission",
+  "章节任务",
+  "مهمة السورة"
+ ],
+ "Selesaikan tujuh tahap untuk membuka surah berikutnya.": [
+  "Complete all seven stages to unlock the next surah.",
+  "完成全部七个阶段，解锁下一章。",
+  "أكمل المراحل السبع لفتح السورة التالية."
+ ],
+ "{0} · {1} ayat": [
+  "{0} · {1} verses",
+  "{0} · {1}节",
+  "{0} · {1} آية"
+ ],
+ "Baca": [
+  "Read",
+  "阅读",
+  "قراءة"
+ ],
+ "Ingat Lagi": [
+  "Recall",
+  "回忆",
+  "استذكار"
+ ],
+ "Ulangi Misi": [
+  "Replay mission",
+  "重玩任务",
+  "أعد المهمة"
+ ],
+ "Mulai Misi": [
+  "Start mission",
+  "开始任务",
+  "ابدأ المهمة"
+ ],
+ "3–5 thn": [
+  "3–5 yrs",
+  "3–5岁",
+  "٣–٥ سنوات"
+ ],
+ "Usia 3–5 Tahun": [
+  "Ages 3–5",
+  "3–5岁",
+  "العمر ٣–٥"
+ ],
+ "Tombol besar · 2 pilihan · ekstra mudah": [
+  "Large buttons · 2 choices · extra easy",
+  "大按钮 · 2选项 · 简单",
+  "أزرار كبيرة · خياران · سهل جداً"
+ ],
+ "6–8 thn": [
+  "6–8 yrs",
+  "6–8岁",
+  "٦–٨ سنوات"
+ ],
+ "Usia 6–8 Tahun": [
+  "Ages 6–8",
+  "6–8岁",
+  "العمر ٦–٨"
+ ],
+ "Seimbang · 3 pilihan · dipandu Nuri": [
+  "Balanced · 3 choices · Nuri guides you",
+  "适中 · 3选项 · 努里引导",
+  "متوازن · ٣ خيارات · إرشاد نوري"
+ ],
+ "9–12 thn": [
+  "9–12 yrs",
+  "9–12岁",
+  "٩–١٢ سنة"
+ ],
+ "Usia 9–12 Tahun": [
+  "Ages 9–12",
+  "9–12岁",
+  "العمر ٩–١٢"
+ ],
+ "Mandiri · 4 pilihan · tantangan penuh": [
+  "Independent · 4 choices · full challenge",
+  "独立 · 4选项 · 完整挑战",
+  "مستقل · ٤ خيارات · تحدٍّ كامل"
+ ],
+ "Tutup misi": [
+  "Close mission",
+  "关闭任务",
+  "أغلق المهمة"
+ ],
+ "Audio tidak bisa diputar": [
+  "Audio cannot play",
+  "无法播放音频",
+  "تعذر تشغيل الصوت"
+ ],
+ "Audio tidak tersedia": [
+  "Audio unavailable",
+  "音频不可用",
+  "الصوت غير متاح"
+ ],
+ "Jelajah": [
+  "Explore",
+  "探索",
+  "استكشف"
+ ],
+ "Main": [
+  "Play",
+  "游戏",
+  "لعب"
+ ],
+ "Cerita": [
+  "Story",
+  "故事",
+  "قصة"
+ ],
+ "Susun": [
+  "Order",
+  "排序",
+  "ترتيب"
+ ],
+ "Ingat": [
+  "Recall",
+  "回忆",
+  "تذكّر"
+ ],
+ "Saat ada bisikan buruk, kepada siapa kita memohon perlindungan?": [
+  "When you hear harmful whispers, whom do you ask for protection?",
+  "听到不好的低语时，你向谁寻求保护？",
+  "عند سماع وساوس سيئة، بمن تستعيذ؟"
+ ],
+ "Seret perisai ke anak": [
+  "Drag the shield to the child",
+  "把盾牌拖到孩子身边",
+  "اسحب الدرع إلى الطفل"
+ ],
+ "Langit mulai terang. Kita berlindung kepada Allah, Tuhan yang menguasai subuh.": [
+  "The sky brightens. We seek refuge in Allah, Lord of the dawn.",
+  "天空逐渐明亮，我们向黎明的主宰真主求庇护。",
+  "يضيء الأفق. نستعيذ بالله رب الفلق."
+ ],
+ "Angkat matahari ke langit": [
+  "Lift the sun into the sky",
+  "将太阳升上天空",
+  "ارفع الشمس إلى السماء"
+ ],
+ "Surah Al-Ikhlas menegaskan bahwa Allah Maha Esa, tempat bergantung segala sesuatu.": [
+  "Al-Ikhlas teaches that Allah is One, upon whom all depend.",
+  "忠诚章教导我们真主是独一的，万物都依赖他。",
+  "تبيّن سورة الإخلاص أن الله واحد، وكل الخلق يعتمدون عليه."
+ ],
+ "Temukan lafaz Allah": [
+  "Find Allah's name",
+  "找到真主的名字",
+  "اعثر على لفظ الجلالة"
+ ],
+ "Ranting ini mengingatkan kita pada pembawa kayu bakar dalam kisah Abu Lahab.": [
+  "This branch reminds us of the firewood carrier in Abu Lahab's story.",
+  "树枝让我们想起艾布·赖海卜故事中搬柴的人。",
+  "يذكّرنا الغصن بحمّالة الحطب في قصة أبي لهب."
+ ],
+ "Kumpulkan ranting ke keranjang": [
+  "Collect branches in the basket",
+  "将树枝收进篮子",
+  "اجمع الأغصان في السلة"
+ ],
+ "Saat mendapat pertolongan dan kemenangan, ingatlah untuk bertasbih dan memohon ampun.": [
+  "When help and victory come, glorify Allah and seek forgiveness.",
+  "得到援助和胜利时，赞颂真主并求饶恕。",
+  "عند النصر والفتح سبّح الله واستغفره."
+ ],
+ "Sentuh tasbih tiga kali": [
+  "Tap the prayer beads three times",
+  "点击念珠三次",
+  "اضغط على السبحة ثلاث مرات"
+ ],
+ "Kita teguh dalam beribadah dan menghormati perbedaan.": [
+  "We remain steadfast in worship and respect differences.",
+  "我们坚定地崇拜，并尊重差异。",
+  "نثبت على عبادتنا ونحترم الاختلاف."
+ ],
+ "Temukan pasangan simbol ibadah": [
+  "Match the worship symbols",
+  "配对礼拜图案",
+  "طابق رموز العبادة"
+ ],
+ "Nuri melihat air mengalir ke kebun. Apa saja nikmat yang bisa kamu syukuri?": [
+  "Nuri sees water flowing into the garden. What blessings are you thankful for?",
+  "努里看到水流入花园。你感恩哪些恩惠？",
+  "يرى نوري الماء يجري في الحديقة. ما النعم التي تشكر الله عليها؟"
+ ],
+ "Alirkan air ke kebun": [
+  "Guide water to the garden",
+  "引水入花园",
+  "وجّه الماء إلى الحديقة"
+ ],
+ "Temanmu belum makan. Apa yang bisa kamu bagikan?": [
+  "Your friend hasn't eaten. What can you share?",
+  "你的朋友还没吃饭。你能分享什么？",
+  "صديقك لم يأكل بعد. ماذا يمكنك أن تشاركه؟"
+ ],
+ "Bagikan kedua bekal": [
+  "Share both snacks",
+  "分享两份食物",
+  "شارك الوجبتين"
+ ],
+ "Kafilah Quraisy melakukan perjalanan pada musim dingin dan musim panas.": [
+  "Quraysh's caravans travelled in winter and summer.",
+  "古莱氏商队在冬夏两季旅行。",
+  "كانت قوافل قريش ترحل في الشتاء والصيف."
+ ],
+ "Ikuti perjalanan musim dingin ke panas": [
+  "Follow the winter-to-summer journey",
+  "按冬季到夏季的顺序旅行",
+  "اتبع رحلة الشتاء والصيف"
+ ],
+ "Pasukan bergajah datang. Apa yang terjadi dengan rencana mereka?": [
+  "The elephant army came. What happened to their plan?",
+  "象军到来了。他们的计划怎么样了？",
+  "جاء جيش الفيل. ماذا حدث لخطتهم؟"
+ ],
+ "Cari gajah di antara pohon": [
+  "Find the elephant among the trees",
+  "在树丛中找到大象",
+  "اعثر على الفيل بين الأشجار"
+ ],
+ "Sebelum mengirim pesan, baca sekali lagi. Adakah kata yang menyakiti teman?": [
+  "Read your message before sending. Could any words hurt your friend?",
+  "发送前再读一遍消息。有伤害朋友的话吗？",
+  "اقرأ رسالتك قبل إرسالها. هل فيها ما يؤذي صديقك؟"
+ ],
+ "Tutup ucapan yang menyakiti": [
+  "Stop hurtful speech",
+  "停止伤人的话语",
+  "أوقف الكلام المؤذي"
+ ],
+ "Dari pagi sampai malam, waktu terus berlalu. Apa kebaikanmu hari ini?": [
+  "From morning to night, time passes. What good did you do today?",
+  "从早到晚，时间流逝。今天你做了什么好事？",
+  "يمضي الوقت من الصباح إلى الليل. ما الخير الذي فعلته اليوم؟"
+ ],
+ "Ikuti waktu dari pagi ke malam": [
+  "Follow time from morning to night",
+  "按早晨到夜晚的顺序排列",
+  "رتّب الوقت من الصباح إلى الليل"
+ ],
+ "Saat sibuk mengumpulkan barang, masih ingatkah kita untuk bersyukur?": [
+  "When collecting possessions, do you remember to be grateful?",
+  "忙着积累物品时，你还记得感恩吗？",
+  "عند الانشغال بجمع الأشياء، هل تتذكر الشكر؟"
+ ],
+ "Pasangkan pengingat syukur": [
+  "Match reminders of gratitude",
+  "配对感恩的提示",
+  "طابق رموز الشكر"
+ ],
+ "Pada hari kiamat, setiap kebaikan ditimbang. Mari perbanyak amal yang memberatkan timbangan kebaikan.": [
+  "On Judgment Day, deeds are weighed. Let's increase good deeds.",
+  "在复活日，善恶行为将被衡量。让我们多做好事。",
+  "توزن الأعمال يوم القيامة. فلنكثر من الأعمال الصالحة."
+ ],
+ "Temukan timbangan amal": [
+  "Find the scales of deeds",
+  "找到衡量行为的天平",
+  "اعثر على ميزان الأعمال"
+ ],
+ "Dengar derap kuda yang berlari kencang. Perhatikan pembuka surah ini.": [
+  "Hear the galloping horses. Notice the opening of this surah.",
+  "听奔马的蹄声，留意本章开头。",
+  "استمع إلى وقع حوافر الخيل. تأمل مطلع السورة."
+ ],
+ "Ketuk kuda mengikuti derapnya": [
+  "Tap the horse to the rhythm",
+  "跟着节奏点击马",
+  "اضغط على الحصان مع الإيقاع"
+ ],
+ "Bumi berguncang. Bahkan kebaikan sekecil apa pun akan terlihat balasannya.": [
+  "The earth shakes. Even the smallest good deed will be seen.",
+  "大地震动，即使最小的善行也将显现。",
+  "تزلزل الأرض، ويُرى جزاء أصغر عمل صالح."
+ ],
+ "Geser tanah ke kiri dan kanan": [
+  "Swipe the earth left and right",
+  "左右滑动大地",
+  "حرّك الأرض يميناً ويساراً"
+ ],
+ "Buka lembaran. Surah ini menyebut seorang rasul yang membacakan lembaran suci.": [
+  "Open a page. This surah mentions a messenger reciting purified pages.",
+  "翻开书页，本章提到诵读纯洁经典的使者。",
+  "افتح صفحة. تذكر السورة رسولاً يتلو صحفاً مطهّرة."
+ ],
+ "Buka lembaran dengan usapan": [
+  "Swipe to open the pages",
+  "滑动打开书页",
+  "اسحب لفتح الصحف"
+ ],
+ "Malam penuh kemuliaan. Kedamaian berlangsung hingga fajar terbit.": [
+  "A night of great honor. Peace lasts until dawn.",
+  "尊贵之夜，平安持续到黎明。",
+  "ليلة عظيمة القدر، سلام حتى مطلع الفجر."
+ ],
+ "Telusuri malam hingga fajar": [
+  "Follow night until dawn",
+  "按夜晚到黎明的顺序排列",
+  "تتبّع الليل حتى الفجر"
+ ],
+ "Dengan pena, kita mencatat ilmu baru. Apa yang ingin kamu pelajari?": [
+  "We record new knowledge with a pen. What do you want to learn?",
+  "我们用笔记录新知识。你想学什么？",
+  "بالقلم نكتب علماً جديداً. ماذا تريد أن تتعلم؟"
+ ],
+ "Seret pena ke buku": [
+  "Drag the pen to the book",
+  "把笔拖到书上",
+  "اسحب القلم إلى الكتاب"
+ ],
+ "Tin dan zaitun disebut bersama di awal surah ini.": [
+  "The fig and the olive are mentioned together at the start.",
+  "本章开头同时提到无花果和橄榄。",
+  "ذُكر التين والزيتون معاً في مطلع السورة."
+ ],
+ "Temukan pasangan buah dan gunung": [
+  "Match the fruit and mountain",
+  "配对水果和山峰",
+  "طابق الفاكهة والجبل"
+ ],
+ "Tas yang berat telah diangkat. Bersama kesulitan ada kemudahan.": [
+  "A heavy burden is lifted. With hardship comes ease.",
+  "沉重的负担被卸下。艰难伴随着容易。",
+  "رُفع الحمل الثقيل. إن مع العسر يسراً."
+ ],
+ "Angkat beban hingga hati lapang": [
+  "Lift the burden",
+  "抬起重负",
+  "ارفع الحمل"
+ ],
+ "Cahaya pagi kembali. Ingatlah untuk menyayangi anak yatim.": [
+  "Morning light returns. Remember to care for orphans.",
+  "晨光再次到来。记得关爱孤儿。",
+  "يعود ضوء الصباح. تذكّر الإحسان إلى اليتيم."
+ ],
+ "Usap malam menuju pagi": [
+  "Swipe from night to morning",
+  "从夜晚滑向清晨",
+  "اسحب من الليل نحو الصباح"
+ ],
+ "Siang berganti malam. Setiap orang menempuh usaha yang berbeda.": [
+  "Day changes to night. People's efforts differ.",
+  "白天变成黑夜。人们的努力各不相同。",
+  "يتعاقب النهار والليل وتختلف مساعي الناس."
+ ],
+ "Ikuti senja sampai malam": [
+  "Follow dusk into night",
+  "按黄昏到黑夜的顺序排列",
+  "اتبع الغسق حتى الليل"
+ ],
+ "Amati cahaya matahari. Benda langit apa yang disebut setelahnya?": [
+  "Observe sunlight. What heavenly body is mentioned next?",
+  "观察阳光。接着提到了哪个天体？",
+  "تأمل ضوء الشمس. أي جرم سماوي يُذكر بعدها؟"
+ ],
+ "Cari matahari di balik awan": [
+  "Find the sun behind the clouds",
+  "找到云后的太阳",
+  "اعثر على الشمس خلف السحاب"
+ ],
+ "Jalan mendaki terasa berat. Salah satu kebaikan ialah memberi makan saat kelaparan.": [
+  "The uphill path is hard. One good deed is feeding others in hunger.",
+  "上坡的路很艰难。在饥荒时给人食物是善行之一。",
+  "طريق العقبة صعب، ومن الخير إطعام الناس عند الجوع."
+ ],
+ "Bawa bekal ke puncak": [
+  "Carry food up the mountain",
+  "把食物带到山顶",
+  "احمل الطعام إلى القمة"
+ ],
+ "Saat fajar menyingsing, dengarkan bagaimana surah ini dimulai.": [
+  "As dawn breaks, listen to the beginning of this surah.",
+  "黎明破晓时，听一听本章开头。",
+  "حين يطلع الفجر، استمع إلى مطلع السورة."
+ ],
+ "Bangunkan fajar dengan tiga ketukan": [
+  "Tap three times to wake the dawn",
+  "点击三次唤醒黎明",
+  "اضغط ثلاث مرات لإيقاظ الفجر"
+ ],
+ "Dari unta hingga langit dan gunung, perhatikan ciptaan Allah di sekitarmu.": [
+  "From camels to sky and mountains, observe Allah's creation around you.",
+  "从骆驼到天空和山峰，观察真主的创造。",
+  "من الإبل إلى السماء والجبال، تأمل خلق الله حولك."
+ ],
+ "Amati unta, langit, lalu gunung": [
+  "Observe camel, sky, then mountain",
+  "依次观察骆驼、天空和山峰",
+  "تأمل الإبل ثم السماء ثم الجبال"
+ ],
+ "Sucikanlah nama Tuhanmu Yang Mahatinggi, Pencipta langit, bumi, dan segala yang tumbuh.": [
+  "Glorify the name of your Lord, the Most High, Creator of all things.",
+  "赞颂你至高的主，他是万物的创造者。",
+  "سبّح اسم ربك الأعلى، خالق كل شيء."
+ ],
+ "Pasangkan tanda kebesaran-Nya": [
+  "Match signs of His greatness",
+  "配对彰显主伟大的图案",
+  "طابق دلائل عظمته"
+ ],
+ "Di malam hari, cahaya bintang menembus gelap.": [
+  "At night, starlight pierces the darkness.",
+  "夜晚，星光穿透黑暗。",
+  "في الليل يخترق ضوء النجم الظلام."
+ ],
+ "Naikkan bintang menembus malam": [
+  "Lift the star into the night sky",
+  "把星星升到夜空",
+  "ارفع النجم إلى سماء الليل"
+ ],
+ "Pandang langit yang memiliki gugusan bintang.": [
+  "Look at the sky with its constellations.",
+  "仰望有星座的天空。",
+  "انظر إلى السماء ذات البروج."
+ ],
+ "Pasangkan benda langit": [
+  "Match celestial objects",
+  "配对天体",
+  "طابق الأجرام السماوية"
+ ],
+ "Langit terbelah. Dengarkan gambaran di awal surah ini.": [
+  "The sky splits. Listen to the imagery at the start.",
+  "天空裂开。听一听本章开头的描绘。",
+  "تنشق السماء. استمع إلى وصف مطلع السورة."
+ ],
+ "Geser awan membuka langit": [
+  "Swipe clouds to open the sky",
+  "滑开云朵露出天空",
+  "اسحب السحاب لتفتح السماء"
+ ],
+ "Saat berjualan, cukupkan takaran untuk setiap pembeli.": [
+  "When selling, give each buyer a full measure.",
+  "交易时，给每位买家足够的分量。",
+  "عند البيع أوفِ الكيل لكل مشترٍ."
+ ],
+ "Letakkan dua buah pada timbangan": [
+  "Place two fruits on the scales",
+  "将两个水果放到天平上",
+  "ضع ثمرتين على الميزان"
+ ],
+ "Langit terbelah dan bintang-bintang jatuh berserakan.": [
+  "The sky splits and stars scatter.",
+  "天空裂开，星星散落。",
+  "تنفطر السماء وتنتثر الكواكب."
+ ],
+ "Temukan bintang yang tersebar": [
+  "Find the scattered stars",
+  "找到散落的星星",
+  "اعثر على النجوم المتناثرة"
+ ],
+ "Bayangkan saat matahari digulung. Dengarkan awal surah ini.": [
+  "Imagine the sun being folded up. Listen to the opening.",
+  "想象太阳被卷起。听本章开头。",
+  "تخيّل تكوير الشمس. استمع إلى مطلع السورة."
+ ],
+ "Geser matahari ke balik bukit": [
+  "Slide the sun behind the hill",
+  "把太阳滑到山后",
+  "حرّك الشمس خلف التل"
+ ],
+ "Air turun, tanaman tumbuh. Pernahkah kamu memperhatikan asal makananmu?": [
+  "Water falls and plants grow. Have you thought about where food comes from?",
+  "雨水降下，植物生长。你想过食物从哪里来吗？",
+  "ينزل الماء وينبت الزرع. هل تأملت مصدر طعامك؟"
+ ],
+ "Ikuti hujan hingga panen": [
+  "Follow rain to harvest",
+  "按下雨到收获的顺序排列",
+  "تتبّع المطر حتى الحصاد"
+ ],
+ "Perhatikan air, padang rumput, dan gunung yang terpancang.": [
+  "Observe water, pasture, and firmly set mountains.",
+  "观察水、牧场和稳固的山峰。",
+  "تأمل الماء والمرعى والجبال الراسية."
+ ],
+ "Susun bentang bumi dan gunung": [
+  "Arrange land and mountains",
+  "排列大地和山峰",
+  "رتّب الأرض والجبال"
+ ],
+ "Air turun dari awan, lalu tumbuh biji-bijian dan kebun yang lebat.": [
+  "Water falls from clouds, then grain and lush gardens grow.",
+  "雨水从云中降下，长出谷物和茂密的花园。",
+  "ينزل الماء من السحاب فتنبت الحبوب والجنات الوارفة."
+ ],
+ "Urutkan awan, hujan dan tanaman": [
+  "Order clouds, rain, and plants",
+  "排列云、雨和植物",
+  "رتّب السحاب والمطر والنبات"
+ ],
+ "Negeri Awan": [
+  "Cloud World",
+  "云之国",
+  "عالم السحاب"
+ ],
+ "Negeri Taman": [
+  "Garden World",
+  "花园之国",
+  "عالم الحديقة"
+ ],
+ "Negeri Kafilah": [
+  "Caravan World",
+  "商队之国",
+  "عالم القوافل"
+ ],
+ "Negeri Jejak": [
+  "Trail World",
+  "足迹之国",
+  "عالم الآثار"
+ ],
+ "Negeri Cahaya": [
+  "Light World",
+  "光之国",
+  "عالم النور"
+ ],
+ "Negeri Pagi": [
+  "Morning World",
+  "晨曦之国",
+  "عالم الصباح"
+ ],
+ "Negeri Langit": [
+  "Sky World",
+  "天空之国",
+  "عالم السماء"
+ ],
+ "Negeri Perenungan": [
+  "Reflection World",
+  "沉思之国",
+  "عالم التأمل"
+ ],
+ "Negeri Tanda Alam": [
+  "Signs of Nature",
+  "自然迹象之国",
+  "عالم آيات الكون"
+ ],
+ "Bahasa": [
+  "Language",
+  "语言",
+  "اللغة"
+ ],
+ "Putar": [
+  "Play",
+  "播放",
+  "تشغيل"
+ ],
+ "Pilih bahasa": [
+  "Choose language",
+  "选择语言",
+  "اختر اللغة"
+ ],
+ "Pencapaian baru!": [
+  "New achievement!",
+  "新成就！",
+  "إنجاز جديد!"
+ ],
+ "Misi selesai!": [
+  "Mission complete!",
+  "任务完成！",
+  "اكتملت المهمة!"
+ ],
+ "37 surah selesai!": [
+  "37 surahs completed!",
+  "已完成全部37章！",
+  "اكتملت ٣٧ سورة!"
+ ],
+ "TK · 4–6": [
+  "Preschool · 4–6",
+  "幼儿园 · 4–6岁",
+  "روضة · ٤–٦"
+ ],
+ "TK (4–6 Tahun)": [
+  "Preschool (ages 4–6)",
+  "幼儿园（4–6岁）",
+  "روضة (٤–٦ سنوات)"
+ ],
+ "SD 1–3": [
+  "Grades 1–3",
+  "小学1–3年级",
+  "الصفوف ١–٣"
+ ],
+ "SD Kelas 1–3": [
+  "Primary grades 1–3",
+  "小学1–3年级",
+  "الابتدائية الصفوف ١–٣"
+ ],
+ "SD 4–6": [
+  "Grades 4–6",
+  "小学4–6年级",
+  "الصفوف ٤–٦"
+ ],
+ "SD Kelas 4–6": [
+  "Primary grades 4–6",
+  "小学4–6年级",
+  "الابتدائية الصفوف ٤–٦"
+ ],
+ "Nama kamu siapa?": [
+  "What is your name?",
+  "你叫什么名字？",
+  "ما اسمك؟"
+ ],
+ "Nama panggilan": [
+  "Nickname",
+  "昵称",
+  "الاسم المفضل"
+ ],
+ "Masukkan nama dengan suara": [
+  "Say your name",
+  "说出你的名字",
+  "قل اسمك"
+ ],
+ "Kamu masih TK atau sudah SD?": [
+  "Are you in preschool or primary school?",
+  "你在幼儿园还是小学？",
+  "هل أنت في الروضة أم في الابتدائية؟"
+ ],
+ "Pilih gaya Nuri favoritmu!": [
+  "Choose your favorite Nuri!",
+  "选择你最喜欢的努里！",
+  "اختر مظهر نوري المفضل!"
+ ],
+ "Gaya Nuri {0}": [
+  "Nuri style {0}",
+  "努里造型 {0}",
+  "مظهر نوري {0}"
+ ],
+ "Mau main dan belajar berapa lama?": [
+  "How long shall we learn and play?",
+  "你想学习和玩多久？",
+  "كم من الوقت تريد أن تتعلم وتلعب؟"
+ ],
+ "Santai": [
+  "Easy",
+  "轻松",
+  "على مهل"
+ ],
+ "Semangat": [
+  "Ready",
+  "加油",
+  "بحماس"
+ ],
+ "Juara": [
+  "Champion",
+  "冠军",
+  "بطل"
+ ],
+ "{0} menit / {1} misi": [
+  "{0} min / {1} missions",
+  "{0} 分钟 / {1} 个任务",
+  "{0} دقائق / {1} مهام"
+ ],
+ "Coba Sapa Nuri!": [
+  "Say hello to Nuri!",
+  "和努里打招呼！",
+  "ألقِ التحية على نوري!"
+ ],
+ "Ketuk Nuri": [
+  "Tap Nuri",
+  "轻触努里",
+  "المس نوري"
+ ],
+ "Halo, {0}!": [
+  "Hi, {0}!",
+  "你好，{0}！",
+  "مرحبًا، {0}!"
+ ],
+ "Teman": [
+  "friend",
+  "朋友",
+  "صديقي"
+ ],
+ "Pengenalan suara offline tidak tersedia. Ketik nama saja.": [
+  "Offline speech recognition is unavailable. Type your name instead.",
+  "离线语音识别不可用，请输入名字。",
+  "التعرف على الصوت دون إنترنت غير متاح. اكتب اسمك."
+ ],
+ "Nuri mendengarkan…": [
+  "Nuri is listening…",
+  "努里正在听…",
+  "نوري يستمع…"
+ ],
+ "Suara belum terbaca. Ketik nama saja.": [
+  "Could not recognize your voice. Type your name instead.",
+  "未能识别语音，请输入名字。",
+  "لم يتم التعرف على صوتك. اكتب اسمك."
+ ],
+ "Izin mikrofon ditolak. Ketik nama saja.": [
+  "Microphone permission denied. Type your name instead.",
+  "麦克风权限被拒绝，请输入名字。",
+  "تم رفض إذن الميكروفون. اكتب اسمك."
+ ],
+ "Target harian: {0} misi": [
+  "Daily goal: {0} missions",
+  "每日目标：{0} 个任务",
+  "الهدف اليومي: {0} مهام"
+ ],
+ "Ubah profil": [
+  "Edit profile",
+  "编辑资料",
+  "تعديل الملف الشخصي"
+ ],
+ "Studio Nuri": [
+  "Nuri Studio",
+  "努里工作室",
+  "استوديو نوري"
+ ],
+ "Telusuri huruf": [
+  "Trace the letter",
+  "描摹字母",
+  "تتبّع الحرف"
+ ],
+ "Ikuti titik dari awal hingga akhir": [
+  "Follow the dots from start to finish",
+  "从头到尾沿着圆点描摹",
+  "تتبّع النقاط من البداية إلى النهاية"
+ ],
+ "Titik berikutnya": [
+  "Next point",
+  "下一个点",
+  "النقطة التالية"
+ ],
+ "Gosok awan": [
+  "Rub the clouds",
+  "擦去云朵",
+  "امسح الغيوم"
+ ],
+ "Usap awan untuk membuka pesan": [
+  "Swipe the clouds to uncover the message",
+  "滑动云朵揭开信息",
+  "امسح الغيوم لتكشف الرسالة"
+ ],
+ "Buka satu awan": [
+  "Reveal a cloud",
+  "揭开一朵云",
+  "اكشف غيمة"
+ ],
+ "Putar lencana": [
+  "Rotate the badge",
+  "旋转徽章",
+  "أدر الشارة"
+ ],
+ "Putar dan cubit lencana hingga pas": [
+  "Rotate and pinch the badge to fit",
+  "旋转和缩放徽章使其对齐",
+  "أدر الشارة وغيّر حجمها لتناسب المكان"
+ ],
+ "Sesuaikan ukuran": [
+  "Fit size",
+  "调整大小",
+  "اضبط الحجم"
+ ],
+ "Ketuk berirama": [
+  "Tap rhythm",
+  "节奏点击",
+  "النقر الإيقاعي"
+ ],
+ "Ketuk {0} kali": [
+  "Tap {0} times",
+  "点击 {0} 次",
+  "انقر {0} مرة"
+ ],
+ "Kanvas kreatif": [
+  "Creative canvas",
+  "创意画布",
+  "لوحة الإبداع"
+ ],
+ "Gambar bebas": [
+  "Free drawing",
+  "自由绘画",
+  "رسم حر"
+ ],
+ "Warna {0}": [
+  "Color {0}",
+  "颜色 {0}",
+  "لون {0}"
+ ],
+ "Stempel": [
+  "Stamp",
+  "印章",
+  "ختم"
+ ],
+ "Batalkan hapus": [
+  "Undo / restore",
+  "撤销／恢复",
+  "تراجع / استعادة"
+ ],
+ "Hapus gambar": [
+  "Clear drawing",
+  "清除绘画",
+  "امسح الرسم"
+ ],
+ "Goyang": [
+  "Shake",
+  "摇动",
+  "هزّ"
+ ],
+ "Goyang untuk hapus": [
+  "Shake to clear",
+  "摇动清除",
+  "هزّ للمسح"
+ ],
+ "Dengar panduan": [
+  "Listen to instructions",
+  "收听指引",
+  "استمع إلى التعليمات"
+ ],
+ "Aktifkan suara untuk panduan": [
+  "Enable sound for instructions",
+  "开启声音以听取指引",
+  "فعّل الصوت للتعليمات"
+ ],
+ "Panduan suara offline tidak tersedia": [
+  "Offline voice guide unavailable",
+  "离线语音指引不可用",
+  "الدليل الصوتي دون إنترنت غير متاح"
+ ],
+ "Pilih gambar yang sama": [
+  "Choose the matching picture",
+  "选择相同的图片",
+  "اختر الصورة المطابقة"
+ ],
+ "Hebat!": [
+  "Great!",
+  "太棒了！",
+  "رائع!"
+ ],
+ "Geser cepat ayat": [
+  "Swipe verses",
+  "快速滑动经文",
+  "اسحب الآيات"
+ ],
+ "Geser ayat ke atas sesuai urutan": [
+  "Swipe the verses upward in order",
+  "按顺序向上滑动经文",
+  "اسحب الآيات إلى الأعلى بالترتيب"
+ ],
+ "Kenali harakat": [
+  "Recognize vowel marks",
+  "认识元音符号",
+  "تعرّف على الحركات"
+ ],
+ "Pilih tanda baca yang sama": [
+  "Choose the matching vowel mark",
+  "选择相同的符号",
+  "اختر الحركة المطابقة"
+ ],
+ "Fathah": [
+  "Fathah",
+  "开口符",
+  "الفتحة"
+ ],
+ "Kasrah": [
+  "Kasrah",
+  "齐齿符",
+  "الكسرة"
+ ],
+ "Dammah": [
+  "Dammah",
+  "合口符",
+  "الضمة"
+ ],
+ "Sukun": [
+  "Sukun",
+  "静符",
+  "السكون"
+ ],
+ "Syaddah": [
+  "Shaddah",
+  "重音符",
+  "الشدة"
+ ],
+ "Bunyi a": [
+  "a sound",
+  "a 音",
+  "صوت الفتحة"
+ ],
+ "Bunyi i": [
+  "i sound",
+  "i 音",
+  "صوت الكسرة"
+ ],
+ "Bunyi u": [
+  "u sound",
+  "u 音",
+  "صوت الضمة"
+ ],
+ "Tanpa vokal": [
+  "No vowel",
+  "无元音",
+  "دون حركة"
+ ],
+ "Huruf rangkap": [
+  "Doubled consonant",
+  "双写辅音",
+  "حرف مشدد"
+ ],
+ "Hentikan mikrofon": [
+  "Stop microphone",
+  "停止麦克风",
+  "أوقف الميكروفون"
+ ],
+ "Syal jingga": [
+  "Orange scarf",
+  "橙色围巾",
+  "وشاح برتقالي"
+ ],
+ "Pita mint": [
+  "Mint bow",
+  "薄荷绿蝴蝶结",
+  "ربطة بلون النعناع"
+ ],
+ "Pita ungu": [
+  "Purple bow",
+  "紫色蝴蝶结",
+  "ربطة بنفسجية"
+ ],
+ "Selamat datang di Negeri Awan": [
+  "Welcome to Cloudland",
+  "欢迎来到云朵国",
+  "أهلاً بك في أرض الغيوم"
+ ],
+ "Putar, cubit, dan geser lencana hingga pas": [
+  "Rotate, pinch and slide the badge into place",
+  "旋转、缩放并移动徽章到正确位置",
+  "دوّر الشارة وغيّر حجمها وحرّكها إلى مكانها"
+ ],
+ "Pusatkan lencana": [
+  "Center badge",
+  "居中徽章",
+  "وسّط الشارة"
+ ],
+ "Urungkan goresan": [
+  "Undo stroke",
+  "撤销笔画",
+  "تراجع عن الخط"
+ ],
+ "Ulangi goresan": [
+  "Redo stroke",
+  "重做笔画",
+  "أعد الخط"
+ ],
+ "Hapus gambar?": [
+  "Clear drawing?",
+  "清除绘画？",
+  "هل تمسح الرسم؟"
+ ],
+ "Seluruh gambar akan dihapus. Kamu masih bisa mengurungkannya.": [
+  "The whole drawing will be cleared. You can still undo it.",
+  "整幅画将被清除，仍可撤销。",
+  "سيُمسح الرسم كله. لا يزال بإمكانك التراجع."
+ ],
+ "Lengkapi harakat": [
+  "Complete the vowel mark",
+  "补全元音符号",
+  "أكمل الحركة"
+ ],
+ "Dengar dan pilih akhir ayat": [
+  "Listen and choose the verse ending",
+  "听一听，选择经文结尾",
+  "استمع واختر نهاية الآية"
+ ],
+ "Sambungkan ayat": [
+  "Continue the verse",
+  "接续经文",
+  "أكمل الآية التالية"
+ ],
+ "Lengkapi kata yang hilang": [
+  "Complete the missing words",
+  "补全缺失的词语",
+  "أكمل الكلمات الناقصة"
+ ],
+ "Coba lagi": [
+  "Try again",
+  "再试一次",
+  "حاول مرة أخرى"
+ ],
+ "Nuri": [
+  "Nuri",
+  "努里",
+  "نوري"
+ ],
+ "Telusuri sambungan kata": [
+  "Trace the connected word",
+  "描摹连写的词语",
+  "تتبّع الكلمة المتصلة"
+ ],
+ "Warnai ilustrasi": [
+  "Color the picture",
+  "给插图上色",
+  "لوّن الرسمة"
+ ],
+ "Ukuran kuas": [
+  "Brush size",
+  "画笔大小",
+  "حجم الفرشاة"
+ ],
+ "Ukuran kuas {0}": [
+  "Brush size {0}",
+  "画笔大小 {0}",
+  "حجم الفرشاة {0}"
+ ],
+ "Bintang": [
+  "Star",
+  "星星",
+  "نجمة"
+ ],
+ "Bulan": [
+  "Moon",
+  "月亮",
+  "قمر"
+ ],
+ "Pilih huruf": [
+  "Choose a letter",
+  "选择字母",
+  "اختر حرفًا"
+ ],
+ "Latihan surah": [
+  "Surah practice",
+  "章节练习",
+  "تدريب السورة"
+ ],
+ "Murotal: Misyari Rasyid Alafasy (EveryAyah)\\nTeks: Quran JSON 3.1.2 (Risan Bagja Pradana, CC BY-SA 4.0)\\nTerjemahan: Kementerian Agama RI\\nHuruf: Amiri Quran & Nunito (SIL OFL 1.1)": [
+  "Recitation: Mishary Rashid Alafasy (EveryAyah)\\nText: Quran JSON 3.1.2 (Risan Bagja Pradana, CC BY-SA 4.0)\\nIndonesian translation: Ministry of Religious Affairs\\nFonts: Amiri Quran & Nunito (SIL OFL 1.1)",
+  "诵读：米沙里·拉希德·阿拉法西（EveryAyah）\\n文本：Quran JSON 3.1.2（Risan Bagja Pradana，CC BY-SA 4.0）\\n印尼语译文：印尼宗教事务部\\n字体：Amiri Quran 与 Nunito（SIL OFL 1.1）",
+  "التلاوة: مشاري راشد العفاسي (EveryAyah)\\nالنص: Quran JSON 3.1.2 (Risan Bagja Pradana، CC BY-SA 4.0)\\nالترجمة الإندونيسية: وزارة الشؤون الدينية\\nالخطوط: Amiri Quran وNunito (SIL OFL 1.1)"
+ ],
+ "Menulis": [
+  "Write",
+  "书写",
+  "الكتابة"
+ ],
+ "Menggambar": [
+  "Draw",
+  "绘画",
+  "الرسم"
+ ],
+ "Tantangan": [
+  "Challenge",
+  "挑战",
+  "التحدي"
+ ],
+ "aktivitas": [
+  "activities",
+  "项活动",
+  "أنشطة"
+ ],
+ "Pilih Aktivitas": [
+  "Choose Activity",
+  "选择活动",
+  "اختر النشاط"
+ ],
+ "Selesaikan surah sebelumnya": [
+  "Complete the previous surah first",
+  "先完成上一章",
+  "أكمل السورة السابقة أولًا"
+ ],
+ "Disarankan berikutnya": [
+  "Recommended next",
+  "建议下一步",
+  "المقترح التالي"
+ ],
+ "Dikuasai": [
+  "Mastered",
+  "已掌握",
+  "مُتقَن"
+ ],
+ "Sedang dikerjakan": [
+  "In progress",
+  "进行中",
+  "قيد التقدم"
+ ],
+ "Buka": [
+  "Open",
+  "打开",
+  "افتح"
+ ],
+ "Terkunci": [
+  "Locked",
+  "已锁定",
+  "مقفل"
+ ],
+ "Pilih aktivitas mana saja atau ikuti urutan rekomendasi Nuri!": [
+  "Pick any activity or follow Nuri's recommended path!",
+  "可以任选活动，也可以按努里的推荐顺序进行！",
+  "اختر أي نشاط أو اتبع المسار الذي يرشحه نوري!"
+ ],
+ "Tekan Putar di bawah dan dengarkan minimal satu ayat ya!": [
+  "Tap Play below and listen to at least one verse!",
+  "点击下方的播放，至少听一节经文吧！",
+  "اضغط تشغيل بالأسفل واستمع إلى آية واحدة على الأقل!"
+ ],
+ "Dengarkan ayat atau geser ke atas sesuai urutannya!": [
+  "Listen to each verse or swipe up in the right order!",
+  "听一听经文，或按顺序向上滑动！",
+  "استمع للآيات أو اسحبها للأعلى بالترتيب الصحيح!"
+ ],
+ "Dengarkan bacaan ayat pertama lalu pilih kartu yang cocok.": [
+  "Play the first verse audio, then tap the matching card.",
+  "先听第一节经文音频，再选出匹配的卡片。",
+  "استمع لتلاوة الآية الأولى ثم اختر البطاقة المناسبة."
+ ],
+ "Pas": [
+  "Matched",
+  "配对完成",
+  "تطابق"
+ ],
+ "Nuri: {0}": [
+  "Nuri: {0}",
+  "努里：{0}",
+  "نوري: {0}"
+ ],
+ "Ukuran huruf": [
+  "Text size",
+  "字体大小",
+  "حجم الخط"
+ ],
+ "Ulangi bacaan": [
+  "Repeat count",
+  "重复次数",
+  "عدد التكرار"
+ ],
+ "Dengarkan ayat": [
+  "Listen to verse",
+  "收听经文",
+  "استمع للآية"
+ ],
+ "Dengar huruf": [
+  "Hear letter name",
+  "听字母发音",
+  "اسمع اسم الحرف"
+ ],
+ "Tulis {0}": [
+  "Write {0}",
+  "学写 {0}",
+  "اكتب {0}"
+ ],
+ "Penghapus": [
+  "Eraser",
+  "橡皮擦",
+  "ممحاة"
+ ],
+ "Cocokkan suara dengan ayat": [
+  "Match audio to verse",
+  "听音选经文",
+  "طابق الصوت بالآية"
+ ],
+ "Apa ayat selanjutnya?": [
+  "Which verse comes next?",
+  "下一节经文是哪句？",
+  "ما الآية التالية؟"
+ ],
+ "Apa arti surah ini?": [
+  "What does this surah mean?",
+  "这章的意思是什么？",
+  "ما معنى هذه السورة؟"
+ ],
+ "Bagus! Lanjut soal berikutnya.": [
+  "Great! Let's do the next question.",
+  "真棒！继续下一题。",
+  "أحسنت! لننتقل للسؤال التالي."
+ ],
+ "Putar suaranya lalu pilih jawaban yang cocok!": [
+  "Play the audio and choose the matching answer!",
+  "播放音频，然后选择匹配的答案！",
+  "شغّل الصوت ثم اختر الإجابة المطابقة!"
+ ],
+ "Ingat bunyi ayat selanjutnya setelah ayat ini.": [
+  "Recall what verse comes right after this one.",
+  "回忆紧接在这节经文后面的内容。",
+  "تذكّر الآية التي تأتي بعد هذه الآية مباشرة."
+ ],
+ "Ingat arti nama dan pesan utama surah ini.": [
+  "Recall the name and core message of this surah.",
+  "回忆这一章的名称和主要含义。",
+  "تذكّر اسم السورة ورسالتها الأساسية."
+ ],
+ "Dengarkan bacaan ayat dengan pelan sebelum memilih.": [
+  "Listen calmly to the recitation before picking.",
+  "选答案前先仔细听一听诵读。",
+  "استمع بهدوء للتلاوة قبل الاختيار."
+ ],
+ "Panduan": [
+  "Guided",
+  "引导",
+  "مُوجَّه"
+ ],
+ "Bayangan": [
+  "Ghost",
+  "浅影",
+  "ظل"
+ ],
+ "Titik": [
+  "Start dot",
+  "起点",
+  "نقطة البداية"
+ ],
+ "Mandiri": [
+  "Freehand",
+  "独立",
+  "مستقل"
+ ],
+ "Area menulis huruf": [
+  "Arabic writing area",
+  "阿拉伯字母书写区",
+  "مساحة كتابة الحرف"
+ ],
+ "Ikuti panah dari titik awal ke ujung.": [
+  "Follow the arrow from the start dot to the end.",
+  "从起点圆点沿箭头描到终点。",
+  "اتبع السهم من نقطة البداية إلى النهاية."
+ ],
+ "Mulai dari titik ungu lalu tarik perlahan mengikuti jalur.": [
+  "Start on the purple dot and trace smoothly along the guide.",
+  "从紫色圆点开始，沿着轨迹慢慢书写。",
+  "ابدأ من النقطة البنفسجية واتبع المسار ببطء."
+ ],
+ "Bagus! Goresan tepat.": [
+  "Great! Clean stroke.",
+  "真棒！笔画准确。",
+  "أحسنت! خط دقيق."
+ ],
+ "Tarik garisnya sampai selesai.": [
+  "Draw the full stroke to the end.",
+  "把笔画描完到终点吧。",
+  "اسحب الخط حتى نهايته."
+ ],
+ "Mulai dari titik awal berwarna.": [
+  "Begin at the colored start dot.",
+  "请从彩色起点圆点开始。",
+  "ابدأ من نقطة البداية الملونة."
+ ],
+ "Ikuti arah panah ya!": [
+  "Follow the arrow direction!",
+  "请按箭头方向写哦！",
+  "اتبع اتجاه السهم!"
+ ],
+ "Dekatkan goresan ke jalur huruf.": [
+  "Keep your stroke close to the letter guide.",
+  "让笔画尽量贴近字母轨迹。",
+  "اجعل خطك قريبًا من مسار الحرف."
+ ],
+ "Lanjutkan hingga ujung garis.": [
+  "Keep going until the tip of the line.",
+  "继续描到线条末尾。",
+  "واصل حتى نهاية الخط."
+ ],
+ "Tulis satu goresan yang rapi.": [
+  "Write one smooth, neat stroke.",
+  "稳稳地写出一笔吧。",
+  "اكتب بخط واحد مرتب."
+ ],
+ "Perisai Perlindungan": [
+  "Shield of Protection",
+  "守护之盾",
+  "درع الحماية"
+ ],
+ "Warnai perisai dan garis pelindung An-Nas.": [
+  "Color the shield and protective lines of An-Nas.",
+  "为守护之盾和线条涂上颜色。",
+  "لوّن درع الحماية وخطوط سورة الناس."
+ ],
+ "Cahaya Subuh": [
+  "Dawn Light",
+  "黎明之光",
+  "نور الفجر"
+ ],
+ "Warnai fajar yang terbit di balik bukit.": [
+  "Color the dawn rising behind the hills.",
+  "为山后升起的黎明涂色。",
+  "لوّن الفجر المشرق من خلف التلال."
+ ],
+ "Bintang Keesaan": [
+  "Star of Oneness",
+  "独一之星",
+  "نجمة التوحيد"
+ ],
+ "Warnai bintang delapan sudut surah Al-Ikhlas.": [
+  "Color the eight-pointed star of Al-Ikhlas.",
+  "为忠诚章八角星涂色。",
+  "لوّن النجمة الثمانية لسورة الإخلاص."
+ ],
+ "Pohon dan Ranting": [
+  "Tree and Branches",
+  "树与枝干",
+  "الشجرة والأغصان"
+ ],
+ "Warnai batang dan pelepah pohon pada ilustrasi.": [
+  "Color the trunk and palm leaves in the scene.",
+  "为树干和枝叶涂色。",
+  "لوّن جذع النخلة وسعفها في الرسم."
+ ],
+ "Gerbang Kemenangan": [
+  "Arch of Victory",
+  "胜利之门",
+  "بوابة النصر"
+ ],
+ "Warnai lengkung taman tasbih dan syukur.": [
+  "Color the garden arch of gratitude.",
+  "为感恩花园拱门涂色。",
+  "لوّن قوس البستان رمز الشكر والتسبيح."
+ ],
+ "Kubah Ibadah": [
+  "Dome of Worship",
+  "礼拜圆顶",
+  "قبة العبادة"
+ ],
+ "Warnai kubah dan pintu tempat ibadah.": [
+  "Color the dome and doorway of worship.",
+  "为礼拜堂圆顶和大门涂色。",
+  "لوّن القبة والباب في مكان العبادة."
+ ],
+ "Sungai Al-Kautsar": [
+  "River of Al-Kawthar",
+  "多福河",
+  "نهر الكوثر"
+ ],
+ "Warnai aliran sungai nikmat dan mataharinya.": [
+  "Color the flowing river and bright sun.",
+  "为丰饶之河与太阳涂色。",
+  "لوّن النهر الجاري وشمسه المشرقة."
+ ],
+ "Keranjang Berbagi": [
+  "Sharing Basket",
+  "分享篮子",
+  "سلة العطاء"
+ ],
+ "Warnai keranjang bekal untuk berbagi kebaikan.": [
+  "Color the food basket for sharing kindness.",
+  "为分享美食的篮子涂色。",
+  "لوّن سلة الطعام لمشاركة الخير."
+ ],
+ "Tenda Kafilah": [
+  "Caravan Tents",
+  "商队帐篷",
+  "خيام القافلة"
+ ],
+ "Warnai kemah kafilah Quraisy dan matahari.": [
+  "Color the Quraysh caravan tents and sun.",
+  "为古莱氏商队帐篷和太阳涂色。",
+  "لوّن خيام قافلة قريش والشمس."
+ ],
+ "Gajah Al-Fil": [
+  "The Elephant",
+  "大象",
+  "فيل أبرهة"
+ ],
+ "Warnai tubuh gajah, kepala, dan belalainya.": [
+  "Color the elephant body, head, and trunk.",
+  "为大象的身体、头和鼻子涂色。",
+  "لوّن جسم الفيل ورأسه وخرطومه."
+ ],
+ "Hati yang Baik": [
+  "Kind Heart",
+  "善良的心",
+  "القلب الطيب"
+ ],
+ "Warnai hati yang menjaga ucapan lembut.": [
+  "Color the heart that speaks gently.",
+  "为守护温和言语的爱心涂色。",
+  "لوّن القلب الذي يحفظ الكلام الطيب."
+ ],
+ "Jam Waktu Al-'Asr": [
+  "Clock of Time",
+  "时光时钟",
+  "ساعة الزمن"
+ ],
+ "Warnai lingkaran jam dan jarum waktunya.": [
+  "Color the clock face and its hands.",
+  "为表盘和指针涂色。",
+  "لوّن دائرة الساعة وعقاربهما."
+ ],
+ "Kebun Bersyukur": [
+  "Garden of Gratitude",
+  "感恩果园",
+  "بستان الشكر"
+ ],
+ "Warnai pepohonan rimbun sebagai pengingat syukur.": [
+  "Color the lush trees reminding us of gratitude.",
+  "为提醒感恩的茂密树木涂色。",
+  "لوّن الأشجار الوارفة تذكيرًا بالشكر."
+ ],
+ "Timbangan Amal": [
+  "Balance of Deeds",
+  "善行天平",
+  "ميزان الأعمال"
+ ],
+ "Warnai tiang dan dua sisi timbangan amal.": [
+  "Color the pillar and both pans of the scale.",
+  "为天平支柱和两侧秤盘涂色。",
+  "لوّن عمود الميزان وكفتيه."
+ ],
+ "Bukit Padang Pasir": [
+  "Desert Dunes",
+  "沙漠沙丘",
+  "كثبان الصحراء"
+ ],
+ "Warnai bukit pasir dan percikan cahayanya.": [
+  "Color the desert hills and golden sparks.",
+  "为沙丘和闪耀光点涂色。",
+  "لوّن كثبان الصحراء وبريق النور."
+ ],
+ "Gelombang Bumi": [
+  "Earth Waves",
+  "大地起伏",
+  "أمواج الأرض"
+ ],
+ "Warnai bukit dan lingkaran cahaya di atasnya.": [
+  "Color the rolling hills and bright sun above.",
+  "为起伏山丘和上方光环涂色。",
+  "لوّن التلال المتموجة والدائرة المضيئة."
+ ],
+ "Kitab Terbuka": [
+  "Open Book",
+  "翻开的书",
+  "الكتاب المفتوح"
+ ],
+ "Warnai kedua halaman kitab yang terbuka.": [
+  "Color both open pages of the book.",
+  "为翻开书卷的两页涂色。",
+  "لوّن صفحتي الكتاب المفتوح."
+ ],
+ "Malam Lailatul Qadr": [
+  "Night of Power",
+  "高贵之夜",
+  "ليلة القدر"
+ ],
+ "Warnai bulan sabit dan bintang malam mulia.": [
+  "Color the crescent moon and night stars.",
+  "为新月和星辰涂色。",
+  "لوّن الهلال ونجوم ليلة القدر."
+ ],
+ "Pena dan Lembaran": [
+  "Pen and Scroll",
+  "笔与书卷",
+  "القلم والصحيفة"
+ ],
+ "Warnai lembaran ilmu dan pena pembuka surah.": [
+  "Color the scroll of knowledge and reed pen.",
+  "为知识卷轴和芦苇笔涂色。",
+  "لوّن صحيفة العلم والقلم."
+ ],
+ "Buah Tin dan Zaitun": [
+  "Fig and Olive",
+  "无花果与橄榄",
+  "التين والزيتون"
+ ],
+ "Warnai buah tin, zaitun, dan daunnya.": [
+  "Color the fig, olive, and their leaves.",
+  "为无花果、橄榄和叶子涂色。",
+  "لوّن التين والزيتون وأوراقهما."
+ ],
+ "Cahaya Kelapangan": [
+  "Light of Relief",
+  "宽慰之光",
+  "نور الانشراح"
+ ],
+ "Warnai matahari harapan dan garis cakrawala.": [
+  "Color the hopeful sun and horizon line.",
+  "为希望之阳和地平线涂色。",
+  "لوّن شمس الأمل وخط الأفق."
+ ],
+ "Sinar Pagi Ad-Duha": [
+  "Morning Rays",
+  "晨光",
+  "ضياء الصباح"
+ ],
+ "Warnai matahari pagi yang hangat dan ceria.": [
+  "Color the warm and cheerful morning sun.",
+  "为温暖明媚的朝阳涂色。",
+  "لوّن شمس الضحى الدافئة المشرقة."
+ ],
+ "Malam yang Tenang": [
+  "Peaceful Night",
+  "宁静夜晚",
+  "الليل الهادئ"
+ ],
+ "Warnai bulan, bintang, dan horizon malam.": [
+  "Color the moon, stars, and night horizon.",
+  "为月亮、星星和夜空地平线涂色。",
+  "لوّن القمر والنجوم وأفق الليل."
+ ],
+ "Matahari dan Bulan": [
+  "Sun and Moon",
+  "太阳与月亮",
+  "الشمس والقمر"
+ ],
+ "Warnai matahari dan bulan yang beriringan.": [
+  "Color the sun and moon moving together.",
+  "为相伴的太阳和月亮涂色。",
+  "لوّن الشمس والقمر المتعاقبين."
+ ],
+ "Jalan Mendaki": [
+  "Steep Mountain Path",
+  "攀登之路",
+  "الطريق الصاعد"
+ ],
+ "Warnai puncak gunung dan jalur mendakinya.": [
+  "Color the mountain peak and climbing path.",
+  "为山峰和上山之路涂色。",
+  "لوّن قمة الجبل وطريق الصعود."
+ ],
+ "Terbit Fajar": [
+  "Breaking Dawn",
+  "破晓",
+  "بزوغ الفجر"
+ ],
+ "Warnai fajar pagi di antara dua bukit.": [
+  "Color morning light between the two hills.",
+  "为两山之间的晨光涂色。",
+  "لوّن نور الفجر بين التلين."
+ ],
+ "Langit dan Awan": [
+  "Sky and Clouds",
+  "天空与云朵",
+  "السماء والسحاب"
+ ],
+ "Warnai awan lembut dan tunas ciptaan Allah.": [
+  "Color the soft clouds and growing sprout.",
+  "为柔软云朵和嫩芽涂色。",
+  "لوّن السحاب اللطيف والبرعم النامي."
+ ],
+ "Padang Rumput Hijau": [
+  "Green Meadow",
+  "绿意草地",
+  "المرج الأخضر"
+ ],
+ "Warnai padang rumput dan aliran airnya.": [
+  "Color the meadow and flowing stream.",
+  "为青草地和溪流涂色。",
+  "لوّن المرج الأخضر ومجرى الماء."
+ ],
+ "Bintang Penembus Malam": [
+  "Piercing Star",
+  "穿透黑夜之星",
+  "النجم الثاقب"
+ ],
+ "Warnai bintang terang surah At-Tariq.": [
+  "Color the radiant star of At-Tariq.",
+  "为启明星章节涂色。",
+  "لوّن النجم الساطع لسورة الطارق."
+ ],
+ "Gugusan Bintang": [
+  "Star Constellation",
+  "星座群",
+  "البروج والنجوم"
+ ],
+ "Hubungkan dan warnai gugusan bintang di langit.": [
+  "Connect and color the constellation in the sky.",
+  "连接并涂色天空中的星座。",
+  "صلْ ولوّن كوكبة النجوم في السماء."
+ ],
+ "Langit Terbelah Cahaya": [
+  "Sky Split by Light",
+  "光芒裂空",
+  "انشقاق السماء"
+ ],
+ "Warnai lengkung langit dan cahayanya.": [
+  "Color the parted sky arc and sunlight.",
+  "为裂开的天穹和光芒涂色。",
+  "لوّن قوس السماء ونورها."
+ ],
+ "Timbangan Jujur": [
+  "Honest Scale",
+  "公正之秤",
+  "الميزان العادل"
+ ],
+ "Warnai timbangan takaran yang seimbang.": [
+  "Color the balanced measuring scale.",
+  "为平衡的公平之秤涂色。",
+  "لوّن ميزان الكيل المتوازن."
+ ],
+ "Bintang Malam Infitar": [
+  "Stars of Al-Infitar",
+  "裂开章星辰",
+  "نجوم الانفطار"
+ ],
+ "Warnai langit malam dan bintang-bintangnya.": [
+  "Color the night sky and scattered stars.",
+  "为夜空和繁星涂色。",
+  "لوّن سماء الليل ونجومها."
+ ],
+ "Matahari dan Cakrawala": [
+  "Sun and Horizon",
+  "太阳与天际",
+  "الشمس والأفق"
+ ],
+ "Warnai matahari bundar dan garis cakrawala.": [
+  "Color the round sun and horizon.",
+  "为圆形太阳和天际线涂色。",
+  "لوّن قرص الشمس وخط الأفق."
+ ],
+ "Kebun Panen Berkah": [
+  "Blessed Harvest",
+  "丰收果园",
+  "بستان العطاء"
+ ],
+ "Warnai pohon rindang yang menumbuhkan buah.": [
+  "Color the leafy trees bearing fruit.",
+  "为结满果实的茂密果树涂色。",
+  "لوّن الأشجار المثمرة الوارفة."
+ ],
+ "Gunung Terpancang": [
+  "Firm Mountains",
+  "稳固群山",
+  "الجبال الراسيات"
+ ],
+ "Warnai puncak gunung yang berdiri kokoh.": [
+  "Color the firmly anchored mountain peaks.",
+  "为巍然屹立的山峰涂色。",
+  "لوّن قمم الجبال الراسيات."
+ ],
+ "Awan Hujan dan Tunas": [
+  "Rain Clouds and Sprouts",
+  "雨云与新芽",
+  "سحاب المطر والزرع"
+ ],
+ "Warnai awan hujan dan tanaman yang tumbuh.": [
+  "Color the rain clouds and growing plant.",
+  "为雨云和成长的植物涂色。",
+  "لوّن سحاب المطر والنبات النامي."
+ ],
+ "Warnai beberapa bagian ilustrasi dulu ya.": [
+  "Color a few parts of the illustration first.",
+  "先给图画涂上几笔吧。",
+  "لوّن عدة أجزاء من الرسم أولًا."
+ ],
+ "Tambahkan goresan pada bentuk yang tersedia.": [
+  "Trace along the visible outline shapes.",
+  "沿着轮廓线条画几笔吧。",
+  "أضف خطوطًا على الأشكال الظاهرة."
+ ],
+ "Ikuti bagian gambar perlahan ya.": [
+  "Follow the drawing outline gently.",
+  "顺着图画轮廓慢慢涂哦。",
+  "اتبع حدود الرسمة برفق."
+ ],
+ "Keren! Ilustrasi surah selesai diwarnai.": [
+  "Awesome! Surah artwork completed.",
+  "太棒了！本章画作完成。",
+  "رائع! اكتمل تلوين رسمة السورة."
+ ],
+ "Lanjutkan mewarnai bagian yang masih kosong.": [
+  "Keep coloring the remaining empty parts.",
+  "继续把空白的部分涂满吧。",
+  "واصل تلوين الأجزاء الفارغة."
+ ],
+ "Karya indah siap disimpan!": [
+  "Lovely artwork!",
+  "很棒的作品！",
+  "عمل جميل ومبدع!"
+ ],
+ "Tambahkan beberapa goresan atau stempel karyamu dulu.": [
+  "Add a few strokes or stamps to create your art.",
+  "先添几笔或印章完成创作吧。",
+  "أضف بضع لمسات أو أختام لرسمتك أولًا."
+ ],
+ "Bacaan & Ayat": [
+  "Reading & Verses",
+  "阅读与经文",
+  "القراءة والآيات"
+ ],
+ "Bahasa Aplikasi": [
+  "App Language",
+  "应用语言",
+  "لغة التطبيق"
+ ],
+ "Gaya Nuri": [
+  "Nuri Style",
+  "Nuri装扮",
+  "مظهر نوري"
+ ],
+ "Preferensi": [
+  "Preferences",
+  "偏好设置",
+  "التفضيلات"
+ ],
+ "Profil": [
+  "Profile",
+  "个人资料",
+  "الملف الشخصي"
+ ],
+ "Profil Anak": [
+  "Learner Profile",
+  "学习者资料",
+  "ملف المتعلم"
+ ],
+ "Profil diperbarui": [
+  "Profile updated",
+  "资料已更新",
+  "تم تحديث الملف الشخصي"
+ ],
+ "Simpan": [
+  "Save",
+  "保存",
+  "حفظ"
+ ],
+ "Tampilkan terjemahan": [
+  "Show translation",
+  "显示译文",
+  "إظهار الترجمة"
+ ],
+ "Target harian": [
+  "Daily Goal",
+  "每日目标",
+  "الهدف اليومي"
+ ],
+ "Ukuran huruf Arab": [
+  "Arabic text size",
+  "阿拉伯文字号",
+  "حجم الخط العربي"
+ ],
+ "Usia & Target": [
+  "Age & Goal",
+  "年龄与目标",
+  "العمر والهدف"
+ ],
+ "{0} misi": [
+  "{0} mission(s)",
+  "{0} 个任务",
+  "{0} مهام"
+ ],
+ "{0} mnt": [
+  "{0} min",
+  "{0} 分钟",
+  "{0} د"
+ ],
+ "Gerak & Kreatif": [
+  "Motion & Creative",
+  "互动与创作",
+  "الحركة والإبداع"
+ ],
+ "Huruf & Ayat": [
+  "Letters & Verses",
+  "字母与经文",
+  "الحروف والآيات"
+ ],
+ "Lihat perjalanan dan pengaturanmu.": [
+  "View your progress and settings.",
+  "查看你的学习进度和设置。",
+  "اعرض تقدمك وإعداداتك."
+ ],
+ "Pengaturan": [
+  "Settings",
+  "设置",
+  "الإعدادات"
+ ]
+}

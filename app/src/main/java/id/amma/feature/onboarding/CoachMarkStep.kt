@@ -5,7 +5,8 @@ enum class CoachMarkTargetId {
     ACTIVE_LEVEL_NODE,
     XP_INDICATOR,
     MISSION_DOCK,
-    ISLAND_SHORTCUT,
+    ISLAND_TAB,
+    PROFILE_TAB,
     WORLD_ATLAS,
     MUSHAF_TAB,
 }

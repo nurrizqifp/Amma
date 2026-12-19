@@ -1,7 +1,6 @@
 package id.amma.feature.mission
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,7 +8,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,65 +28,80 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import id.amma.R
 import id.amma.core.audio.AudioPlaybackState
 import id.amma.core.designsystem.AmmaBackground
 import id.amma.core.designsystem.AmmaIcons
 import id.amma.core.designsystem.AmmaInk
 import id.amma.core.designsystem.AmmaInkSecondary
+import id.amma.core.designsystem.AmmaOnPrimaryContainer
 import id.amma.core.designsystem.AmmaOutline
 import id.amma.core.designsystem.AmmaPrimary
 import id.amma.core.designsystem.AmmaPrimaryContainer
-import id.amma.core.designsystem.AmmaProgressBar
 import id.amma.core.designsystem.AmmaSpacing
 import id.amma.core.designsystem.AmmaSuccess
 import id.amma.core.designsystem.AmmaSuccessContainer
+import id.amma.core.designsystem.AmmaSuccessDark
+import id.amma.core.designsystem.AmmaSuccessOnContainer
 import id.amma.core.designsystem.AmmaSurface
 import id.amma.core.designsystem.AmmaSurfaceSubtle
 import id.amma.core.designsystem.AppTopBar
 import id.amma.core.designsystem.ArabText
+import id.amma.core.designsystem.CardShape
 import id.amma.core.designsystem.EaseOutStrong
+import id.amma.core.designsystem.MissionSessionTopBar
 import id.amma.core.designsystem.PillShape
 import id.amma.core.designsystem.PrimaryButton
 import id.amma.core.designsystem.SectionCard
-import id.amma.core.designsystem.StepProgressHeader
 import id.amma.core.designsystem.SurahHeroTints
-import id.amma.core.designsystem.TileShape
-import id.amma.core.designsystem.WorldSkyColors
 import id.amma.core.designsystem.pressScale
+import id.amma.core.designsystem.rememberReduceMotion
 import id.amma.core.designsystem.shakeOnError
+import id.amma.core.feedback.Cue
+import id.amma.core.feedback.LocalFeedback
+import id.amma.core.locale.tr
 import id.amma.core.navigation.AmmaDestination
 import id.amma.core.navigation.MissionStep
 import id.amma.data.local.WorldCatalogDataSource
+import id.amma.domain.LocalGuidanceEngine
+import id.amma.domain.MechanicId
+import id.amma.domain.model.AgeGroup
 import id.amma.domain.model.Surah
+import id.amma.feature.gameplay.ClozeScreen
 import id.amma.feature.gameplay.ExploreStepContent
+import id.amma.feature.gameplay.QuizScreen
+import id.amma.feature.gameplay.gesture.ArtMode
+import id.amma.feature.gameplay.gesture.GestureActivity
+import id.amma.feature.gameplay.gesture.GestureChallenge
+import id.amma.feature.nuri.NuriCompanionBar
+import id.amma.feature.nuri.NuriPresentation
+import id.amma.feature.nuri.NuriState
+import id.amma.feature.onboarding.AdaptiveHintCompanion
+import id.amma.feature.onboarding.GestureDemoType
 import id.amma.feature.reader.ReaderContent
 import id.amma.feature.reader.ReaderUiState
-import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -97,10 +110,11 @@ fun MissionScreen(
     destination: AmmaDestination.Mission,
     missionState: MissionUiState,
     readerState: ReaderUiState,
-    onStepForward: () -> Unit,
+    onStepForward: (MissionStep) -> Unit,
     onStepBackward: () -> Unit,
     onClose: () -> Unit,
     onDismissExploreGuide: () -> Unit,
+    onDismissClozeGuide: () -> Unit,
     onToggleVerseAudio: (Int, Int) -> Unit,
     onStopAudio: () -> Unit,
     onToggleSurahChain: (Int) -> Unit,
@@ -110,258 +124,252 @@ fun MissionScreen(
     onToggleBookmark: (Int, Int) -> Unit,
 ) {
     val surah = missionState.surahs[destination.surahIndex]
+    val catalogItem = WorldCatalogDataSource.surahCatalog[destination.surahIndex]
+    val reduceMotion = rememberReduceMotion()
+    val guidance = LocalGuidanceEngine.current
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(SurahHeroTints[destination.surahIndex], AmmaBackground)))
     ) {
-        AppTopBar(
+        MissionSessionTopBar(
             title = surah.transliteration,
-            subtitle = if (destination.standaloneReview) "Murajaah" else null,
+            subtitle = if (destination.standaloneReview) tr("Murajaah") else destination.step.label,
+            currentStep = destination.step.stepNumber,
+            totalSteps = MissionStep.entries.size,
+            standaloneReview = destination.standaloneReview,
             onBack = onStepBackward,
-            onClose = if (destination.standaloneReview) null else onClose,
+            onClose = onClose,
         )
-
-        if (!destination.standaloneReview) {
-            StepProgressHeader(
-                currentStep = destination.step.stepNumber,
-                totalSteps = 5,
-                stepLabel = destination.step.label,
-            )
-            Spacer(Modifier.height(4.dp))
-        }
+        Spacer(Modifier.height(2.dp))
 
         AnimatedContent(
             targetState = destination.step,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             transitionSpec = {
-                (fadeIn(tween(180, easing = EaseOutStrong)) +
-                    scaleIn(initialScale = 0.98f, animationSpec = tween(180, easing = EaseOutStrong)))
-                    .togetherWith(fadeOut(tween(130, easing = EaseOutStrong)))
+                (fadeIn(tween(if (reduceMotion) 0 else 210, easing = EaseOutStrong)) +
+                    scaleIn(
+                        initialScale = if (reduceMotion) 1f else 0.985f,
+                        animationSpec = tween(if (reduceMotion) 0 else 210, easing = EaseOutStrong),
+                    ))
+                    .togetherWith(fadeOut(tween(if (reduceMotion) 0 else 145, easing = EaseOutStrong)))
             },
             label = "missionStep",
         ) { step ->
-            when (step) {
-                MissionStep.EXPLORE -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) {
-                        ExploreStepContent(
-                            surahIndex = destination.surahIndex,
-                            ageGroup = missionState.ageGroup,
-                            showGuide = !missionState.seenExploreGuide,
-                            onGuideDismiss = onDismissExploreGuide,
-                            onCompleted = onStepForward,
-                        )
+            val advance = { onStepForward(step) }
+            val preGestures = if (destination.standaloneReview) {
+                emptyList()
+            } else {
+                when (step) {
+                    MissionStep.EXPLORE -> listOf(GestureActivity.SCRATCH)
+                    MissionStep.LISTEN -> if (missionState.ageGroup == AgeGroup.KECIL) {
+                        listOf(GestureActivity.HARAKAT, GestureActivity.RHYTHM)
+                    } else {
+                        listOf(GestureActivity.HARAKAT)
                     }
-                }
-                MissionStep.STORY -> {
-                    StoryStepContent(
-                        surah = surah,
-                        surahIndex = destination.surahIndex,
-                        audioState = missionState.audioState,
-                        onToggleVerseAudio = { v -> onToggleVerseAudio(destination.surahIndex, v) },
-                        onNext = onStepForward,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                MissionStep.LISTEN -> {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        ReaderContent(
-                            uiState = readerState,
-                            surahIndex = destination.surahIndex,
-                            onToggleSurahChain = { onToggleSurahChain(destination.surahIndex) },
-                            onToggleVerse = { v -> onToggleVerseAudio(destination.surahIndex, v) },
-                            onStopAudio = onStopAudio,
-                            onCycleRepeat = onCycleRepeat,
-                            onToggleTranslation = onToggleTranslation,
-                            onCycleArabicSize = onCycleArabicSize,
-                            onToggleBookmark = { v -> onToggleBookmark(destination.surahIndex, v) },
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                        )
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = AmmaSurface,
-                            shadowElevation = 4.dp,
-                        ) {
-                            PrimaryButton(
-                                label = "Lanjut",
-                                onClick = onStepForward,
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                                trailingIcon = AmmaIcons.ChevronRight,
-                            )
-                        }
+                    MissionStep.SORT -> if (missionState.ageGroup == AgeGroup.KECIL) {
+                        emptyList()
+                    } else {
+                        listOf(GestureActivity.FLING)
                     }
-                }
-                MissionStep.SORT -> {
-                    SortStepContent(
-                        surah = surah,
-                        surahIndex = destination.surahIndex,
-                        sortCountLimit = missionState.ageGroup.sortCount,
-                        audioState = missionState.audioState,
-                        onToggleVerseAudio = { v -> onToggleVerseAudio(destination.surahIndex, v) },
-                        onStopAudio = onStopAudio,
-                        onNext = onStepForward,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                MissionStep.REVIEW -> {
-                    ReviewStepContent(
-                        surah = surah,
-                        surahIndex = destination.surahIndex,
-                        arabicFontSizeSp = missionState.arabicFontSizeSp,
-                        standalone = destination.standaloneReview,
-                        audioState = missionState.audioState,
-                        onToggleVerseAudio = { v -> onToggleVerseAudio(destination.surahIndex, v) },
-                        onStopAudio = onStopAudio,
-                        onComplete = onStepForward,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    MissionStep.QUIZ -> if (missionState.ageGroup == AgeGroup.MANDIRI) {
+                        listOf(GestureActivity.ROTATE)
+                    } else {
+                        emptyList()
+                    }
+                    else -> emptyList()
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun StoryStepContent(
-    surah: Surah,
-    surahIndex: Int,
-    audioState: AudioPlaybackState,
-    onToggleVerseAudio: (Int) -> Unit,
-    onNext: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val catalogItem = WorldCatalogDataSource.surahCatalog[surahIndex]
-    val ayahIndex = (catalogItem.quest.ayah - 1).coerceIn(0, surah.totalVerses - 1)
-    val verse = surah.verses[ayahIndex]
-    val isPlayingAyah = audioState.isVerseActive(surahIndex, ayahIndex) && audioState.isPlaying
-
-    Column(
-        modifier = modifier.pointerInput(onNext) {
-            var dx = 0f
-            detectHorizontalDragGestures(
-                onDragStart = { dx = 0f },
-                onDragEnd = { if (dx < -48.dp.toPx()) onNext() },
-            ) { change, drag ->
-                change.consume()
-                dx += drag
-            }
-        }
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SectionCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(155.dp)
-                            .clip(TileShape)
-                            .background(WorldSkyColors[catalogItem.worldIndex]),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Image(
-                            painter = painterResource(WorldCatalogDataSource.worlds[catalogItem.worldIndex].landResId),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                        Image(
-                            painter = painterResource(catalogItem.tokenResId),
-                            contentDescription = null,
-                            modifier = Modifier.size(82.dp),
-                        )
-                    }
-
-                    Text(
-                        text = surah.translation,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = AmmaInk,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        text = catalogItem.story,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
-                        color = AmmaInk,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+            var gestureIndex by rememberSaveable(destination.surahIndex, step, missionState.ageGroup) {
+                mutableIntStateOf(0)
             }
 
-            SectionCard(
-                modifier = Modifier.fillMaxWidth(),
-                containerColor = AmmaSurface,
-                borderColor = AmmaPrimary.copy(alpha = 0.28f),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Surface(shape = PillShape, color = AmmaPrimaryContainer) {
-                            Text(
-                                text = "Ayat ${ayahIndex + 1}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = AmmaPrimary,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                            )
-                        }
-                        Surface(
+            if (gestureIndex < preGestures.size) {
+                GestureChallenge(
+                    mode = preGestures[gestureIndex],
+                    surah = surah,
+                    easy = missionState.ageGroup == AgeGroup.KECIL,
+                    onComplete = { gestureIndex++ },
+                    age = missionState.ageGroup,
+                    artMode = ArtMode.COLOR,
+                )
+            } else {
+                when (step) {
+                    MissionStep.EXPLORE -> {
+                        Column(
                             modifier = Modifier
-                                .size(48.dp)
-                                .pressScale { onToggleVerseAudio(ayahIndex) },
-                            shape = CircleShape,
-                            color = if (isPlayingAyah) AmmaSuccess else AmmaPrimaryContainer,
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = if (isPlayingAyah) AmmaIcons.Pause else AmmaIcons.VolumeUp,
-                                    contentDescription = "Putar ayat ${ayahIndex + 1}",
-                                    tint = if (isPlayingAyah) Color.White else AmmaPrimary,
-                                    modifier = Modifier.size(18.dp),
+                            // Thematic visual & audio story card (replaces isolated Story stage cleanly)
+                            val storyAyahIdx = (catalogItem.quest.ayah - 1).coerceIn(0, surah.totalVerses - 1)
+                            val isPlayingAyah = missionState.audioState.isVerseActive(destination.surahIndex, storyAyahIdx) &&
+                                missionState.audioState.isPlaying
+                            SectionCard(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Image(
+                                        painter = painterResource(catalogItem.coverResId),
+                                        contentDescription = surah.transliteration,
+                                        modifier = Modifier.size(56.dp).clip(CardShape),
+                                        contentScale = ContentScale.Crop,
+                                    )
+                                    Text(
+                                        text = catalogItem.story,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = AmmaInk,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Surface(
+                                        modifier = Modifier.size(48.dp).pressScale {
+                                            onToggleVerseAudio(destination.surahIndex, storyAyahIdx)
+                                        },
+                                        shape = CircleShape,
+                                        color = if (isPlayingAyah) AmmaSuccessDark else AmmaPrimaryContainer,
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = if (isPlayingAyah) AmmaIcons.Pause else AmmaIcons.VolumeUp,
+                                                contentDescription = tr("Dengarkan ayat"),
+                                                tint = if (isPlayingAyah) Color.White else AmmaOnPrimaryContainer,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            ExploreStepContent(
+                                surahIndex = destination.surahIndex,
+                                ageGroup = missionState.ageGroup,
+                                showGuide = !missionState.seenExploreGuide,
+                                onGuideDismiss = onDismissExploreGuide,
+                                onCompleted = advance,
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                            )
+                        }
+                    }
+
+                    MissionStep.LISTEN -> {
+                        val baseline = remember(destination.surahIndex) { readerState.audioState.completedVerseSerial }
+                        var listened by remember(destination.surahIndex) { mutableStateOf(false) }
+                        LaunchedEffect(readerState.audioState.completedVerseSerial) {
+                            if (readerState.audioState.completedSurahIndex == destination.surahIndex &&
+                                readerState.audioState.completedVerseSerial > baseline
+                            ) {
+                                listened = true
+                            }
+                        }
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            if (!listened) {
+                                Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                                    NuriCompanionBar(
+                                        message = tr("Tekan Putar di bawah dan dengarkan minimal satu ayat ya!"),
+                                        state = NuriState.LISTENING,
+                                    )
+                                }
+                            }
+                            ReaderContent(
+                                uiState = readerState,
+                                surahIndex = destination.surahIndex,
+                                onToggleSurahChain = { onToggleSurahChain(destination.surahIndex) },
+                                onToggleVerse = { v -> onToggleVerseAudio(destination.surahIndex, v) },
+                                onStopAudio = onStopAudio,
+                                onCycleRepeat = onCycleRepeat,
+                                onToggleTranslation = onToggleTranslation,
+                                onCycleArabicSize = onCycleArabicSize,
+                                onToggleBookmark = { v -> onToggleBookmark(destination.surahIndex, v) },
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                            )
+                            Surface(modifier = Modifier.fillMaxWidth(), color = AmmaSurface, shadowElevation = 4.dp) {
+                                PrimaryButton(
+                                    label = if (listened) tr("Lanjut") else tr("Dengarkan satu ayat"),
+                                    enabled = listened,
+                                    onClick = advance,
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                    trailingIcon = AmmaIcons.ChevronRight,
                                 )
                             }
                         }
                     }
 
-                    ArabText(text = verse.text, fontSizeSp = 30)
+                    MissionStep.CLOZE -> ClozeScreen(
+                        surahs = missionState.surahs,
+                        surahIndex = destination.surahIndex,
+                        startVerse = 0,
+                        ageGroup = missionState.ageGroup,
+                        seenClozeGuide = missionState.seenClozeGuide,
+                        audioState = missionState.audioState,
+                        onDismissGuide = onDismissClozeGuide,
+                        onToggleVerseAudio = { v -> onToggleVerseAudio(destination.surahIndex, v) },
+                        onStopAudio = onStopAudio,
+                        onBack = onStepBackward,
+                        onMissionComplete = {
+                            guidance?.recordSuccess(MechanicId.CLOZE)
+                            advance()
+                        },
+                    )
 
-                    Text(
-                        text = verse.translation,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AmmaInkSecondary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
+                    MissionStep.WRITE -> GestureChallenge(
+                        mode = GestureActivity.TRACE,
+                        surah = surah,
+                        easy = missionState.ageGroup == AgeGroup.KECIL,
+                        onComplete = {
+                            guidance?.recordSuccess(MechanicId.WRITING)
+                            advance()
+                        },
+                        age = missionState.ageGroup,
+                    )
+
+                    MissionStep.SORT -> SortStepContent(
+                        surah = surah,
+                        surahIndex = destination.surahIndex,
+                        ageGroup = missionState.ageGroup,
+                        sortCountLimit = missionState.ageGroup.sortCount,
+                        audioState = missionState.audioState,
+                        onToggleVerseAudio = { v -> onToggleVerseAudio(destination.surahIndex, v) },
+                        onStopAudio = onStopAudio,
+                        onNext = {
+                            guidance?.recordSuccess(MechanicId.SORT)
+                            advance()
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    MissionStep.DRAW -> GestureChallenge(
+                        mode = GestureActivity.DRAW,
+                        surah = surah,
+                        easy = missionState.ageGroup == AgeGroup.KECIL,
+                        onComplete = {
+                            guidance?.recordSuccess(MechanicId.DRAWING_GUIDED)
+                            advance()
+                        },
+                        age = missionState.ageGroup,
+                        artMode = ArtMode.COLOR,
+                    )
+
+                    MissionStep.QUIZ -> QuizScreen(
+                        surahs = missionState.surahs,
+                        initialSurahIndex = destination.surahIndex,
+                        completedCount = missionState.completedCount,
+                        ageGroup = missionState.ageGroup,
+                        audioState = missionState.audioState,
+                        onToggleVerseAudio = { v -> onToggleVerseAudio(destination.surahIndex, v) },
+                        onStopAudio = onStopAudio,
+                        standaloneReview = destination.standaloneReview,
+                        onBack = onStepBackward,
+                        onMissionComplete = {
+                            guidance?.recordSuccess(MechanicId.TANTANGAN)
+                            advance()
+                        },
                     )
                 }
             }
-        }
-
-        Surface(modifier = Modifier.fillMaxWidth(), color = AmmaSurface, shadowElevation = 4.dp) {
-            PrimaryButton(
-                label = "Lanjut",
-                onClick = onNext,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                trailingIcon = AmmaIcons.ChevronRight,
-            )
         }
     }
 }
@@ -370,6 +378,7 @@ private fun StoryStepContent(
 private fun SortStepContent(
     surah: Surah,
     surahIndex: Int,
+    ageGroup: AgeGroup,
     sortCountLimit: Int,
     audioState: AudioPlaybackState,
     onToggleVerseAudio: (Int) -> Unit,
@@ -378,6 +387,7 @@ private fun SortStepContent(
     modifier: Modifier = Modifier,
 ) {
     val quest = WorldCatalogDataSource.surahCatalog[surahIndex].quest
+    val sfx = LocalFeedback.current
     val haptic = LocalHapticFeedback.current
     val count = minOf(sortCountLimit, surah.totalVerses)
     val first = remember(surahIndex, count) {
@@ -398,10 +408,11 @@ private fun SortStepContent(
         if (offsetIdx == nextExpected) {
             onStopAudio()
             nextExpected++
+            sfx?.play(Cue.CORRECT)
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         } else {
             wrongShakeCount++
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            sfx?.play(Cue.RETRY)
         }
     }
 
@@ -414,6 +425,17 @@ private fun SortStepContent(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            AdaptiveHintCompanion(
+                mechanic = MechanicId.SORT,
+                age = ageGroup,
+                wrongAttempts = wrongShakeCount,
+                teachingMessage = tr("Dengarkan ayat atau geser ke atas sesuai urutannya!"),
+                assistMessage = tr("Dengarkan bacaan ayat pertama lalu pilih kartu yang cocok."),
+                interactionSerial = nextExpected,
+                demoType = GestureDemoType.FLING_UP,
+                audioAllowed = !audioState.isPlaying,
+            )
+
             SectionCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
@@ -421,7 +443,7 @@ private fun SortStepContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "Urutkan Ayat ${first + 1}–${first + count}",
+                        text = tr("Urutkan Ayat {0}–{1}", first + 1, first + count),
                         style = MaterialTheme.typography.titleMedium,
                         color = AmmaInk,
                     )
@@ -430,9 +452,9 @@ private fun SortStepContent(
                         color = if (allPlaced) AmmaSuccessContainer else AmmaPrimaryContainer,
                     ) {
                         Text(
-                            text = if (allPlaced) "Pas ✓" else "$nextExpected/$count",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (allPlaced) AmmaSuccess else AmmaPrimary,
+                            text = if (allPlaced) tr("Pas") else "$nextExpected/$count",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = if (allPlaced) AmmaSuccessOnContainer else AmmaOnPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
@@ -466,10 +488,10 @@ private fun SortStepContent(
                             ) {
                                 Surface(
                                     shape = PillShape,
-                                    color = if (isFilled) AmmaSuccess else if (isCurrentSlot) AmmaPrimary else AmmaOutline,
+                                    color = if (isFilled) AmmaSuccessDark else if (isCurrentSlot) AmmaPrimary else AmmaOutline,
                                 ) {
                                     Text(
-                                        text = "Ayat ${first + slot + 1}",
+                                        text = tr("Ayat {0}", first + slot + 1),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (isFilled || isCurrentSlot) Color.White else AmmaInkSecondary,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
@@ -479,7 +501,7 @@ private fun SortStepContent(
                                     Icon(
                                         imageVector = AmmaIcons.Check,
                                         contentDescription = null,
-                                        tint = AmmaSuccess,
+                                        tint = AmmaSuccessOnContainer,
                                         modifier = Modifier.size(16.dp),
                                     )
                                 }
@@ -507,10 +529,12 @@ private fun SortStepContent(
                                 .fillMaxWidth()
                                 .offset { IntOffset(0, dragY.roundToInt()) }
                                 .pointerInput(nextExpected) {
+                                    var startTime = 0L
                                     detectVerticalDragGestures(
+                                        onDragStart = { startTime = android.os.SystemClock.elapsedRealtime() },
                                         onDragCancel = { dragY = 0f },
                                         onDragEnd = {
-                                            if (dragY < -44.dp.toPx()) {
+                                            if (dragY < -44.dp.toPx() || (dragY < -22.dp.toPx() && android.os.SystemClock.elapsedRealtime() - startTime < 220L)) {
                                                 tryChoose(offsetIdx)
                                             }
                                             dragY = 0f
@@ -532,13 +556,13 @@ private fun SortStepContent(
                                         .size(48.dp)
                                         .pressScale { onToggleVerseAudio(verseIdx) },
                                     shape = CircleShape,
-                                    color = if (isPlaying) AmmaSuccess else AmmaPrimaryContainer,
+                                    color = if (isPlaying) AmmaSuccessDark else AmmaPrimaryContainer,
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = if (isPlaying) AmmaIcons.Pause else AmmaIcons.Play,
-                                            contentDescription = "Putar cuplikan",
-                                            tint = if (isPlaying) Color.White else AmmaPrimary,
+                                            contentDescription = tr("Putar cuplikan"),
+                                            tint = if (isPlaying) Color.White else AmmaOnPrimaryContainer,
                                             modifier = Modifier.size(18.dp),
                                         )
                                     }
@@ -561,202 +585,11 @@ private fun SortStepContent(
         if (allPlaced) {
             Surface(modifier = Modifier.fillMaxWidth(), color = AmmaSurface, shadowElevation = 4.dp) {
                 PrimaryButton(
-                    label = "Lanjut",
+                    label = tr("Lanjut"),
                     onClick = onNext,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                     trailingIcon = AmmaIcons.ChevronRight,
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReviewStepContent(
-    surah: Surah,
-    surahIndex: Int,
-    arabicFontSizeSp: Int,
-    standalone: Boolean,
-    audioState: AudioPlaybackState,
-    onToggleVerseAudio: (Int) -> Unit,
-    onStopAudio: () -> Unit,
-    onComplete: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val density = LocalDensity.current
-    val haptic = LocalHapticFeedback.current
-    var verseIdx by remember(surahIndex) { mutableIntStateOf(0) }
-    var revealed by remember(surahIndex) { mutableStateOf(false) }
-    var hasCheckedAny by remember(surahIndex) { mutableStateOf(false) }
-
-    val verse = surah.verses[verseIdx]
-    val isLastVerse = verseIdx >= surah.totalVerses - 1
-    val isPlaying = audioState.isVerseActive(surahIndex, verseIdx) && audioState.isPlaying
-
-    fun toggleReveal() {
-        revealed = !revealed
-        if (revealed) hasCheckedAny = true
-        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-    }
-
-    val flipRotation by animateFloatAsState(
-        targetValue = if (revealed) 180f else 0f,
-        animationSpec = tween(280, easing = EaseOutStrong),
-        label = "reviewFlip",
-    )
-    val showBackFace = flipRotation > 90f
-
-    Column(modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SectionCard(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AmmaProgressBar(
-                        progress = (verseIdx + 1).toFloat() / surah.totalVerses.toFloat(),
-                        modifier = Modifier.weight(1f),
-                        fillColor = AmmaPrimary,
-                        trackColor = AmmaPrimaryContainer,
-                        borderColor = AmmaOutline,
-                        height = 12.dp,
-                    )
-                    Text(
-                        text = "${verseIdx + 1}/${surah.totalVerses}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AmmaPrimary,
-                    )
-                }
-            }
-
-            SectionCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer {
-                        rotationY = flipRotation
-                        cameraDistance = 12f * density.density
-                    }
-                    .pointerInput(verseIdx) {
-                        var dx = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { dx = 0f },
-                            onDragEnd = {
-                                if (abs(dx) > 40.dp.toPx()) toggleReveal()
-                            },
-                        ) { change, drag ->
-                            change.consume()
-                            dx += drag
-                        }
-                    },
-                onClick = { toggleReveal() },
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer {
-                            if (showBackFace) rotationY = 180f
-                        }
-                        .padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    if (showBackFace) {
-                        ArabText(text = verse.text, fontSizeSp = arabicFontSizeSp)
-                        Text(
-                            text = verse.translation,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AmmaInkSecondary,
-                            textAlign = TextAlign.Center,
-                        )
-                    } else {
-                        Image(
-                            painter = painterResource(R.drawable.nuri),
-                            contentDescription = "Nuri",
-                            modifier = Modifier.size(116.dp),
-                        )
-                        Text(
-                            text = "Ayat ${verseIdx + 1} · ketuk atau geser",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = AmmaInk,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-
-                    Surface(
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .pressScale { onToggleVerseAudio(verseIdx) },
-                        shape = PillShape,
-                        color = if (isPlaying) AmmaSuccessContainer else AmmaPrimaryContainer,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Icon(
-                                imageVector = if (isPlaying) AmmaIcons.Pause else AmmaIcons.VolumeUp,
-                                contentDescription = "Dengar",
-                                tint = if (isPlaying) AmmaSuccess else AmmaPrimary,
-                                modifier = Modifier.size(17.dp),
-                            )
-                            Text(
-                                text = if (isPlaying) "Jeda" else "Dengar",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (isPlaying) AmmaSuccess else AmmaPrimary,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        Surface(modifier = Modifier.fillMaxWidth(), color = AmmaSurface, shadowElevation = 4.dp) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (!isLastVerse) {
-                    if (hasCheckedAny) {
-                        TextButton(
-                            onClick = onComplete,
-                            modifier = Modifier.weight(0.65f),
-                        ) {
-                            Text(
-                                text = "Selesai",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = AmmaInkSecondary,
-                            )
-                        }
-                    }
-                    PrimaryButton(
-                        label = "Berikutnya",
-                        onClick = {
-                            onStopAudio()
-                            verseIdx++
-                            revealed = false
-                        },
-                        modifier = Modifier.weight(1f),
-                        trailingIcon = AmmaIcons.ChevronRight,
-                    )
-                } else {
-                    PrimaryButton(
-                        label = if (standalone) "Selesai" else "Selesaikan Misi",
-                        onClick = onComplete,
-                        enabled = revealed || hasCheckedAny,
-                        modifier = Modifier.fillMaxWidth(),
-                        leadingIcon = AmmaIcons.Check,
-                    )
-                }
             }
         }
     }

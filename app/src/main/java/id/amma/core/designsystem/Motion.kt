@@ -33,7 +33,7 @@ val SpringOffset = spring<Offset>(dampingRatio = 0.72f, stiffness = 380f)
 @Composable
 fun rememberReduceMotion(): Boolean {
     val context = LocalContext.current
-    return remember(context) {
+    return id.amma.core.feedback.LocalReduceMotion.current || remember(context) {
         try {
             Settings.Global.getFloat(
                 context.contentResolver,
@@ -96,4 +96,37 @@ fun Modifier.shakeOnError(trigger: Int): Modifier = composed {
     }
 
     this.graphicsLayer { translationX = shakeX.value }
+}
+
+/** A restrained one-shot entrance on compact cards and feedback. */
+fun Modifier.revealMotion(key: Any? = Unit): Modifier = composed {
+    val reduce = rememberReduceMotion()
+    val progress = remember(key) { Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(key, reduce) {
+        if (reduce) progress.snapTo(1f)
+        else {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(250, easing = EaseOutStrong))
+        }
+    }
+    this.graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * 8.dp.toPx()
+    }
+}
+
+/** Small breathing motion for the currently actionable node only. */
+fun Modifier.activePulse(active: Boolean): Modifier = composed {
+    val reduce = rememberReduceMotion()
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(active, reduce) {
+        scale.snapTo(1f)
+        if (active && !reduce) {
+            repeat(3) {
+                scale.animateTo(1.06f, tween(700, easing = EaseOutStrong))
+                scale.animateTo(1f, tween(700, easing = EaseOutStrong))
+            }
+        }
+    }
+    this.graphicsLayer { scaleX = scale.value; scaleY = scale.value }
 }

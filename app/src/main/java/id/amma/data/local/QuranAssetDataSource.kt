@@ -33,6 +33,16 @@ fun parseSurahsJson(rawJson: String): List<Surah> {
 class QuranAssetDataSource(private val assets: AssetManager) {
     fun loadSurahs(): List<Surah> {
         val raw = assets.open("book.json").bufferedReader().use { it.readText() }
-        return parseSurahsJson(raw)
+        val original = parseSurahsJson(raw)
+        val code = id.amma.core.locale.AppLocale.code
+        if (code == "id") return original
+        val meanings = JSONArray(assets.open("meaning_$code.json").bufferedReader().use { it.readText() })
+        check(meanings.length() == original.size)
+        return original.mapIndexed { index, surah ->
+            val m = meanings.getJSONObject(index)
+            val verses = m.getJSONArray("verses")
+            check(m.getInt("id") == surah.number && verses.length() == surah.totalVerses)
+            surah.copy(translation = m.getString("translation"), verses = surah.verses.mapIndexed { v, ayah -> ayah.copy(translation = verses.getString(v)) })
+        }
     }
 }

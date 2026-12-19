@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="id.amma.data.local.LocalizationAssetsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:07:12" hostname="8de4c9e97d4a" time="0.294">
+  <properties/>
+  <testcase name="everyLiteralTranslationCallIsInDictionary" classname="id.amma.data.local.LocalizationAssetsTest" time="0.215"/>
+  <testcase name="everyLocalizedUiKeyHasThreeTranslationsAndMatchingArguments" classname="id.amma.data.local.LocalizationAssetsTest" time="0.044"/>
+  <testcase name="allFourLanguagesCoverTheSameSurahsAndVerses" classname="id.amma.data.local.LocalizationAssetsTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

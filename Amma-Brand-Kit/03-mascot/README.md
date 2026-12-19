@@ -1,0 +1,2 @@
+# Nuri
+Kelinci putih dengan syal jingga, mata cokelat, telinga merah muda. Nuri ialah teman eksplorasi, bukan personifikasi ayat atau otoritas agama. Lembar karakter 3D baru dibuat dengan bantuan generatif berdasarkan aset Nuri asli. Pose PNG berlatar lavender adalah referensi artistik 2D render, bukan file model 3D atau animasi rig. Gunakan nuri-transparent-3d.webp untuk sprite transparan produksi saat ini; alternatif SVG 2D untuk konteks ukuran kecil.

@@ -1,5 +1,7 @@
 package id.amma.feature.island
 
+import id.amma.core.locale.tr
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -82,6 +84,8 @@ import id.amma.core.designsystem.SpringPlayful
 import id.amma.core.designsystem.TileShape
 import id.amma.core.designsystem.WorldSkyColors
 import id.amma.core.designsystem.pressScale
+import id.amma.core.designsystem.activePulse
+import id.amma.core.designsystem.rememberReduceMotion
 import id.amma.feature.onboarding.GuideStepContent
 import id.amma.feature.onboarding.NuriStepGuideCard
 import kotlin.math.roundToInt
@@ -95,7 +99,7 @@ fun IslandScreen(
     onToggleCrown: () -> Unit,
     onDismissGuide: () -> Unit,
     onLockedTap: (Int) -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     var showNuriRoom by remember { mutableStateOf(false) }
     var petCount by remember { mutableIntStateOf(0) }
@@ -103,10 +107,13 @@ fun IslandScreen(
     var isDropTargetActive by remember { mutableStateOf(false) }
     var targetRect by remember { mutableStateOf(Rect.Zero) }
     val bounce = remember { Animatable(0f) }
+    val reduceMotion = rememberReduceMotion()
+    val sfx = id.amma.core.feedback.LocalFeedback.current
     val haptic = LocalHapticFeedback.current
 
-    LaunchedEffect(petCount) {
-        if (petCount > 0) {
+    LaunchedEffect(petCount, reduceMotion) {
+        if (reduceMotion) { bounce.snapTo(0f); showSparkleBurst = false }
+        else if (petCount > 0) {
             showSparkleBurst = true
             bounce.animateTo(-14f, tween(120, easing = EaseOutStrong))
             bounce.animateTo(0f, SpringPlayful)
@@ -116,7 +123,7 @@ fun IslandScreen(
     }
 
     val stageScale by animateFloatAsState(
-        targetValue = if (isDropTargetActive) 1.03f else 1f,
+        targetValue = if (isDropTargetActive && !reduceMotion) 1.03f else 1f,
         animationSpec = SpringPlayful,
         label = "islandTargetScale",
     )
@@ -132,7 +139,7 @@ fun IslandScreen(
             .background(Brush.verticalGradient(listOf(WorldSkyColors[uiState.viewedWorld], AmmaBackground)))
     ) {
         AppTopBar(
-            title = if (showNuriRoom) "Nuri" else "Pulauku",
+            title = tr("Pulauku"),
             subtitle = "${uiState.completedCount}/37",
             onBack = onBack,
         )
@@ -145,22 +152,10 @@ fun IslandScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (!uiState.seenIslandGuide) {
-                NuriStepGuideCard(
-                    steps = listOf(
-                        GuideStepContent(
-                            title = "Hias Pulauku!",
-                            message = "Seret hiasan ke pulau, atau ketuk Nuri biar melompat senang!",
-                        ),
-                    ),
-                    visible = true,
-                    onDismissOrFinish = onDismissGuide,
-                )
-            }
-
+            // Segmented control directly below Top Bar so Bottom Navigation stays unambiguous
             SectionCard(modifier = Modifier.fillMaxWidth(), shape = PillShape) {
                 Row(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
-                    listOf(false to "Pulau", true to "Nuri").forEach { (isNuriTab, title) ->
+                    listOf(false to tr("Pulau"), true to "Nuri").forEach { (isNuriTab, title) ->
                         val selected = showNuriRoom == isNuriTab
                         Surface(
                             modifier = Modifier
@@ -182,6 +177,19 @@ fun IslandScreen(
                         }
                     }
                 }
+            }
+
+            if (!uiState.seenIslandGuide) {
+                NuriStepGuideCard(
+                    steps = listOf(
+                        GuideStepContent(
+                            title = tr("Hias Pulauku!"),
+                            message = tr("Seret hiasan ke pulau, atau ketuk Nuri biar melompat senang!"),
+                        ),
+                    ),
+                    visible = true,
+                    onDismissOrFinish = onDismissGuide,
+                )
             }
 
             Box(
@@ -206,22 +214,29 @@ fun IslandScreen(
                                 petCount > 0 -> R.drawable.happy
                                 else -> R.drawable.rabbit
                             }
-                            Image(
-                                painter = painterResource(nuriArt),
-                                contentDescription = "Nuri",
+                            Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(WorldSkyColors[uiState.viewedWorld])
-                                    .offset(y = bounce.value.dp)
-                                    .pointerInput(Unit) {
-                                        detectDragGestures(onDragEnd = {
-                                            petCount++
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        }) { ch, _ -> ch.consume() }
-                                    }
-                                    .pressScale { petCount++ },
-                                contentScale = ContentScale.Fit,
-                            )
+                                    .background(Brush.verticalGradient(listOf(WorldSkyColors[uiState.viewedWorld], AmmaSurface))),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                id.amma.feature.onboarding.NuriAvatar(
+                                    pose = nuriArt,
+                                    contentDescription = tr("Nuri"),
+                                    modifier = Modifier
+                                        .fillMaxSize(0.84f)
+                                        .graphicsLayer { translationY = bounce.value.dp.toPx() }
+                                        .activePulse(!showSparkleBurst)
+                                        .pointerInput(Unit) {
+                                            detectDragGestures(onDragEnd = {
+                                                petCount++
+                                                sfx?.play(id.amma.core.feedback.Cue.POP)
+                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            }) { ch, _ -> ch.consume() }
+                                        }
+                                        .pressScale { petCount++ },
+                                )
+                            }
                         } else {
                             val islandArt = listOf(
                                 R.drawable.base,
@@ -232,29 +247,12 @@ fun IslandScreen(
 
                             Image(
                                 painter = painterResource(islandArt),
-                                contentDescription = "Pulauku",
+                                contentDescription = tr("Pulauku"),
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .offset(y = bounce.value.dp),
+                                    .graphicsLayer { translationY = bounce.value.dp.toPx() },
                                 contentScale = ContentScale.Crop,
                             )
-
-                            Surface(
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(bottom = 12.dp)
-                                    .pressScale { showNuriRoom = true },
-                                shape = PillShape,
-                                color = AmmaSurface.copy(alpha = 0.94f),
-                                border = BorderStroke(1.dp, AmmaOutline),
-                            ) {
-                                Text(
-                                    text = "Nuri →",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = AmmaPrimary,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                                )
-                            }
                         }
 
                         androidx.compose.animation.AnimatedVisibility(
@@ -285,7 +283,7 @@ fun IslandScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     DraggableDecorCard(
-                        title = "Bunga",
+                        title = tr("Bunga"),
                         drawableRes = R.drawable.plant,
                         requiredSurahs = 1,
                         completedSurahs = uiState.completedCount,
@@ -295,13 +293,14 @@ fun IslandScreen(
                         onToggle = {
                             onToggleDecor(0)
                             petCount++
+                            sfx?.play(id.amma.core.feedback.Cue.COLLECT)
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         },
                         onLockedTap = { onLockedTap(1) },
                         modifier = Modifier.weight(1f),
                     )
                     DraggableDecorCard(
-                        title = "Air Mancur",
+                        title = tr("Air Mancur"),
                         drawableRes = R.drawable.water,
                         requiredSurahs = 2,
                         completedSurahs = uiState.completedCount,
@@ -311,6 +310,7 @@ fun IslandScreen(
                         onToggle = {
                             onToggleDecor(1)
                             petCount++
+                            sfx?.play(id.amma.core.feedback.Cue.COLLECT)
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         },
                         onLockedTap = { onLockedTap(2) },
@@ -319,7 +319,7 @@ fun IslandScreen(
                 }
             } else {
                 DraggableDecorCard(
-                    title = "Mahkota",
+                    title = tr("Mahkota"),
                     drawableRes = R.drawable.crown,
                     requiredSurahs = 1,
                     completedSurahs = uiState.completedCount,
@@ -329,6 +329,7 @@ fun IslandScreen(
                     onToggle = {
                         onToggleCrown()
                         petCount++
+                        sfx?.play(id.amma.core.feedback.Cue.COLLECT)
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     onLockedTap = { onLockedTap(1) },
@@ -357,6 +358,7 @@ private fun DraggableDecorCard(
     val latestTargetRect by rememberUpdatedState(targetRect)
     val latestOnToggle by rememberUpdatedState(onToggle)
     val scope = rememberCoroutineScope()
+    val sfx = id.amma.core.feedback.LocalFeedback.current
     val haptic = LocalHapticFeedback.current
     val dragOffset = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     var cardOrigin by remember { mutableStateOf(Offset.Zero) }
@@ -386,6 +388,7 @@ private fun DraggableDecorCard(
                     onDragStart = {
                         if (!latestUnlocked) return@detectDragGestures
                         isDragging = true
+                        sfx?.play(id.amma.core.feedback.Cue.PICKUP)
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     },
                     onDragCancel = {
@@ -464,7 +467,7 @@ private fun DraggableDecorCard(
                             isEquipped -> AmmaIcons.Check
                             else -> AmmaIcons.Sparkle
                         },
-                        contentDescription = null,
+                        contentDescription = if (!unlocked) tr("{0} surah", requiredSurahs) else if (isEquipped) tr("Terpasang") else tr("Pasang"),
                         tint = when {
                             !unlocked -> AmmaInkSecondary
                             isEquipped -> Color.White
@@ -472,19 +475,7 @@ private fun DraggableDecorCard(
                         },
                         modifier = Modifier.size(12.dp),
                     )
-                    Text(
-                        text = when {
-                            !unlocked -> "$requiredSurahs surah"
-                            isEquipped -> "Terpasang"
-                            else -> "Pasang"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = when {
-                            !unlocked -> AmmaInkSecondary
-                            isEquipped -> Color.White
-                            else -> AmmaPrimary
-                        },
-                    )
+                    if (!unlocked) Text(tr("{0} surah", requiredSurahs), style = MaterialTheme.typography.labelSmall, color = AmmaInkSecondary)
                 }
             }
         }

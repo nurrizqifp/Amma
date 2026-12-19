@@ -2,7 +2,9 @@ package id.amma.data.local
 
 import android.content.SharedPreferences
 import id.amma.domain.GamificationEngine
+import id.amma.domain.MissionJourney
 import id.amma.domain.model.AgeGroup
+import id.amma.domain.model.SurahLearningProgress
 import id.amma.domain.model.UserProgress
 import java.time.LocalDate
 
@@ -11,14 +13,24 @@ class UserPreferencesDataSource(private val prefs: SharedPreferences) {
         val last = prefs.getLong("last", -1L)
         val rawStreak = prefs.getInt("streak", 0)
         val rawToday = prefs.getInt("today", 0)
+        val completedCount = prefs.getInt("done", 0).coerceIn(0, GamificationEngine.TOTAL_SURAHS)
         val verseBookmarks = buildMap {
             for (i in 0 until GamificationEngine.TOTAL_SURAHS) {
                 val saved = prefs.getInt("v$i", -1)
                 if (saved >= 0) put(i, saved)
             }
         }
+        val savedSurahProgress = buildMap {
+            for (i in 0 until GamificationEngine.TOTAL_SURAHS) {
+                val raw = prefs.getString("slp_$i", null)
+                if (raw != null) {
+                    decodeSurahProgress(i, raw, isUnlocked = i <= completedCount)?.let { put(i, it) }
+                }
+            }
+        }
         return UserProgress(
-            completedCount = prefs.getInt("done", 0).coerceIn(0, GamificationEngine.TOTAL_SURAHS),
+            completedCount = completedCount,
+            missionCheckpoint = prefs.getInt("mission_checkpoint", 0).coerceIn(0, 6),
             streakCount = GamificationEngine.computeActiveStreak(last, rawStreak, todayEpochDay),
             todayCount = GamificationEngine.computeTodayCount(last, rawToday, todayEpochDay),
             lastEpochDay = last,
@@ -33,16 +45,38 @@ class UserPreferencesDataSource(private val prefs: SharedPreferences) {
             seenClozeGuide = prefs.getBoolean("guide_cloze", false),
             seenIslandGuide = prefs.getBoolean("guide_island", false),
             seenExploreGuide = prefs.getBoolean("guide_explore", false),
+            surahProgress = savedSurahProgress,
         )
     }
 
-    fun saveCompletion(completedCount: Int, lastEpochDay: Long, streakCount: Int, todayCount: Int) {
-        prefs.edit()
+    fun saveMissionCheckpoint(step: Int) { prefs.edit().putInt("mission_checkpoint", step).apply() }
+
+    fun saveSurahProgress(slp: SurahLearningProgress, missionCheckpoint: Int? = null) {
+        val editor = prefs.edit().putString("slp_${slp.surahId}", encodeSurahProgress(slp))
+        if (missionCheckpoint != null) {
+            editor.putInt("mission_checkpoint", missionCheckpoint.coerceIn(0, 6))
+        }
+        editor.apply()
+    }
+
+    fun saveCompletion(
+        completedCount: Int,
+        lastEpochDay: Long,
+        streakCount: Int,
+        todayCount: Int,
+        missionCheckpoint: Int = 0,
+        surahProgress: SurahLearningProgress? = null,
+    ) {
+        val editor = prefs.edit()
             .putInt("done", completedCount)
+            .putInt("mission_checkpoint", missionCheckpoint)
             .putLong("last", lastEpochDay)
             .putInt("streak", streakCount)
             .putInt("today", todayCount)
-            .apply()
+        if (surahProgress != null) {
+            editor.putString("slp_${surahProgress.surahId}", encodeSurahProgress(surahProgress))
+        }
+        editor.apply()
     }
 
     fun saveAgeGroup(group: AgeGroup, arabicFontSizeSp: Int?) {
@@ -94,5 +128,35 @@ class UserPreferencesDataSource(private val prefs: SharedPreferences) {
 
     fun saveHasCrown(hasCrown: Boolean) {
         prefs.edit().putBoolean("crown", hasCrown).apply()
+    }
+
+    companion object {
+        internal fun encodeSurahProgress(slp: SurahLearningProgress): String {
+            val comp = slp.completedActivities.joinToString(",")
+            val mast = slp.masteredActivities.joinToString(",")
+            val last = slp.lastPlayedActivity.orEmpty()
+            return "$comp|$mast|$last|${slp.rewardClaimed}"
+        }
+
+        internal fun decodeSurahProgress(
+            surahIndex: Int,
+            raw: String,
+            isUnlocked: Boolean,
+        ): SurahLearningProgress? {
+            val parts = raw.split('|')
+            if (parts.size < 4) return null
+            val completed = parts[0].split(',').filter { it.isNotBlank() }.toSet()
+            val mastered = parts[1].split(',').filter { it.isNotBlank() }.toSet()
+            val lastPlayed = parts[2].ifBlank { null }
+            val rewardClaimed = parts[3].toBooleanStrictOrNull() ?: false
+            return SurahLearningProgress(
+                surahId = surahIndex,
+                unlockedActivities = if (isUnlocked) MissionJourney.MANDATORY_ACTIVITY_IDS else emptySet(),
+                completedActivities = completed,
+                masteredActivities = mastered,
+                lastPlayedActivity = lastPlayed,
+                rewardClaimed = rewardClaimed,
+            )
+        }
     }
 }

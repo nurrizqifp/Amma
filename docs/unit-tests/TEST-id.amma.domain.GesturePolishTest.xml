@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="id.amma.domain.GesturePolishTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:07:14" hostname="8de4c9e97d4a" time="0.004">
+  <properties/>
+  <testcase name="wholeGestureUndoRedoAndClearAreAtomic" classname="id.amma.domain.GesturePolishTest" time="0.0"/>
+  <testcase name="historyBounded" classname="id.amma.domain.GesturePolishTest" time="0.0"/>
+  <testcase name="snappingRequiresAllThreeConditions" classname="id.amma.domain.GesturePolishTest" time="0.002"/>
+  <testcase name="correctDirectionAndContinuousStrokeCompletesAllPatterns" classname="id.amma.domain.GesturePolishTest" time="0.001"/>
+  <testcase name="incorrectStartsAndOffPathAndBackwardStrokeRejected" classname="id.amma.domain.GesturePolishTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

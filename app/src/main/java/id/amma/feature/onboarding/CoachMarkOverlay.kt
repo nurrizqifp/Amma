@@ -1,6 +1,7 @@
 package id.amma.feature.onboarding
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -49,7 +50,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
@@ -61,8 +62,10 @@ import id.amma.core.designsystem.AmmaSpacing
 import id.amma.core.designsystem.rememberReduceMotion
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun CoachMarkOverlay(
@@ -79,12 +82,24 @@ fun CoachMarkOverlay(
 
     val reduceMotion = rememberReduceMotion()
     val density = LocalDensity.current
+    val sfx = id.amma.core.feedback.LocalFeedback.current
     val haptic = LocalHapticFeedback.current
     val insets = WindowInsets.safeDrawing
 
     var overlayOrigin by remember { mutableStateOf(Offset.Zero) }
     var overlaySize by remember { mutableStateOf(IntSize.Zero) }
     var cardSize by remember { mutableStateOf(IntSize.Zero) }
+    var hadTarget by remember { mutableStateOf(false) }
+
+    val animL = remember { Animatable(0f) }
+    val animT = remember { Animatable(0f) }
+    val animR = remember { Animatable(0f) }
+    val animB = remember { Animatable(0f) }
+    val animCorner = remember { Animatable(0f) }
+
+    LaunchedEffect(state.isActive) {
+        if (!state.isActive) hadTarget = false
+    }
 
     LaunchedEffect(state.isActive, state.currentStep, rawTargetRect == null) {
         if (state.isActive && rawTargetRect == null) {
@@ -109,7 +124,7 @@ fun CoachMarkOverlay(
                     .fillMaxSize()
                     .onGloballyPositioned { coords ->
                         if (coords.isAttached) {
-                            overlayOrigin = coords.positionInRoot()
+                            overlayOrigin = coords.positionInWindow()
                             overlaySize = coords.size
                         }
                     },
@@ -150,20 +165,34 @@ fun CoachMarkOverlay(
         )
     }
 
-    val moveSpec = tween<Float>(durationMillis = if (reduceMotion) 0 else 300, easing = FastOutSlowInEasing)
-    val animLeft by animateFloatAsState(targetRect.left, moveSpec, label = "spotL")
-    val animTop by animateFloatAsState(targetRect.top, moveSpec, label = "spotT")
-    val animRight by animateFloatAsState(targetRect.right, moveSpec, label = "spotR")
-    val animBottom by animateFloatAsState(targetRect.bottom, moveSpec, label = "spotB")
-    val animRect = Rect(animLeft, animTop, animRight, animBottom)
-
-    val cornerPx = with(density) {
+    val targetCornerPx = with(density) {
         when (val s = step.shape) {
-            CoachMarkShape.Circle -> max(animRect.width, animRect.height) / 2f
+            CoachMarkShape.Circle -> max(targetRect.width, targetRect.height) / 2f
             is CoachMarkShape.RoundedRect -> s.cornerRadiusDp.dp.toPx()
             CoachMarkShape.Rect -> 10.dp.toPx()
         }
     }
+
+    LaunchedEffect(targetRect, targetCornerPx, reduceMotion) {
+        if (!hadTarget || reduceMotion) {
+            animL.snapTo(targetRect.left)
+            animT.snapTo(targetRect.top)
+            animR.snapTo(targetRect.right)
+            animB.snapTo(targetRect.bottom)
+            animCorner.snapTo(targetCornerPx)
+            hadTarget = true
+        } else {
+            val spec = tween<Float>(durationMillis = 220, easing = FastOutSlowInEasing)
+            launch { animL.animateTo(targetRect.left, spec) }
+            launch { animT.animateTo(targetRect.top, spec) }
+            launch { animR.animateTo(targetRect.right, spec) }
+            launch { animB.animateTo(targetRect.bottom, spec) }
+            launch { animCorner.animateTo(targetCornerPx, spec) }
+        }
+    }
+
+    val animRect = Rect(animL.value, animT.value, animR.value, animB.value)
+    val clampedCornerPx = animCorner.value.coerceIn(0f, (min(animRect.width, animRect.height) / 2f).coerceAtLeast(0f))
 
     val infiniteTransition = rememberInfiniteTransition(label = "coachCues")
     val pulsePhase by infiniteTransition.animateFloat(
@@ -221,7 +250,7 @@ fun CoachMarkOverlay(
             .fillMaxSize()
             .onGloballyPositioned { coords ->
                 if (coords.isAttached) {
-                    overlayOrigin = coords.positionInRoot()
+                    overlayOrigin = coords.positionInWindow()
                     overlaySize = coords.size
                 }
             },
@@ -256,6 +285,7 @@ fun CoachMarkOverlay(
                             when (s.interaction) {
                                 CoachMarkInteraction.SWIPE -> {
                                     if (maxTravel >= swipeThresholdPx) {
+                                        sfx?.play(id.amma.core.feedback.Cue.SWIPE)
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                         controller.completeGesture(reduceMotion = latestReduceMotion)
                                     }
@@ -263,6 +293,7 @@ fun CoachMarkOverlay(
                                 CoachMarkInteraction.TAP,
                                 CoachMarkInteraction.TAP_OR_NEXT -> {
                                     if (maxTravel <= tapSlopPx) {
+                                        sfx?.play(if (s.id == controller.steps.lastOrNull()?.id) id.amma.core.feedback.Cue.FINISH else id.amma.core.feedback.Cue.POP)
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         controller.completeGesture(reduceMotion = latestReduceMotion)
                                     }
@@ -277,87 +308,46 @@ fun CoachMarkOverlay(
                     .fillMaxSize()
                     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
             ) {
+                if (animRect.width <= 1f || animRect.height <= 1f) return@Canvas
                 // Midnight Blue scrim at 72% opacity
                 drawRect(color = AmmaMidnightBlue.copy(alpha = 0.72f * overlayAlpha))
 
-                // Spotlight Path cutout with BlendMode.Clear
+                // Unified RoundRect cutout + crisp Sky Blue border + pulse (smooth shape morphing)
+                val cr = CornerRadius(clampedCornerPx, clampedCornerPx)
                 val spotlightPath = Path().apply {
-                    when (step.shape) {
-                        CoachMarkShape.Circle -> {
-                            val r = max(animRect.width, animRect.height) / 2f
-                            addOval(
-                                Rect(
-                                    left = animRect.center.x - r,
-                                    top = animRect.center.y - r,
-                                    right = animRect.center.x + r,
-                                    bottom = animRect.center.y + r,
-                                )
-                            )
-                        }
-                        is CoachMarkShape.RoundedRect, CoachMarkShape.Rect -> {
-                            addRoundRect(
-                                RoundRect(
-                                    rect = animRect,
-                                    cornerRadius = CornerRadius(cornerPx, cornerPx),
-                                )
-                            )
-                        }
-                    }
+                    addRoundRect(RoundRect(rect = animRect, cornerRadius = cr))
                 }
                 drawPath(path = spotlightPath, color = Color.Transparent, blendMode = BlendMode.Clear)
 
-                // Crisp Sky Blue border + subtle pulse
-                when (step.shape) {
-                    CoachMarkShape.Circle -> {
-                        val r = max(animRect.width, animRect.height) / 2f
-                        if (!reduceMotion && step.cue == CoachMarkCue.PULSE) {
-                            drawCircle(
-                                color = AmmaSkyBlue.copy(alpha = (1f - pulsePhase) * 0.50f * overlayAlpha),
-                                radius = r + pulsePhase * 11.dp.toPx(),
-                                center = animRect.center,
-                                style = Stroke(width = 2.5.dp.toPx()),
-                            )
-                        }
-                        drawCircle(
-                            color = AmmaSkyBlue.copy(alpha = 0.94f * overlayAlpha),
-                            radius = r,
-                            center = animRect.center,
-                            style = Stroke(width = 2.5.dp.toPx()),
-                        )
-                    }
-                    is CoachMarkShape.RoundedRect, CoachMarkShape.Rect -> {
-                        val tl = Offset(animRect.left, animRect.top)
-                        val sz = Size(animRect.width, animRect.height)
-                        val cr = CornerRadius(cornerPx, cornerPx)
-                        if (!reduceMotion && step.cue == CoachMarkCue.PULSE) {
-                            val expand = pulsePhase * 9.dp.toPx()
-                            drawRoundRect(
-                                color = AmmaSkyBlue.copy(alpha = (1f - pulsePhase) * 0.45f * overlayAlpha),
-                                topLeft = Offset(tl.x - expand, tl.y - expand),
-                                size = Size(sz.width + expand * 2f, sz.height + expand * 2f),
-                                cornerRadius = CornerRadius(cornerPx + expand * 0.5f, cornerPx + expand * 0.5f),
-                                style = Stroke(width = 2.5.dp.toPx()),
-                            )
-                        }
-                        drawRoundRect(
-                            color = AmmaSkyBlue.copy(alpha = 0.94f * overlayAlpha),
-                            topLeft = tl,
-                            size = sz,
-                            cornerRadius = cr,
-                            style = Stroke(width = 2.5.dp.toPx()),
-                        )
-                    }
+                val tl = Offset(animRect.left, animRect.top)
+                val sz = Size(animRect.width, animRect.height)
+                if (!reduceMotion && step.cue == CoachMarkCue.PULSE) {
+                    val expand = pulsePhase * 9.dp.toPx()
+                    drawRoundRect(
+                        color = AmmaSkyBlue.copy(alpha = (1f - pulsePhase) * 0.48f * overlayAlpha),
+                        topLeft = Offset(tl.x - expand, tl.y - expand),
+                        size = Size(sz.width + expand * 2f, sz.height + expand * 2f),
+                        cornerRadius = CornerRadius(clampedCornerPx + expand, clampedCornerPx + expand),
+                        style = Stroke(width = 2.5.dp.toPx()),
+                    )
                 }
+                drawRoundRect(
+                    color = AmmaSkyBlue.copy(alpha = 0.94f * overlayAlpha),
+                    topLeft = tl,
+                    size = sz,
+                    cornerRadius = cr,
+                    style = Stroke(width = 2.5.dp.toPx()),
+                )
 
-                // Native Compose vertical swipe hand hint
+                // Native Compose horizontal swipe & tap cues matching the real HorizontalPager and targets
                 if (!reduceMotion && step.cue == CoachMarkCue.SWIPE_HAND) {
-                    val handCx = animRect.center.x
-                    val handCy = animRect.center.y + handPhase * 32.dp.toPx()
+                    val handCx = animRect.center.x + handPhase * 42.dp.toPx()
+                    val handCy = animRect.center.y
 
                     drawLine(
-                        color = AmmaSkyBlue.copy(alpha = 0.55f * overlayAlpha),
-                        start = Offset(handCx, animRect.center.y - 40.dp.toPx()),
-                        end = Offset(handCx, animRect.center.y + 40.dp.toPx()),
+                        color = AmmaSkyBlue.copy(alpha = 0.65f * overlayAlpha),
+                        start = Offset(animRect.center.x - 52.dp.toPx(), handCy),
+                        end = Offset(animRect.center.x + 52.dp.toPx(), handCy),
                         strokeWidth = 4.dp.toPx(),
                         cap = StrokeCap.Round,
                     )
@@ -376,49 +366,60 @@ fun CoachMarkOverlay(
                         style = Stroke(width = 2.5.dp.toPx()),
                     )
                     val arrow = Path().apply {
-                        val ay = handCy - 4.dp.toPx()
-                        moveTo(handCx - 5.dp.toPx(), ay + 2.dp.toPx())
-                        lineTo(handCx, ay - 3.dp.toPx())
-                        lineTo(handCx + 5.dp.toPx(), ay + 2.dp.toPx())
-                        val dy = handCy + 4.dp.toPx()
-                        moveTo(handCx - 5.dp.toPx(), dy - 2.dp.toPx())
-                        lineTo(handCx, dy + 3.dp.toPx())
-                        lineTo(handCx + 5.dp.toPx(), dy - 2.dp.toPx())
+                        val lx = handCx - 5.dp.toPx()
+                        moveTo(lx + 3.dp.toPx(), handCy - 5.dp.toPx())
+                        lineTo(lx - 2.dp.toPx(), handCy)
+                        lineTo(lx + 3.dp.toPx(), handCy + 5.dp.toPx())
+                        val rx = handCx + 5.dp.toPx()
+                        moveTo(rx - 3.dp.toPx(), handCy - 5.dp.toPx())
+                        lineTo(rx + 2.dp.toPx(), handCy)
+                        lineTo(rx - 3.dp.toPx(), handCy + 5.dp.toPx())
                     }
                     drawPath(
                         path = arrow,
                         color = AmmaMidnightBlue.copy(alpha = overlayAlpha),
                         style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
                     )
+                } else if (!reduceMotion && step.interaction == CoachMarkInteraction.TAP) {
+                    val rippleR = 12.dp.toPx() + pulsePhase * 18.dp.toPx()
+                    drawCircle(
+                        color = Color.White.copy(alpha = (1f - pulsePhase) * 0.72f * overlayAlpha),
+                        radius = rippleR,
+                        center = animRect.center,
+                        style = Stroke(width = 2.5.dp.toPx()),
+                    )
                 }
             }
         }
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(horizontal = AmmaSpacing.screen)
-                .offset { IntOffset(0, cardTopPx.roundToInt()) }
-                .onSizeChanged { cardSize = it },
-        ) {
-            AnimatedContent(
-                targetState = state.currentStep,
-                transitionSpec = {
-                    val dur = if (reduceMotion) 0 else 200
-                    (fadeIn(tween(dur)) + slideInVertically(tween(dur)) { it / 12 })
-                        .togetherWith(fadeOut(tween(if (reduceMotion) 0 else 120)))
-                },
-                label = "coachCardStep",
-            ) { idx ->
-                val activeStep = controller.steps.getOrNull(idx) ?: step
-                CoachMarkCard(
-                    step = activeStep,
-                    stepIndex = idx,
-                    totalSteps = controller.steps.size,
-                    showGestureSuccess = state.showGestureSuccess,
-                    onNext = { controller.advance() },
-                    onSkip = { controller.skip() },
-                )
+        if (overlaySize.width > 0 && overlaySize.height > 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = AmmaSpacing.screen)
+                    .offset { IntOffset(0, cardTopPx.roundToInt()) }
+                    .onSizeChanged { cardSize = it },
+            ) {
+                AnimatedContent(
+                    targetState = state.currentStep,
+                    transitionSpec = {
+                        val dur = if (reduceMotion) 0 else 200
+                        (fadeIn(tween(dur)) + slideInVertically(tween(dur)) { it / 12 })
+                            .togetherWith(fadeOut(tween(if (reduceMotion) 0 else 120)))
+                    },
+                    label = "coachCardStep",
+                ) { idx ->
+                    val activeStep = controller.steps.getOrNull(idx) ?: step
+                    CoachMarkCard(
+                        step = activeStep,
+                        stepIndex = idx,
+                        totalSteps = controller.steps.size,
+                        showGestureSuccess = state.showGestureSuccess,
+                        onNext = { if (state.currentStep == state.totalSteps - 1) sfx?.play(id.amma.core.feedback.Cue.FINISH)
+                            controller.advance() },
+                        onSkip = { controller.skip() },
+                    )
+                }
             }
         }
     }

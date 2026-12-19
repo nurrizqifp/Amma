@@ -8,3 +8,9 @@ Sumber teks dan terjemahan Indonesia yang dicantumkan proyek tersebut adalah Qur
 Audio Misyari Rasyid Alafasy dari https://everyayah.com/data/Alafasy_64kbps/ dikodekan ulang menjadi AAC mono 40 kbps.
 Ilustrasi dari file Amma. milik pengguna. Model 3D pendamping dibuat dengan Blender.
 Font Amiri Quran dan Nunito dilengkapi berkas lisensi masing-masing.
+
+Terjemahan Inggris (Saheeh International) dan Mandarin (Ma Jian):
+Quran JSON 3.1.2, https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran_en.json
+https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran_zh.json
+Tafsir bahasa Arab: التفسير الميسر, QuranEnc, https://quranenc.com/ar/browse/arabic_moyassar
+Diambil dari API QuranEnc untuk surah 78–114; teks tafsir dipertahankan. Nama makna surah bahasa Arab berupa glosarium edukasi aplikasi.

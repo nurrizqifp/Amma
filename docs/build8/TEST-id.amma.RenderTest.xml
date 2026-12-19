@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="id.amma.RenderTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T15:13:05" hostname="8de4c9e97d4a" time="23.128">
+  <properties/>
+  <testcase name="compactArabic" classname="id.amma.RenderTest" time="14.025"/>
+  <testcase name="fullId" classname="id.amma.RenderTest" time="5.512"/>
+  <testcase name="mandarin" classname="id.amma.RenderTest" time="1.588"/>
+  <testcase name="largeEnglish" classname="id.amma.RenderTest" time="2.002"/>
+  <system-out><![CDATA[Captured 320-ar page 1
+Captured 320-ar page 5
+Captured 320-ar page 6
+Captured 320-ar page 7
+Captured 320-ar page 8
+Captured 320-ar page 9
+Captured 320-ar page 11
+Captured 320-ar page 13
+Captured 320-ar page 18
+Captured 360-id page 0
+Captured 360-id page 1
+Captured 360-id page 2
+Captured 360-id page 3
+Captured 360-id page 4
+Captured 360-id page 5
+Captured 360-id page 6
+Captured 360-id page 7
+Captured 360-id page 8
+Captured 360-id page 9
+Captured 360-id page 10
+Captured 360-id page 11
+Captured 360-id page 12
+Captured 360-id page 13
+Captured 360-id page 14
+Captured 360-id page 15
+Captured 360-id page 16
+Captured 360-id page 17
+Captured 360-id page 18
+Captured 360-id page 19
+Captured 360-zh page 1
+Captured 360-zh page 5
+Captured 360-zh page 7
+Captured 360-zh page 8
+Captured 360-zh page 9
+Captured 360-zh page 13
+Captured 360-zh page 19
+Captured 412-en page 1
+Captured 412-en page 5
+Captured 412-en page 7
+Captured 412-en page 8
+Captured 412-en page 10
+Captured 412-en page 12
+Captured 412-en page 14
+Captured 412-en page 19
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

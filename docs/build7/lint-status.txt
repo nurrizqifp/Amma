@@ -1,0 +1,6 @@
+lintRelease: BLOCKED, before lint analysis.
+Missing exact dependencies:
+- org.codehaus.groovy:groovy:3.0.21
+- com.android.tools:play-sdk-proto:31.7.3
+- org.apache.httpcomponents:httpclient:4.5.6
+Maven network timeout. No lint rules suppressed or disabled in source.

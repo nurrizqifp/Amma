@@ -39,6 +39,7 @@ val AmmaOnPrimaryContainer = Color(0xFF2B1C75)
 val AmmaSuccess = AmmaMintAction
 val AmmaSuccessDark = AmmaMintDark
 val AmmaSuccessContainer = AmmaMintSoft
+val AmmaSuccessOnContainer = Color(0xFF146346)
 
 val AmmaWarm = Color(0xFF9A4D07)
 val AmmaWarmAccent = AmmaOrange

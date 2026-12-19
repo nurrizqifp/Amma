@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.map
 
 const val HOME_ONBOARDING_VERSION = 1
 
-private val Context.onboardingDataStore by preferencesDataStore(name = "amma_onboarding")
+internal val Context.onboardingDataStore by preferencesDataStore(name = "amma_onboarding")
 
 data class OnboardingPrefsSnapshot(
     val isCompleted: Boolean = false,

@@ -1,5 +1,7 @@
 package id.amma.core.audio
 
+import id.amma.core.locale.tr
+
 import android.content.res.AssetManager
 import android.media.MediaPlayer
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +17,8 @@ data class AudioPlaybackState(
     val repeatCount: Int = 1,
     val currentRepeatPass: Int = 1,
     val isChaining: Boolean = false,
+    val completedVerseSerial: Long = 0,
+    val completedSurahIndex: Int = -1,
 ) {
     fun isVerseActive(surahIndex: Int, verseIndex: Int): Boolean =
         activeSurahIndex == surahIndex && activeVerseIndex == verseIndex
@@ -25,6 +29,7 @@ data class AudioPlaybackState(
 
 class QuranAudioPlayer(
     private val assets: AssetManager,
+    private val onPlayback: (Boolean) -> Unit = {},
     private val onError: (String) -> Unit,
 ) {
     private var player: MediaPlayer? = null
@@ -74,8 +79,10 @@ class QuranAudioPlayer(
         try {
             if (current.isPlaying) {
                 activePlayer.pause()
+                onPlayback(false)
                 _state.update { it.copy(isPlaying = false, isPaused = true) }
             } else if (current.isPaused) {
+                onPlayback(true)
                 activePlayer.start()
                 _state.update { it.copy(isPlaying = true, isPaused = false) }
             }
@@ -97,6 +104,7 @@ class QuranAudioPlayer(
             return
         }
 
+        onPlayback(true)
         val mp = MediaPlayer()
         player = mp
         _state.update {
@@ -132,12 +140,13 @@ class QuranAudioPlayer(
             mp.setOnErrorListener { failedPlayer, _, _ ->
                 if (failedPlayer === player) {
                     stop()
-                    onError("Audio tidak bisa diputar")
+                    onError(tr("Audio tidak bisa diputar"))
                 }
                 true
             }
             mp.setOnCompletionListener { finishedPlayer ->
                 if (finishedPlayer === player) {
+                    _state.update { it.copy(completedVerseSerial = it.completedVerseSerial + 1, completedSurahIndex = surahIndex) }
                     val repeatTarget = _state.value.repeatCount
                     when {
                         pass < repeatTarget -> {
@@ -153,7 +162,7 @@ class QuranAudioPlayer(
             mp.prepareAsync()
         } catch (_: Exception) {
             stop()
-            onError("Audio tidak tersedia")
+            onError(tr("Audio tidak tersedia"))
         }
     }
 
@@ -176,6 +185,7 @@ class QuranAudioPlayer(
     }
 
     private fun resetState() {
+        onPlayback(false)
         _state.update { current ->
             current.copy(
                 activeSurahIndex = -1,

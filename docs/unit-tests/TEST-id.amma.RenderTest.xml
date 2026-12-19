@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="id.amma.RenderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-17T13:43:49" hostname="8de4c9e97d4a" time="18.142">
+  <properties/>
+  <testcase name="gallery" classname="id.amma.RenderTest" time="18.142"/>
+  <system-out><![CDATA[Captured page 0
+Captured page 1
+Captured page 2
+Captured page 3
+Captured page 4
+Captured page 5
+Captured page 6
+Captured page 7
+Captured page 8
+Captured page 9
+Captured page 10
+Captured page 11
+Captured page 12
+Captured page 13
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

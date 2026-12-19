@@ -1,5 +1,7 @@
 package id.amma.domain
 
+import id.amma.core.locale.tr
+
 import id.amma.domain.model.ClozeQuestion
 import id.amma.domain.model.Surah
 import id.amma.domain.model.UnlockEvent
@@ -55,9 +57,9 @@ object GamificationEngine {
                 null
             }
             val bonusLabel = when (newDone) {
-                1 -> "Bunga Pulauku terbuka!"
-                2 -> "Air Mancur Pulauku terbuka!"
-                4 -> "Mahkota Nuri terbuka!"
+                1 -> tr("Bunga Pulauku terbuka!")
+                2 -> tr("Air Mancur Pulauku terbuka!")
+                4 -> tr("Mahkota Nuri terbuka!")
                 else -> null
             }
             if (unlockedSurah != null || unlockedWorld != null || bonusLabel != null) {

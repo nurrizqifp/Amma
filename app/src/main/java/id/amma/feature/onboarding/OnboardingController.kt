@@ -32,6 +32,9 @@ class OnboardingController(
     )
     val state: StateFlow<OnboardingState> = _state.asStateFlow()
 
+    private val _walkthroughDone = MutableStateFlow(false)
+    val walkthroughDone = _walkthroughDone.asStateFlow()
+
     val targetBounds = mutableStateMapOf<CoachMarkTargetId, Rect>()
 
     private var prefsLoaded = false
@@ -57,18 +60,18 @@ class OnboardingController(
         }
     }
 
-    fun registerTarget(id: CoachMarkTargetId, boundsInRoot: Rect) {
-        if (boundsInRoot.isEmpty) return
+    fun registerTarget(id: CoachMarkTargetId, boundsInWindow: Rect) {
+        if (boundsInWindow.isEmpty || boundsInWindow.width <= 1f || boundsInWindow.height <= 1f) return
         val existing = targetBounds[id]
         if (existing != null &&
-            abs(existing.left - boundsInRoot.left) < 0.5f &&
-            abs(existing.top - boundsInRoot.top) < 0.5f &&
-            abs(existing.right - boundsInRoot.right) < 0.5f &&
-            abs(existing.bottom - boundsInRoot.bottom) < 0.5f
+            abs(existing.left - boundsInWindow.left) < 1.0f &&
+            abs(existing.top - boundsInWindow.top) < 1.0f &&
+            abs(existing.right - boundsInWindow.right) < 1.0f &&
+            abs(existing.bottom - boundsInWindow.bottom) < 1.0f
         ) {
             return
         }
-        targetBounds[id] = boundsInRoot
+        targetBounds[id] = boundsInWindow
     }
 
     fun unregisterTarget(id: CoachMarkTargetId) {
@@ -120,9 +123,10 @@ class OnboardingController(
 
     fun advance() {
         val cur = _state.value
-        if (!cur.isActive || steps.isEmpty()) return
+        if (advancingGesture || !cur.isActive || steps.isEmpty()) return
         val next = cur.currentStep + 1
         if (next >= steps.size) {
+            _walkthroughDone.value = true
             finish()
         } else {
             _state.update { it.copy(currentStep = next, showGestureSuccess = false) }
@@ -134,6 +138,7 @@ class OnboardingController(
     }
 
     fun skip() {
+        _walkthroughDone.value = false
         finish()
     }
 
@@ -153,6 +158,7 @@ class OnboardingController(
     }
 
     fun replay() {
+        _walkthroughDone.value = false
         advancingGesture = false
         prefsLoaded = true
         _state.update {

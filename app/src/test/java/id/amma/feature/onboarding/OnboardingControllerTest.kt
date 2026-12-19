@@ -63,6 +63,18 @@ class OnboardingControllerTest {
     }
 
     @Test
+    fun onlyFullWalkthroughSignalsGuidedMission() = runBlocking {
+        val controller = OnboardingController(homeOnboardingSteps, FakeOnboardingPreferences(), testScope())
+        controller.onHomeScreenVisible()
+        repeat(7){controller.advance()}
+        assertTrue(controller.walkthroughDone.value)
+        controller.replay()
+        assertFalse(controller.walkthroughDone.value)
+        controller.skip()
+        assertFalse(controller.walkthroughDone.value)
+    }
+
+    @Test
     fun midTutorialRestartResumesSavedStep() = runBlocking {
         val prefs = FakeOnboardingPreferences(
             OnboardingPrefsSnapshot(isCompleted = false, currentStep = 2, version = HOME_ONBOARDING_VERSION)

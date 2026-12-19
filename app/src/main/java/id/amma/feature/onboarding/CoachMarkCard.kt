@@ -1,5 +1,7 @@
 package id.amma.feature.onboarding
 
+import id.amma.core.locale.tr
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,10 +72,10 @@ fun CoachMarkCard(
         NuriExpression.CELEBRATING -> R.drawable.nuri_celebrating
     }
     val mascotDesc = when (effectiveExpression) {
-        NuriExpression.WAVING -> "Nuri menyapa"
-        NuriExpression.THINKING -> "Nuri menjelaskan langkah"
-        NuriExpression.HAPPY -> "Nuri senang"
-        NuriExpression.CELEBRATING -> "Nuri merayakan"
+        NuriExpression.WAVING -> tr("Nuri menyapa")
+        NuriExpression.THINKING -> tr("Nuri menjelaskan langkah")
+        NuriExpression.HAPPY -> tr("Nuri senang")
+        NuriExpression.CELEBRATING -> tr("Nuri merayakan")
     }
 
     AmmaTooltipCard(
@@ -81,7 +84,7 @@ fun CoachMarkCard(
             .animateContentSize()
             .semantics {
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = "Panduan ${stepIndex + 1} dari $totalSteps: ${step.title}. ${step.message}"
+                contentDescription = tr("Panduan {0} dari {1}: {2}. {3}", stepIndex + 1, totalSteps, step.title, step.message)
             },
         borderColor = AmmaSkyBlue,
         shadowColor = AmmaSkyBlueDark,
@@ -105,13 +108,13 @@ fun CoachMarkCard(
                         .border(AmmaSpacing.border, AmmaSkyBlue, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Image(
-                        painter = painterResource(mascotDrawable),
+                    NuriAvatar(
+                        pose = mascotDrawable,
                         contentDescription = mascotDesc,
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape),
-                        contentScale = ContentScale.Fit,
+                        
                     )
                 }
 
@@ -185,15 +188,11 @@ fun CoachMarkCard(
                         modifier = Modifier.heightIn(min = AmmaSpacing.minTouchTarget),
                         contentPadding = PaddingValues(horizontal = AmmaSpacing.md, vertical = 10.dp),
                     ) {
-                        Text(
-                            text = "Lewati",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AmmaInkSecondary,
-                        )
+                        Icon(AmmaIcons.Close, contentDescription = tr("Lewati"), tint = AmmaInkSecondary, modifier = Modifier.size(24.dp))
                     }
 
                     AmmaChunkyButton(
-                        label = if (isLast) "Selesai" else "Lanjut",
+                        label = if (isLast) tr("Selesai") else tr("Lanjut"),
                         onClick = onNext,
                         containerColor = AmmaSkyBlue,
                         contentColor = AmmaInk,
